@@ -1,0 +1,533 @@
+import React, { useState } from 'react';
+import {
+  Check,
+  Copy,
+  Download,
+  FileText,
+  Scale,
+  SlidersHorizontal,
+  Volume2,
+} from 'lucide-react';
+import {
+  BAT_CHECKLIST_ITEMS,
+  BUDGET_FORMALITES,
+  CEPICI_ROADMAP,
+  COLOR_SPECS,
+  GUILD_BRIEFS,
+  LEGAL_DOCUMENTS,
+  W3C_DESIGN_TOKENS,
+} from '../data/catalog';
+import { LegalDocKey } from '../types/lign';
+import { playLignLockSound } from '../utils/sonicBranding';
+import { LignMonogram, LignWordmark } from './LignWordmark';
+
+interface BrandOpsHubViewProps {
+  batChecks: Record<string, boolean>;
+  onToggleBat: (id: string) => void;
+  roadmapChecks: Record<string, boolean>;
+  onToggleRoadmap: (id: string) => void;
+}
+
+type HubTab = 'brand' | 'studio' | 'cepici' | 'legal';
+
+export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
+  batChecks,
+  onToggleBat,
+  roadmapChecks,
+  onToggleRoadmap,
+}) => {
+  const [activeTab, setActiveTab] = useState<HubTab>('brand');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [motionTestActive, setMotionTestActive] = useState(false);
+  const [selectedLegalDoc, setSelectedLegalDoc] = useState<LegalDocKey>('cgv');
+
+  const batValidatedCount = BAT_CHECKLIST_ITEMS.filter((i) => batChecks[i.id]).length;
+  const roadmapValidatedCount = CEPICI_ROADMAP.filter((i) => roadmapChecks[i.id]).length;
+
+  const handleDownloadTokens = () => {
+    const blob = new Blob([JSON.stringify(W3C_DESIGN_TOKENS, null, 2)], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'lign-design-tokens.w3c.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleCopyBrief = (id: string, text: string) => {
+    navigator.clipboard?.writeText(text).catch(() => {});
+    setCopiedId(id);
+    window.setTimeout(() => setCopiedId(null), 1800);
+  };
+
+  const triggerSonicMotionTest = () => {
+    playLignLockSound();
+    setMotionTestActive(true);
+    window.setTimeout(() => setMotionTestActive(false), 650);
+  };
+
+  return (
+    <div className="papier-mache-bg min-h-[calc(100svh-64px)] text-[#14213D]">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6 pb-6 sm:pb-8 border-b border-[#BEB099]">
+          <div>
+            <p className="font-mono-tabular text-[11px] sm:text-xs text-[#3A4966]">
+              Gouvernance LIGN · Pôle 1 (DA), Studio Abidjan, CEPICI/OAPI & Pack Juridique
+            </p>
+            <h1 className="lign-text-h1 font-bold text-[#14213D] mt-1.5">
+              Référentiel Opérationnel & Brand Book 360
+            </h1>
+          </div>
+
+          <div className="flex items-center gap-1 p-1 papier-mache-card overflow-x-auto no-scrollbar max-w-full">
+            {[
+              { id: 'brand' as HubTab, label: '01. Brand & Tokens' },
+              { id: 'studio' as HubTab, label: '02. Studio & BAT' },
+              { id: 'cepici' as HubTab, label: '03. CEPICI & OAPI' },
+              { id: 'legal' as HubTab, label: '04. Contrats & ARTCI' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-3.5 py-2 text-xs font-semibold rounded-none lign-transition whitespace-nowrap shrink-0 ${
+                  activeTab === tab.id
+                    ? 'bg-[#14213D] text-[#F5F1E8]'
+                    : 'text-[#3A4966] hover:text-[#14213D]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* TAB 1: BRAND BOOK 360 & W3C DESIGN TOKENS */}
+        {activeTab === 'brand' && (
+          <div className="mt-6 sm:mt-8 space-y-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-7 border border-[#BEB099] papier-mache-surface p-5 sm:p-6 space-y-5">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <h2 className="lign-text-h2 font-bold">Système Logotype LIGN</h2>
+                    <p className="text-xs text-[#3A4966] mt-1">
+                      Tracking -0.04em · Wordmark épuré sans ligne inférieure · Bleu Marine sur
+                      papier mâché.
+                    </p>
+                  </div>
+                  <LignMonogram size={40} />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="papier-mache-bg border border-dashed border-[#9E8F76] p-8 flex flex-col items-center justify-center">
+                    <LignWordmark size="lg" />
+                    <span className="font-mono-tabular text-[10px] text-[#3A4966] mt-4">
+                      Primaire (#14213D sur Papier Mâché)
+                    </span>
+                  </div>
+                  <div className="bg-[#14213D] p-8 flex flex-col items-center justify-center">
+                    <LignWordmark inverted size="lg" />
+                    <span className="font-mono-tabular text-[10px] text-[#F5F1E8]/75 mt-4">
+                      Inversée (#F5F1E8 sur #14213D)
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 border border-[#BEB099] papier-mache-surface p-5 sm:p-6 flex flex-col justify-between gap-5">
+                <div>
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#14213D]">
+                    <SlidersHorizontal className="w-4 h-4" strokeWidth={1.5} />
+                    Sonic Branding (0,4 s) & Motion UI
+                  </div>
+                  <p className="text-xs text-[#3A4966] mt-2 leading-relaxed">
+                    Double impulsion acoustique mate lors des webhooks Mobile Money et validation
+                    OTP. Courbe{' '}
+                    <span className="font-mono-tabular text-[#14213D]">
+                      cubic-bezier(0.2, 0.0, 0.0, 1.0) · 220 ms
+                    </span>
+                    .
+                  </p>
+                </div>
+
+                <div
+                  className={`p-4 border flex flex-wrap items-center justify-between gap-3 transition-colors duration-200 ${
+                    motionTestActive
+                      ? 'bg-[#15803D] text-white border-[#15803D]'
+                      : 'papier-mache-card text-[#14213D] border-[#BEB099]'
+                  }`}
+                >
+                  <span className="font-mono-tabular text-xs font-bold">
+                    {motionTestActive ? 'WEBHOOK VALIDÉ · LOCK 0.4s' : 'ÉTAT NOMINAL · PRÊT'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={triggerSonicMotionTest}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#14213D] text-[#F5F1E8] text-xs font-semibold rounded-none"
+                  >
+                    <Volume2 className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    Tester le son
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleDownloadTokens}
+                  className="w-full py-3.5 px-4 bg-[#14213D] hover:bg-[#0D172B] text-[#F5F1E8] text-xs font-mono-tabular font-bold rounded-none flex items-center justify-center gap-2 lign-transition"
+                >
+                  <Download className="w-4 h-4" strokeWidth={1.5} />
+                  Télécharger design-tokens.json (W3C)
+                </button>
+              </div>
+            </div>
+
+            <div className="border border-[#BEB099] papier-mache-surface overflow-hidden">
+              <div className="px-4 sm:px-6 py-4 border-b border-[#BEB099]">
+                <h2 className="lign-text-h2 font-bold">
+                  Ingénierie Chromatique (4 Espaces) & Contraste WCAG 2.2
+                </h2>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[720px] text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="papier-mache-card border-b border-[#BEB099] text-[#3A4966]">
+                      <th className="py-3 px-4 font-semibold">Couleur</th>
+                      <th className="py-3 px-4 font-semibold">HEX</th>
+                      <th className="py-3 px-4 font-semibold">OKLCH</th>
+                      <th className="py-3 px-4 font-semibold">CMJN (FOGRA39)</th>
+                      <th className="py-3 px-4 font-semibold">Pantone</th>
+                      <th className="py-3 px-4 font-semibold">WCAG Light</th>
+                      <th className="py-3 px-4 font-semibold">WCAG Dark</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#BEB099]">
+                    {COLOR_SPECS.map((c) => (
+                      <tr key={c.name} className="hover:bg-[#D2C5AF]/40">
+                        <td className="py-3 px-4">
+                          <div className="flex items-center gap-3">
+                            <span
+                              className="w-6 h-6 border border-[#14213D]/20 shrink-0"
+                              style={{ backgroundColor: c.hex }}
+                            />
+                            <div>
+                              <p className="font-semibold text-[#14213D]">{c.name}</p>
+                              <p className="text-[11px] text-[#3A4966]">{c.role}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-3 px-4 font-mono-tabular font-semibold">{c.hex}</td>
+                        <td className="py-3 px-4 font-mono-tabular text-[#3A4966]">{c.oklch}</td>
+                        <td className="py-3 px-4 font-mono-tabular text-[#3A4966]">{c.cmyk}</td>
+                        <td className="py-3 px-4 text-[#3A4966]">{c.pantone}</td>
+                        <td className="py-3 px-4 font-mono-tabular">{c.wcagLight}</td>
+                        <td className="py-3 px-4 font-mono-tabular">{c.wcagDark}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: STUDIO PHOTO, PACKAGING, BAT CHECKLIST & GUILD BRIEFS */}
+        {activeTab === 'studio' && (
+          <div className="mt-6 sm:mt-8 space-y-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+              <div className="lg:col-span-7 border border-[#BEB099] papier-mache-surface p-5 sm:p-6 space-y-4">
+                <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#BEB099]">
+                  <div>
+                    <h2 className="lign-text-h2 font-bold">
+                      Checklist Bon à Tirer (BAT Physique Abidjan)
+                    </h2>
+                    <p className="text-xs text-[#3A4966] mt-1">
+                      Validation obligatoire sur Chromalin avant tirage série · Coût cible 600–900
+                      FCFA / commande.
+                    </p>
+                  </div>
+                  <span className="font-mono-tabular text-sm font-bold text-[#15803D] shrink-0">
+                    {batValidatedCount} / {BAT_CHECKLIST_ITEMS.length} OK
+                  </span>
+                </div>
+
+                <div className="divide-y divide-[#BEB099]">
+                  {BAT_CHECKLIST_ITEMS.map((item) => {
+                    const checked = Boolean(batChecks[item.id]);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => onToggleBat(item.id)}
+                        className="w-full py-3 flex items-start gap-3 text-left hover:bg-[#D2C5AF]/40 lign-transition rounded-none"
+                      >
+                        <span
+                          className={`mt-0.5 w-5 h-5 border flex items-center justify-center shrink-0 ${
+                            checked
+                              ? 'bg-[#15803D] border-[#15803D] text-white'
+                              : 'papier-mache-bg border-[#14213D]'
+                          }`}
+                        >
+                          {checked && <Check className="w-3.5 h-3.5" strokeWidth={2} />}
+                        </span>
+                        <div className="flex-1">
+                          <p className="text-xs font-bold text-[#14213D]">
+                            <span className="font-mono-tabular text-[#3A4966] mr-1.5">
+                              {item.id}.
+                            </span>
+                            {item.point}
+                          </p>
+                          <p className="text-xs text-[#3A4966] mt-0.5">{item.criteria}</p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 space-y-6">
+                <div className="border border-[#BEB099] papier-mache-surface p-5 sm:p-6 space-y-4">
+                  <h2 className="lign-text-h2 font-bold">Nomenclature Packaging (600–900 FCFA)</h2>
+                  <div className="space-y-3 text-xs">
+                    <div className="p-3 papier-mache-card">
+                      <p className="font-bold text-[#14213D]">
+                        1. Pochette Poly-mailer Noir Mat (32×42 cm)
+                      </p>
+                      <p className="text-[#3A4966] mt-0.5">
+                        Sérigraphie 1 couleur Blanc Pur · MOQ 500 u.
+                      </p>
+                    </div>
+                    <div className="p-3 papier-mache-card">
+                      <p className="font-bold text-[#14213D]">2. Boîte Cannelure E Kraft Brut</p>
+                      <p className="text-[#3A4966] mt-0.5">
+                        Sans impression directe · Habillage par scellé · MOQ 300 u.
+                      </p>
+                    </div>
+                    <div className="p-3 papier-mache-card">
+                      <p className="font-bold text-[#14213D]">
+                        3. Sticker Scellé Sécurité (60×140 mm)
+                      </p>
+                      <p className="text-[#3A4966] mt-0.5">
+                        Haute tack 30°C+ · Zone blanche étiquette thermique SKU · MOQ 1 000 u.
+                      </p>
+                    </div>
+                    <div className="p-3 papier-mache-card">
+                      <p className="font-bold text-[#14213D]">
+                        4. Carte Unboxing A6 (350 g/m² Mat)
+                      </p>
+                      <p className="text-[#3A4966] mt-0.5">
+                        Recto « LIGN — MERCI » · Verso 3 engagements & QR SAV.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="border border-[#BEB099] papier-mache-surface p-5 sm:p-6 space-y-3 text-xs">
+                  <h2 className="text-sm font-bold text-[#14213D]">
+                    Matrice Photo Studio Abidjan (WebP &lt; 180 Ko)
+                  </h2>
+                  <p className="text-[#3A4966]">
+                    <strong className="text-[#14213D]">Chaussures :</strong> 5 plans obligatoires
+                    (profil, ¾ avant, dessus toe-box, macro, porté urbain) + Vidéo 360° 5s.
+                  </p>
+                  <p className="text-[#3A4966]">
+                    <strong className="text-[#14213D]">Vêtements :</strong> 4 plans obligatoires
+                    (face mannequin invisible, dos, macro étiquette, porté avec taille cm).
+                  </p>
+                  <p className="text-[#3A4966]">
+                    <strong className="text-[#14213D]">Accessoires :</strong> 3 plans obligatoires
+                    (packshot centré, macro fermoir/zip, mise à l’échelle) + Vidéo 5s.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {GUILD_BRIEFS.map((brief) => (
+                <div
+                  key={brief.id}
+                  className="border border-[#BEB099] papier-mache-surface p-5 flex flex-col justify-between gap-4"
+                >
+                  <div>
+                    <h3 className="text-sm font-bold text-[#14213D] mb-3">{brief.title}</h3>
+                    <pre className="whitespace-pre-wrap font-mono-tabular text-[11px] text-[#3A4966] papier-mache-card p-3.5 leading-relaxed">
+                      {brief.content}
+                    </pre>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyBrief(brief.id, brief.content)}
+                    className="w-full py-2.5 px-3 bg-[#14213D] text-[#F5F1E8] hover:bg-[#0D172B] text-xs font-semibold rounded-none flex items-center justify-center gap-2 lign-transition"
+                  >
+                    <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    {copiedId === brief.id ? 'Brief copié ✓' : 'Copier le brief'}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 3: CEPICI, DGI & OAPI */}
+        {activeTab === 'cepici' && (
+          <div className="mt-6 sm:mt-8 space-y-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+              <div className="lg:col-span-7 border border-[#BEB099] papier-mache-surface p-5 sm:p-6 space-y-4">
+                <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#BEB099]">
+                  <div>
+                    <h2 className="lign-text-h2 font-bold">
+                      Feuille de Route J+1 à J+30 (CEPICI · OAPI · DGI · ARTCI)
+                    </h2>
+                    <p className="text-xs text-[#3A4966] mt-1">
+                      Forme retenue : SARLU « LIGN COMMERCE CI SARL » · Capital 1 000 000 FCFA ·
+                      Cocody Deux-Plateaux.
+                    </p>
+                  </div>
+                  <span className="font-mono-tabular text-sm font-bold text-[#15803D] shrink-0">
+                    {roadmapValidatedCount} / {CEPICI_ROADMAP.length}
+                  </span>
+                </div>
+
+                <div className="divide-y divide-[#BEB099]">
+                  {CEPICI_ROADMAP.map((step) => {
+                    const done = Boolean(roadmapChecks[step.id]);
+                    return (
+                      <button
+                        key={step.id}
+                        type="button"
+                        onClick={() => onToggleRoadmap(step.id)}
+                        className="w-full py-3.5 flex items-start gap-3 text-left hover:bg-[#D2C5AF]/40 rounded-none"
+                      >
+                        <span
+                          className={`mt-0.5 w-5 h-5 border flex items-center justify-center shrink-0 ${
+                            done
+                              ? 'bg-[#15803D] border-[#15803D] text-white'
+                              : 'papier-mache-bg border-[#14213D]'
+                          }`}
+                        >
+                          {done && <Check className="w-3.5 h-3.5" strokeWidth={2} />}
+                        </span>
+                        <div>
+                          <p className="font-mono-tabular text-[11px] font-bold text-[#3A4966]">
+                            {step.week}
+                          </p>
+                          <p className="text-xs text-[#14213D] mt-0.5 leading-relaxed">
+                            {step.task}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 space-y-6">
+                <div className="border border-[#BEB099] papier-mache-surface p-5 sm:p-6 space-y-3">
+                  <div className="flex items-center gap-2">
+                    <Scale className="w-4 h-4 text-[#14213D]" strokeWidth={1.5} />
+                    <h2 className="text-sm font-bold text-[#14213D]">
+                      Dépôt Marque OAPI (17 Pays · 10 ans)
+                    </h2>
+                  </div>
+                  <div className="space-y-2 text-xs text-[#3A4966]">
+                    <p>
+                      <strong className="font-mono-tabular text-[#14213D]">Classe 25 :</strong>{' '}
+                      Vêtements, chaussures, baskets, articles de chapellerie (Priorité absolue).
+                    </p>
+                    <p>
+                      <strong className="font-mono-tabular text-[#14213D]">Classe 35 :</strong>{' '}
+                      Commerce de détail en ligne, gestion e-commerce mode (Priorité absolue).
+                    </p>
+                    <p>
+                      <strong className="font-mono-tabular text-[#14213D]">Classe 18 & 14 :</strong>{' '}
+                      Maroquinerie, sacs (secondaire) · Montres & horlogerie (optionnelle).
+                    </p>
+                  </div>
+                </div>
+
+                <div className="border border-[#BEB099] papier-mache-surface p-5 sm:p-6 space-y-3">
+                  <h2 className="text-sm font-bold text-[#14213D]">
+                    Budget Indicatif des Formalités (Hors Capital)
+                  </h2>
+                  <div className="divide-y divide-[#BEB099] text-xs">
+                    {BUDGET_FORMALITES.map((row) => (
+                      <div
+                        key={row.item}
+                        className="py-2.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-3"
+                      >
+                        <span className="text-[#3A4966]">{row.item}</span>
+                        <span className="font-mono-tabular font-semibold text-[#14213D] whitespace-nowrap shrink-0">
+                          {row.range}
+                        </span>
+                      </div>
+                    ))}
+                    <div className="pt-3 flex items-baseline justify-between gap-2 font-bold text-[#14213D]">
+                      <span>TOTAL ESTIMATIF</span>
+                      <span className="font-mono-tabular">595 000 — 1 235 000 FCFA</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 4: PACK JURIDIQUE, CGV, ARTCI & CONTRATS */}
+        {activeTab === 'legal' && (
+          <div className="mt-6 sm:mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+            <div className="lg:col-span-4 space-y-2">
+              {(Object.keys(LEGAL_DOCUMENTS) as LegalDocKey[]).map((key) => {
+                const doc = LEGAL_DOCUMENTS[key];
+                const active = selectedLegalDoc === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setSelectedLegalDoc(key)}
+                    className={`w-full text-left p-4 rounded-none border lign-transition ${
+                      active
+                        ? 'bg-[#14213D] text-[#F5F1E8] border-[#14213D]'
+                        : 'papier-mache-surface text-[#14213D] border-[#BEB099] hover:border-[#14213D]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <FileText className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+                      <span className="text-xs font-bold">{doc.title}</span>
+                    </div>
+                    <p
+                      className={`text-[11px] mt-1 ${
+                        active ? 'text-[#F5F1E8]/75' : 'text-[#3A4966]'
+                      }`}
+                    >
+                      {doc.subtitle}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="lg:col-span-8 border border-[#BEB099] papier-mache-surface p-5 sm:p-8 space-y-6">
+              <div className="pb-4 border-b border-[#BEB099]">
+                <h2 className="lign-text-h1 font-bold text-[#14213D]">
+                  {LEGAL_DOCUMENTS[selectedLegalDoc].title}
+                </h2>
+                <p className="text-xs text-[#3A4966] mt-1">
+                  {LEGAL_DOCUMENTS[selectedLegalDoc].subtitle}
+                </p>
+              </div>
+              <div className="space-y-5">
+                {LEGAL_DOCUMENTS[selectedLegalDoc].sections.map((section) => (
+                  <div key={section.heading}>
+                    <h3 className="text-sm font-bold text-[#14213D] mb-1.5">{section.heading}</h3>
+                    <p className="text-sm text-[#3A4966] leading-relaxed">{section.body}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

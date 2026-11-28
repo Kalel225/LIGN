@@ -1,0 +1,296 @@
+﻿LIGN — Direction Photo-Vidéo, Packaging, Prepress (BAT) & Briefs Guilde
+Manuel de Production Visuelle, Contrôle Qualité Studio & Cahier des Charges Imprimeurs (Abidjan)
+
+
+________________
+
+
+1. Direction Photo Studio & Protocole E-Commerce Catalogue
+Règle d'Or LIGN
+100 % des pièces commercialisées sur lign.ci sont impérativement photographiées en interne ou au sein d'un studio partenaire agréé à Abidjan, dans le respect strict du protocole visuel de la marque. Interdiction formelle d'exploiter des visuels fournis par des tiers, des captures d'écran (AliExpress, 1688, etc.) ou des photographies réalisées au smartphone sur fonds hétérogènes. Tout produit en ligne doit refléter la qualité réelle de l'inventaire physique stocké au dépôt d'Abidjan.
+Setup Technique Studio Standardisé
+* Fond & Décoration : Cyclorama fixe ou papier seamless uni calibré exactement sur la teinte Gris Pierre (#F3F3F4). Ce choix garantit une fusion invisible sans frontière visuelle avec le fond des cartes produits de l'application web (PWA).
+* Système d'Éclairage :
+   * 2 sources principales LED à puissance continue ou flashs studio équilibrés à 5600K (Lumière du jour neutralisée).
+   * Key Light : Boîte à lumière (softbox) octogonale positionnée à 45 degrés pour modeler les volumes.
+   * Fill Light : Éclairage d'appoint doux (réflecteur ou seconde source diffusée) calibré pour déboucher les ombres sans altérer la texture des matières complexes (cuir croûte, mesh technique, coton lourd 300+ GSM).
+* Optique & Capture :
+   * Optique fixe focale 50 mm ou 85 mm exclusive afin d'éliminer toute distorsion de perspective (respect absolu des proportions des silhouettes et de la toe-box des chaussures).
+   * Étalonnage systématique de la balance des blancs à l'aide d'une charte de couleurs physique (ColorChecker) au début de chaque session.
+   * Capture obligatoire au format RAW 14-bit non compressé.
+Matrice des Prises de Vues Obligatoires par Catégorie
+Catégorie Produit
+	Nombre de Angles / Plans
+	Détail des Angles / Plans Requis
+	Spécification Vidéo d'Accompagnement
+	Chaussures
+	5 Plans Obligatoires
+	1. Profil externe net (axe horizontal)2. Vue ¾ avant dynamique3. Vue de dessus (forme globale et toe-box)4. Macro matière / détails semelle & coutures5. Photo portée en situation urbaine (Abidjan)
+	Vidéo bouclée de 5 secondes en rotation 360° sur plateau motorisé pour rassurer l'acheteur avant validation du paiement électronique.
+	Vêtements
+	4 Plans Obligatoires
+	1. Packshot face (sur mannequin invisible / à plat)2. Packshot dos3. Macro étiquette de composition & texture tissu4. Plan porté sur modèle (mentions de la taille du modèle en cm et de la coupe en description)
+	N/A (Vidéo optionnelle selon campagne social media).
+	Accessoires
+	3 Plans Obligatoires
+	1. Packshot studio centré (sac, montre, casquette, etc.)2. Macro fermoir, zip ou détails d'assemblage3. Mise à l'échelle (porté à la main, au poignet ou à l'épaule)
+	Vidéo de démonstration de 5 secondes de l'ouverture/fermeture ou de la contenance.
+	Color Grading & Processus de Retouche
+L'étalonnage doit reproduire la nuance chromatique exacte de la pièce physique. C'est un paramètre opérationnel critique destiné à neutraliser le taux de retour SAV pour « motif d'inconformité couleur ».
+
+
+* Tolérance de Retouche : Zéro filtre créatif ou dénaturant. La retouche est strictement limitée à la suppression des poussières/imperfections de surface, au lissage de l'arrière-plan uni et au réalignement des axes du produit.
+* Formats & Ratios d'Exportation :
+   * Ratio 4:5 (1200 x 1500 px) pour les fiches produits détaillées sur mobile.
+   * Ratio 1:1 (1080 x 1080 px) pour les vignettes de catalogue, le panier et la prévisualisation WhatsApp.
+* Compression Web : Exportation exclusive au format WebP, poids cible inférieur à 180 Ko par visuel afin d'assurer un chargement sous 1,2 seconde sur le réseau mobile 4G d'Abidjan.
+
+
+________________
+
+
+2. Direction Vidéo Social Media, Motion & Sonic Branding
+Formats Vidéo Prioritaires pour @lign.ci
+Tous les contenus vidéo à destination des réseaux sociaux sont produits au format vertical 9:16 (1080 x 1920 px) à 30 ou 60 fps.
+
+
++-------------------------------------------------------------------+
+|                        STRUCTURE FORMAT 9:16                      |
+|                                                                   |
+|   +-----------------------------------------------------------+   |
+|   | 00:00 - 00:03 | HOOK VISUEL (Texture macro / Coupe sèche) |   |
+|   +-----------------------------------------------------------+   |
+|   | 00:03 - 00:15 | DÉMONSTRATION / PROCESSUS OPÉRATIONNEL     |   |
+|   |               - Overlay d'interface JetBrains Mono        |   |
+|   |               - Éléments de preuve (Stock, Essayage)       |   |
+|   +-----------------------------------------------------------+   |
+|   | FIN          | APPEL À L'ACTION (CTA -> lign.ci)          |   |
+|   |               - Animation Micro-interaction Vert Validation|  |
+|   +-----------------------------------------------------------+   |
++-------------------------------------------------------------------+
+
+1. Teaser « Drop Vendredi 18h » (Durée : 12 à 18 secondes)
+   * Cadence : Montage rapide en jump-cuts calé sur le rythme de la bande-son.
+   * Contenu : Gros plans sur les textures, plans serrés des finitions, apparition dynamique du SKU et du Prix Net imprimés en typographie JetBrains Mono.
+   * CTA : Redirection directe vers le catalogue en ligne lign.ci.
+2. Démonstration « Essai LIGN 30/70 Zero-Touch » (Durée : 25 à 35 secondes)
+   * Concept : Scénarisation pédagogique filmée dans les rues et résidences d'Abidjan.
+   * Séquence :
+      1. Le client passe commande sur son smartphone et verse l'acompte de 30 %.
+      2. Arrivée du livreur avec l'article commandé et la pointure de sécurité.
+      3. Essayage immédiat sur place.
+      4. Validation et paiement du solde de 70 % via Wave / Mobile Money sans manipulation d'espèces.
+      5. Saisie du code OTP à 4 chiffres généré sur l'application et remise finale du colis.
+3. Unboxing & Preuve de Stock Réel (Durée : 15 à 20 secondes)
+   * Concept : Vidéo immersive tournée dans les locaux du dépôt central à Abidjan.
+   * Séquence : Inspection visuelle de la pièce, pose du ruban scellé « LIGN — ABJ » et chargement du colis dans le sac de livraison. Preuve explicite que les produits sont disponibles immédiatement sans délai d'importation.
+Identité Motion UI (Courbes d'Animation)
+Les éléments graphiques et animations d'interface intégrés dans les vidéos ou sur la PWA doivent respecter les spécifications suivantes :
+
+
+* Courbe de Transition d'Interface : cubic-bezier(0.2, 0.0, 0.0, 1.0) avec une durée de 220 ms. Cette courbe produit un arrêt net, architectural et précis. Toute animation de type rebond élastique ou ludique est proscrite.
+* Micro-interaction du Webhook de Paiement : Lors de la confirmation d'un règlement, l'interface opère un changement d'état fluide vers la couleur Vert Validation (#15803D), suivi de l'affichage séquentiel, chiffre par chiffre (décalage de 40 ms par caractère), du code OTP à 4 chiffres.
+Identité Sonore (Sonic Branding)
+* Signature Sonore (0,4 seconde) : Une double impulsion acoustique, mate et nette, simulant le verrouillage mécanique d'un composant de précision.
+* Déclenchement : Jouée automatiquement à l'écran lors du succès d'une transaction Mobile Money et au moment où le livreur valide le code OTP sur son terminal.
+
+
+________________
+
+
+3. Charte d'Encadrement de l'IA Générative Visuelle
+Pour préserver l'authenticité de la marque et éviter toute dérive d'image ou litige commercial, l'usage des outils de génération d'images par Intelligence Artificielle (Midjourney, Stable Diffusion, DALL-E, etc.) est strictement encadré.
+
+
+                  [ USAGE DE L'INTELLIGENCE ARTIFICIELLE ]
+                                     |
+         +---------------------------+---------------------------+
+         |                                                       |
+ [ USAGES AUTORISÉS ]                                  [ USAGES INTERDITS ]
+   - Moodboards d'inspiration                            - Visuels de produits réels
+   - Décompositions de décor                             - Éléments du Logotype / Sigles
+   - Pistes de packaging abstrait                        - Fausses photos de modèles
+         |                                                       |
+         +---------------------------+---------------------------+
+                                     |
+                    [ EXIGENCE DE VALIDATION HUMAINE ]
+                     - Retouche vectorielle complète
+                     - Contrôle par le Directeur Artistique
+Usages Autorisés
+* Conception rapide de moodboards d'inspiration visuelle et exploration de palettes chromatiques.
+* Génération de décors abstraits ou conceptuels pour l'arrière-plan de campagnes publicitaires secondaires.
+* Recherche de motifs graphiques préliminaires pour le packaging.
+Usages Strictement Interdits
+* Génération de Produits : Interdiction totale de générer par IA la représentation d'un produit commercialisé au catalogue. Chaque image produit doit être la photographie réelle de l'article en stock.
+* Éléments d'Identité : Interdiction de générer des déclinaisons du logotype ou du wordmark par IA sans retraitement vectoriel complet.
+* Tromperie Visuelle : Interdiction d'utiliser des modèles humains générés par IA faisant croire à une présence physique ou un partenariat non réel à Abidjan.
+Exigence de Validation Humaine & Droit d'Auteur
+Toute création assistée par IA retenue pour une diffusion publique doit obligatoirement :
+
+
+1. Subir un processus de recomposition vectorielle, d'étalonnage des couleurs et de retouche sous la supervision directe du Directeur Artistique.
+2. Garantir une intervention humaine suffisante pour satisfaire aux exigences de protégeabilité par le droit d'auteur et la propriété intellectuelle.
+
+
+________________
+
+
+4. Spécifications Packaging & Cahier des Charges Imprimeur (Prepress / BAT Abidjan)
+Nomenclature des Supports Packaging
+Le coût de revient global du packaging est plafonné entre 600 et 900 FCFA par commande.
+
+
+                              EXEMPLE D'IMPRESSION SCELLÉ DE SÉCURITÉ
++--------------------------------------------------------------------------------------------------+
+| LIGN — ABJ | SCELLÉ DE SÉCURITÉ | NE PAS ACCEPTER SI BRISÉ      [ ZONE EXPÉDITION THERMIQUE ]    |
+| SKU: LIGN-CH-014-42                                            | SKU / QR CODE COMMANDE        |
++--------------------------------------------------------------------------------------------------+
+
+1. Pochette d'Expédition (Vêtements & Accessoires)
+   * Format : 32 x 42 cm avec rabat auto-adhésif à fermeture permanente.
+   * Matériau : Poly-mailer renforcé ou papier Kraft armé de couleur Noir Mat.
+   * Impression : Sérigraphie 1 couleur (Blanc Pur), affichant le wordmark LIGN centré sur la face avant.
+2. Boîte à Chaussures & Ensembles
+   * Matériau : Carton ondulé cannelure E, kraft naturel brut ou kraft teinté noir dans la masse pour les séries limitées.
+   * Principe : Aucune impression directe sur le carton afin de réduire les coûts de production. L'habillage et l'identification de la marque sont assurés par le sticker scellé de sécurité.
+3. Ruban & Sticker de Sécurité « LIGN — ABJ »
+   * Format : Bandes adhésives de 60 x 140 mm.
+   * Matériau : Papier adhésif mat à haute tack (adhérence renforcée résistant à l'humidité).
+   * Visuel : Fond Noir Carbone, typographie Blanche JetBrains Mono mentionnant : LIGN — ABJ | SCELLÉ DE SÉCURITÉ | NE PAS ACCEPTER SI BRISÉ. Comporte un empacement blanc vierge réservé à l'impression de l'étiquette thermique de livraison (Numéro de commande & SKU).
+4. Carte d'Unboxing & Garantie
+   * Format : Format A6 (105 x 148 mm).
+   * Matériau : Papier couché mat 350 g/m².
+   * Recto : Finition minimaliste sur fond Gris Pierre (#F3F3F4) avec la mention « LIGN — MERCI ».
+   * Verso : Explication synthétique des 3 engagements (Livraison incluse, Échange sous 48h, Avoir +10 %) et QR code pointant vers le portail SAV et le compte social de la marque.
+Règles Prepress Obligatoires avant Envoi Imprimeur
+* Profil Colorimétrique : Conversion impérative en CMJN ISO Coated v2 (FOGRA39).
+   * Aplats Noirs Larges : Noir profond enrichi requis (C: 40% / M: 30% / Y: 30% / K: 100%).
+   * Textes & Lignes de Précision : Noir pur exclusif (C: 0% / M: 0% / Y: 0% / K: 100%) pour tous les corps de texte inférieurs à 12 pt afin d'éviter les erreurs de repérage.
+* Résolution & Format : Fichiers fournis à 300 DPI minimum à l'échelle 1:1. Vectorisation systématique des typographies et tracés (Format de livraison : PDF/X-4).
+* Fonds Perdus & Marges : Intégration obligatoire de 3 mm de fond perdu sur le pourtour des documents imprimés avec traits de coupe vectoriels, et observation d'une marge de sécurité interne de 5 mm (zone tranquille sans éléments textuels).
+Checklist de Validation du Bon à Tirer (BAT Physique Abidjan)
+Cette grille de contrôle doit être renseignée et signée physiquement sur l'épreuve presse (Chromalin / Prototype) avant toute autorisation de tirage en série auprès de l'imprimeur retenu à Abidjan.
+
+
+N°
+	Point de Contrôle Technique
+	Critères d'Acceptation Validés
+	Statut (OK / KO)
+	01
+	Conformité des Dimensions
+	Mesure au millimètre des gabarits (Pochettes 32x42 cm, Cartes A6, Stickers 60x140 mm).
+	Person
+	02
+	Rendu du Noir Profond
+	Absence de virage au gris ou au marron sur les aplats de pochette et de sticker.
+	Person
+	03
+	Nettoetét de la Typographie
+	Lisibilité parfaite des mentions en JetBrains Mono sans bavures d'encre.
+	Person
+	04
+	Adhérence de l'Adhésif
+	Test de tenue du sticker sous conditions d'humidité et de chaleur locales (30°C+).
+	Person
+	05
+	Lisibilité du QR Code
+	Scan du QR Code de la carte A6 validé via 3 modèles de smartphones différents.
+	Person
+	06
+	Qualité du Pelliculage
+	Finition mate sans bulles, ni micro-rayures sur la carte 350 g/m².
+	Person
+	07
+	Respect des Fonds Perdus
+	Alignement parfait de la coupe sans liseré blanc sur les bords des cartes.
+	Person
+	08
+	Solidité des Soudures Poly
+	Résistance à la traction manuelle sur les tranches de la pochette d'expédition.
+	Person
+	09
+	Encre Sérigraphique
+	Absence d'écaillement de la sérigraphie blanche sur le poly-mailer après frottement.
+	Person
+	10
+	Centrage des Logos
+	Repérage visuel conforme aux maquettes vectorielles d'origine (marge de tolérance < 1 mm).
+	Person
+	
+
+________________
+
+
+5. Modèles de Briefs pour la Guilde Externe (Acteurs Actifs)
+Brief Type 1 — Photographe & Vidéaste Produit (Studio Abidjan)
+OBJECTIF DU BRIEF : Production des visuels e-commerce et vidéos 360° pour le catalogue LIGN.
+NOMBRE DE SKU CONCERNÉS : [ Insérer le nombre, ex: 15 SKU ]
+DATE DE LA SESSION : <span type="placeholder" placeholder-type="date"></span>
+LIEU DE TOURNAGE : <span type="placeholder" placeholder-type="place"></span>
+
+
+1. CAHIER DES CHARGES TECHNIQUE :
+- Fond : Papier Seamless Gris Pierre (#F3F3F4) exclusivement.
+- Éclairage : Flash/LED 5600K avec softbox octogonale + Fill light débouché.
+- Optique : Focale fixe 50mm ou 85mm. Format RAW 14-bit.
+- Prises de vues par catégorie :
+  * Chaussures (5 plans) : Profil externe, ¾ avant, vue de dessus, macro matière, photo portée + Vidéo 360° de 5s.
+  * Vêtements (4 plans) : Face cintre invisible, dos, macro étiquette, porté sur modèle.
+  * Accessoires (3 plans) : Packshot centré, macro détails, porté/mise à l'échelle.
+
+
+2. NOMENCLATURE OBLIGATOIRE DES FICHIERS LIVRÉS :
+Les fichiers doivent être nommés strictement selon la convention suivante :
+[SKU]_[INDEX]_[ANGLE].[EXTENSION]
+Exemples :
+- LIGN-CH-014_01_profil.webp
+- LIGN-CH-014_02_troisquart.webp
+- LIGN-CH-014_05_porte.webp
+- LIGN-CH-014_360.mp4
+
+
+3. DELAIS & DROITS :
+- Livrables : Fichiers RAW retouchés + Exports WebP (< 180 Ko) sous 48 heures ouvrées post-shoot.
+- Droits : Cession totale et exclusive des droits d'exploitation commerciale pour la marque LIGN (tous supports, durée illimitée).
+Brief Type 2 — Imprimeur & Fournisseur Packaging Local
+OBJECTIF DU BRIEF : Fabrication et impression des supports d'emballage et d'unboxing LIGN.
+BON À TIRER (BAT) : Exigence absolue d'un BAT physique validé avant lancement de la série.
+
+
+1. VOLUMETRIE DU TIRAGE DE LANCEMENT (MOQ) :
+- Support 1 (Pochette Poly-mailer Noir Mat 32x42 cm) : 500 unités.
+- Support 2 (Boîte Carton Cannelure E Kraft Brut) : 300 unités.
+- Support 3 (Sticker Scellé Adhésif 60x140 mm) : 1 000 unités.
+- Support 4 (Carte d'Unboxing A6 350g Mat) : 1 000 unités.
+
+
+2. SPÉCIFICATIONS TECHNIQUES IMPRESSION :
+- Fichiers fournis : PDF/X-4 vectorisés à 300 DPI avec 3 mm de fond perdu.
+- Colorimétrie : ISO Coated v2 (FOGRA39).
+- Aplats Noirs : Noir profond C40 M30 Y30 K100 sur pochettes et stickers.
+- Textes : Noir pur K100 direct sans tramage sur la typographie JetBrains Mono.
+
+
+3. CONDITIONS D'ACCEPTATION & RÉASSORT :
+- Test de conformité thermique et d'adhérence réalisé lors du BAT à Abidjan.
+- Engagement du fournisseur sur un délai d'exécution de réassort sous 5 jours ouvrés à compter de la commande d'achat.
+Brief Type 3 — Créateurs UGC & Mannequins Locaux
+OBJECTIF DU BRIEF : Production de contenus vidéos dynamiques et séances d'essayage en situation réelles.
+MARQUE : LIGN (Prononciation obligatoire : « LIGNE », ne jamais épeler L-I-G-N).
+
+
+1. CONSIGNES DE STYLING & DIRECTIVES VISUELLES :
+- Tenue : Styles urbains, minimalistes et contemporains adaptés au contexte d'Abidjan.
+- Interdictions de mise en scène :
+  * Ne jamais faire apparaître d'autres marques concurentes (logos apparents interdits).
+  * Pas d'arrière-plans encombrés ou dégradés.
+  * Interdiction d'évoquer des transactions en espèces ou la manipulation de billets de banque.
+- Éléments clés à valoriser :
+  * Présenter clairement la fluidité du paiement mobile sans contact.
+  * Montrer la vérification de la pointure/taille lors de la livraison.
+  * Insister sur la livraison incluse et la simplicité de l'essayage sur place.
+
+
+2. CADRE JURIDIQUE OBLIGATOIRE :
+Toute prestation de shooting ou tournage vidéo est conditionnée par la signature préalable du contrat de Cession de Droit à l'Image LIGN, autorisant la diffusion des contenus sur l'ensemble des canaux numériques de la marque (Social Ads, Web, PWA) pour une durée contractuelle définie.
+

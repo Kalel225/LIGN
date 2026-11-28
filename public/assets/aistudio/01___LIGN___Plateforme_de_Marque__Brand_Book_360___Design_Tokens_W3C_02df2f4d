@@ -1,0 +1,523 @@
+﻿LIGN — Plateforme de Marque, Brand Book 360 & Design Tokens W3C
+Direction Artistique Transverse & Système d'Identité Visuelle — Édition Lancement Abidjan
+________________
+
+
+Section 1 : Gouvernance Créative & Positionnement de Marque (Le Pourquoi)
+Autorité Esthétique & Droit de Veto
+Le Directeur Artistique (DA) détient le pouvoir absolu et irrévocable de validation créative au sein du Pôle 1 (Ouest Dynamics). Aucune fiche produit, aucun visuel publicitaire (Meta Ads, TikTok, Display), packaging, élément d'emballage ou écran de l'interface utilisateur (PWA Client, PWA Livreur) ne peut être diffusé ou déployé sans son approbation formelle et traçable.
+
+
+Le pôle créatif applique une politique de tolérance zéro envers les visuels fournisseurs bruts, les photos détourées à la volée, les éclairages inconsistants et les typographies hors charte. Tout actif non conforme est systématiquement rejeté avant l'étape de mise en production.
+Big Idea (Idée Maîtresse) : « La Ligne Claire du Vestiaire Abidjanais »
+LIGN s'établit comme le correcteur du e-commerce B2C vestimentaire en Côte d'Ivoire. Le marché local souffre d'un flou structurel : stocks fictifs, frais de livraison annoncés après validation de la commande, approximations sur la disponibilité des tailles et risques liés à la manipulation de cartes de crédit ou d'espèces à la livraison.
+
+
+La marque trace une ligne droite sans rupture entre la curation physique des pièces en studio et leur remise sécurisée à l'acheteur. Cette rigueur visuelle et fonctionnelle élimine la friction financière et la déception esthétique.
+Vision, Mission & Promesse
+* Vision : Imposer LIGN comme la plateforme e-commerce B2C de référence dans le Grand Abidjan pour la mode (vêtements, chaussures, accessoires), en redéfinissant les standards de confiance, d'esthétique et d'exécution logistique.
+* Mission : Proposer un vestiaire hautement sélectif, présenté sous des standards visuels internationaux, rendu immédiatement accessible via un processus d'achat dématérialisé, transparent et ultra-sécurisé.
+* Promesse Triple :
+   1. Prix Net Unique : Le prix affiché est le prix payé. La livraison dans tout le Grand Abidjan est systématiquement incluse, sans frais additionnels lors du passage en caisse.
+   2. Curation Studio 100 % Réelle : Chaque pièce est photographiée dans les studios LIGN à Abidjan sur des mannequins locaux. Pas de visuels constructeurs ni d'images génériques.
+   3. Zéro Friction Financière : Règlement 100 % électronique à la commande, validation physique de la livraison par code OTP unique, et option d'Essai 30/70 Zero-Touch exclusive aux chaussures.
+Archétype & Personnalité de Marque
+LIGN combine deux archétypes complémentaires pour guider son expression plastique et verbale :
+
+
+* Archétype Principal — Le Souverain : Maîtrise, rigueur, fiabilité institutionnelle, clarté des règles. Il donne le sentiment d'une plateforme établie, structurée, incapable de compromis sur la qualité de son exécution.
+* Archétype Secondaire — Le Créateur Pragmatique : Sens aigu du style, œil architectural, précision utilitaire. Il rejette la décoration superflue au profit d'un minimalisme fonctionnel adapté aux réalités urbaines d'Abidjan.
+Territoire Émotionnel & Tension Visuelle
+LIGN construit son identité visuelle sur une tension assumée et maîtrisée entre deux pôles :
+
+
+* Rigueur Minimale Froide : Grille rigide, typographie technique monospace pour les prix et codes SKU, palettes neutres (Noir Carbone, Blanc Studio, Gris Pierre).
+* Vitalité Urbaine Chaleureuse : Portés réels, expressions vivantes, morphologie et teint des mannequins ivoiriens, énergie communicative des drops hebdomadaires fixés chaque vendredi à 18h00 GMT.
+Différenciation Radicale
+Axe d'Analyse
+	Boutiques WhatsApp / IG Informelles
+	Marketplaces Ouvertes
+	Platforme LIGN (Modèle Fermé)
+	Gestion du Stock
+	Stock théorique, déception fréquente au paiement
+	Vendeurs tiers, visibilité incertaine des stocks
+	Stock physique 100 % détenu et scanné à Abidjan
+	Qualité Photographique
+	Photos fournisseurs d'usines ou visuels volés
+	Qualité hétérogène selon les marchands
+	Curation Studio 360°, direction artistique interne
+	Structure du Prix
+	Prix hors livraison + négociations en MP
+	Frais de livraison calculés à la dernière étape
+	Prix Net tout inclus (livraison Grand Abidjan intégrée)
+	Gestion des Espèces
+	Cash à la livraison (risques de vol, appoint)
+	Cash ou mobile money non intégré au livreur
+	100 % Électronique à la commande (Zero Cash)
+	Sécurité du Transfert
+	Remise informelle sans preuve de réception
+	Signature papier ou confirmation verbale
+	Validation de remise par code OTP à 4 chiffres
+	Système d'Essai
+	Impossibilité d'essayer sans paiement préalable
+	Aucun protocole d'essai prévu
+	Essai 30/70 Zero-Touch sur les chaussures
+	Ton de Voix Éditorial (Tone of Voice)
+Le ton de LIGN est concis, direct et technique. La marque évite le bavardage marketing, la ponctuation excessive et l'abus d'émojis. Chaque formulation cherche à rassurer, à informer et à exécuter la transaction sans ambiguïté.
+Exemples Concrets de Microcopy UI/UX :
+* Fiche Produit (Bouton d'action principal) :
+ACQUÉRIR — 45 000 FCFA (LIVRAISON INCLUSE)
+* Alerte Sécurité sur l'Écran de Validation OTP (PWA Client) :
+Ne communiquez votre code OTP à 4 chiffres qu'une fois l'article vérifié et conservé. La communication du code valide la transaction finale.
+* Message WhatsApp Automatisé (Magik Link & Suivi) :
+LIGN — Votre commande #LG-8942 est prise en charge. Suivre le coursier en temps réel : https://lign.ci/t/8942
+* Réponse SAV (Protocole Échange 48h / Avoir +10 %) :
+Demande d'échange enregistrée pour le SKU #NK-AIR-42. Notre agent récupère la pièce sous 24h. Un avoir de la valeur du bien minoré de 0 FCFA + 10 % d'abondement a été crédité sur votre compte LIGN.
+
+
+________________
+
+
+Section 2 : Fondations Graphiques & Système Logotype
+Construction Géométrique du Wordmark « LIGN »
+Le logotype de LIGN repose sur une typographie géométrique en capitales à très haute densité (graisse Bold / ExtraBold), caractérisée par un tracking serré de -0.04em.
+
+
+Une ligne horizontale de précision, appelée « Le Filet Net », vient souligner l'ensemble du mot-symbole. Sa largeur est exactement calée sur la largeur optique du mot, depuis le bord gauche du fut vertical du « L » jusqu'à la limite droite de la jambette du « N ». Ce filet représente la trajectoire directe et sans détour qui lie la plateforme à son client.
+
+
+ L  I  G  N
+────────────  <── Filet Net (Épaisseur = 1/8 de la hauteur de capitale)
+Grille & Zone de Protection (Clearspace)
+La zone de protection définit la distance minimale absolue devant séparer le logotype de tout autre élément graphique, texte, bord d'écran ou bord de support imprimé.
+
+
+L'unité modulaire x correspond exactement à la hauteur de la barre horizontale inférieure du « L ».
+La zone de protection minimale autour du wordmark équivaut à 2x sur les quatre côtés.
+
+
+┌─────────────────────────────────────────┐
+│                                         │
+│   2x                                    │
+│       ┌─────────────────────────┐       │
+│   2x  │  L  I  G  N             │  2x   │
+│       │  ──────────────         │       │
+│       └─────────────────────────┘       │
+│                                    2x   │
+│                                         │
+└─────────────────────────────────────────┘
+Déclinaisons Officielles
+   1. Version Primaire (Fond Clair) : Wordmark et Filet Net en Noir Carbone (#0F0F10) appliqués sur Blanc Studio (#FAFAFA) ou Gris Pierre (#F3F3F4).
+   2. Version Inversée (Fond Sombre) : Wordmark et Filet Net en Blanc Pur (#FFFFFF) appliqués sur Noir Carbone (#0F0F10).
+   3. Monogramme / Favicon : Lettre « L » en capitale soulignée par son Filet Net, inscrite dans un carré parfait à coins vifs de couleur Noir Carbone (#0F0F10). Utilisé pour les icônes de la PWA, les favicons web (16x16 px, 32x32 px) et les avatars des réseaux sociaux (@lign.ci).
+Tailles Minimales d'Impression & d'Affichage
+   * Support Imprimé (Print) :
+   * Wordmark principal : Largeur minimale de 15 mm.
+   * Monogramme : Largeur minimale de 8 mm.
+   * Environnement Numérique (Digital) :
+   * Wordmark principal : Largeur minimale de 56 px.
+   * Favicon / Monogramme app : 16x16 px (micro), 32x32 px (standard), 180x180 px (Apple Touch Icon).
+Interdits Formels
+Pour préserver l'intégrité de la marque, les manipulations suivantes sont strictement interdites :
+
+
+   * Ne jamais appliquer de dégradé de couleur sur le wordmark ou le filet.
+   * Ne jamais ajouter d'ombre portée, d'effet de lueur ou de relief 3D.
+   * Ne jamais étirer, compresser ou déformer les proportions géométriques du logo.
+   * Ne jamais modifier le tracking des lettres ou supprimer le Filet Net.
+   * Ne jamais placer le logo sur un fond photographique complexe sans voile de contraste validé par le DA.
+   * Ne jamais utiliser d'autres couleurs que celles spécifiées dans la palette officielle.
+
+
+________________
+
+
+Section 3 : Ingénierie Chromatique (4 Espaces) & Accessibilité WCAG 2.2
+Le système colorimétrique de LIGN est conçu pour assurer une restitution rigoureuse sur écran et support physique. L'accessibilité numérique est garantie par le respect strict des ratios de contraste WCAG 2.2 (Niveaux AA et AAA).
+Tableau de Spécification des Couleurs
+Nom de la Couleur
+	Rôle Fonctionnel UI / Print
+	HEX / RGB
+	OKLCH (CSS Modern)
+	CMJN (FOGRA39)
+	Pantone (PMS)
+	WCAG 2.2 (Fond #FAFAFA)
+	WCAG 2.2 (Fond #0F0F10)
+	Noir Carbone
+	Textes principaux, boutons primaires, identité
+	#0F0F1015, 15, 16
+	oklch(0.168 0.003 285.8)
+	75-68-65-90
+	Pantone Black 6 C
+	18,3:1 (AAA)
+	Fond Référence
+	Blanc Studio
+	Fond d'écran principal (Light Mode), conteneurs
+	#FAFAFA250, 250, 250
+	oklch(0.985 0 0)
+	0-0-0-2
+	Papier Couché Mat
+	Fond Référence
+	18,3:1 (AAA)
+	Gris Pierre
+	Fonds de cartes produits, blocs d'information
+	#F3F3F4243, 243, 244
+	oklch(0.963 0.002 286.3)
+	3-2-2-3
+	Pantone Cool Gray 1 C
+	17,2:1 (AAA)
+	16,8:1 (AAA)
+	Gris Secondaire
+	Métadonnées, sous-titres, bordures désactivées
+	#52525B82, 82, 91
+	oklch(0.442 0.017 285.7)
+	62-53-48-25
+	Pantone Cool Gray 10 C
+	7,41:1 (AAA)
+	2,47:1 (Fail)
+	Vert Validation Light
+	Badges paiement, OTP valide, « Livraison Incluse »
+	#15803D21, 128, 61
+	oklch(0.527 0.154 150.0)
+	84-18-88-12
+	Pantone 348 C
+	4,80:1 (AA)
+	3,81:1 (Fail)
+	Vert Validation Dark
+	Accents et validations en Dark Mode uniquement
+	#22C55E34, 197, 94
+	oklch(0.723 0.191 149.6)
+	N/A (Digital)
+	N/A (Digital)
+	2,00:1 (Fail)
+	9,16:1 (AAA)
+	Ambre Sécurité Light
+	Alertes anti-espèces, statut Essai 30/70
+	#B45309180, 83, 9
+	oklch(0.555 0.163 48.9)
+	12-68-100-14
+	Pantone 1595 C
+	4,81:1 (AA)
+	3,80:1 (Fail)
+	Ambre Sécurité Dark
+	Alertes et statut Essai 30/70 en Dark Mode
+	#F59E0B245, 158, 11
+	oklch(0.769 0.188 70.1)
+	N/A (Digital)
+	N/A (Digital)
+	1,85:1 (Fail)
+	8,83:1 (AAA)
+	
+
+________________
+
+
+Section 4 : Système Typographique, Échelle Modulaire & Audit des Licences
+Association Typographique
+   * Display, Titres & Interface Utilisateur : Plus Jakarta Sans (Alternative système : Inter). Une typographie sans-serif géométrique dotée de proportions contemporaines, offrant une excellente lisibilité à petite taille sur les écrans mobiles OLED à haute densité de pixels.
+   * Technique, Prix, SKU & Code OTP : JetBrains Mono. Une typographie monospacée de haute précision. Son utilisation est obligatoire pour l'affichage des montants en FCFA, des références produits (SKU) et de la saisie des codes de validation OTP. Le style doit imposer des chiffres tabulaires via la propriété CSS font-variant-numeric: tabular-nums;.
+Audit Juridique des Licences de Fonderies
+   1. Statut Actuel (Licence SIL Open Font License 1.1) :
+   * Les familles Plus Jakarta Sans, Inter et JetBrains Mono sont fournies sous licence open-source SIL OFL 1.1.
+   * Coût d'acquisition : 0 FCFA.
+   * Droits accordés : Usage commercial illimité pour supports imprimés (fichiers OTF/TTF intégrés aux maquettes packaging), sites web (auto-hébergement WOFF2 sans restriction de bande passante ou de pages vues) et applications mobiles embarquées (intégration binaire PWA / iOS / Android).
+   2. Clause de Gouvernance DA (Évolution Commerciale Future) :
+   * Si la direction artistique choisit de migrer ultérieurement vers une typographie commerciale payante (ex. Neue Haas Grotesk, Suisse Int'l, Söhne), le Directeur Artistique devra obligatoirement faire valider et acquérir trois licences distinctes :
+   * Licence Desktop : Calculée au nombre de postes de travail du pôle créatif.
+   * Licence Webfont : Basée sur le volume mensuel de pages vues uniques (lign.ci).
+   * Licence Mobile App / Embedded : Facturée par application mobile déployée sur l'App Store et Google Play.
+Échelle Modulaire Fluide (Web CSS clamp() & Mobile)
+L'échelle typographique de LIGN adopte une progression basée sur un ratio modulaire fluide. Elle s'adapte automatiquement entre une largeur d'écran minimale de 375px (Mobile) et maximale de 1440px (Desktop).
+
+
+Style Typographique
+	Fonte & Graisse
+	Taille Mobile (375px)
+	Taille Desktop (1440px)
+	CSS clamp() Implementation
+	Line Height
+	Space Below
+	Display Hero
+	Plus Jakarta Sans ExtraBold (800)
+	32 px
+	48 px
+	clamp(2.00rem, 1.4rem + 2.5vw, 3.00rem)
+	1.05
+	16 px
+	H1 Fiche Produit
+	Plus Jakarta Sans Bold (700)
+	22 px
+	30 px
+	clamp(1.38rem, 1.08rem + 1.25vw, 1.88rem)
+	1.15
+	12 px
+	H2 Section
+	Plus Jakarta Sans SemiBold (600)
+	18 px
+	22 px
+	clamp(1.13rem, 0.98rem + 0.63vw, 1.38rem)
+	1.20
+	8 px
+	Body UI
+	Plus Jakarta Sans Regular (400)
+	14 px
+	15 px
+	clamp(0.88rem, 0.84rem + 0.16vw, 0.94rem)
+	1.45
+	4 px
+	Caption / Label
+	Plus Jakarta Sans Medium (500)
+	11 px
+	12 px
+	clamp(0.69rem, 0.65rem + 0.16vw, 0.75rem)
+	1.30
+	2 px
+	Prix FCFA Mono
+	JetBrains Mono Bold (700)
+	16 px
+	20 px
+	clamp(1.00rem, 0.85rem + 0.63vw, 1.25rem)
+	1.10
+	0 px
+	Code OTP Géant
+	JetBrains Mono Medium (500)
+	36 px
+	44 px
+	clamp(2.25rem, 1.95rem + 1.25vw, 2.75rem)
+	1.00
+	0 px
+	
+
+________________
+
+
+Section 5 : Principes de Grille, Iconographie & Règles Multi-Pôles
+Grille Responsive & Angles Architecturaux
+   * Grille Mobile-First (Base d'optimisation 90 % du trafic à Abidjan) :
+   * Nombre de colonnes : 4 colonnes.
+   * Gouttières (Gutter) : 12 px.
+   * Marges externes (Margin) : 16 px.
+   * Grille Desktop :
+   * Nombre de colonnes : 12 colonnes.
+   * Largeur maximale contenue (Max-width) : 1280 px.
+   * Gouttières (Gutter) : 24 px.
+   * Angles Architecturaux (Border-Radius) :
+   * Boutons, cartes produits, champs de saisie et modals utilisent des rayons d'angle stricts compris entre 0 px (angles vifs) et 4 px maximum. Les formes fortement arrondies ou en « pilule » (border-radius: 9999px) sont proscrites afin de maintenir la rigueur visuelle de la marque.
+Iconographie
+LIGN utilise exclusivement la bibliothèque Lucide Icons sous des règles de rendu strictes :
+
+
+   * Épaisseur de trait (Stroke Width) : 1.5 px constante.
+   * Style : Filiaire (Outline) à extrémités et jonctions droites.
+   * Les icônes à remplissage plein, effets 3D, dégradés ou multi-couleurs sont formellement proscrites.
+Application du Système par Pôle d'Écran
+1. Interface Web & PWA Client
+Toute fiche produit doit comporter une zone d'engagement affichant trois marqueurs de réassurance fixes sous le bouton d'achat principal :
+
+
+┌────────────────────────────────────────────────────────┐
+│ [✓] PRIX NET LIGN  ─  Livraison Grand Abidjan Incluse  │
+│ [⇄] ESSAI LIGN 30/70  ─  Chaussures (Option Active)    │
+│ [↺] ÉCHANGE 48H  ─  Ou Avoir Crédité +10%              │
+└────────────────────────────────────────────────────────┘
+2. Interface PWA Livreur (Usage Terrain Plein Soleil)
+   * Mode Haute Lisibilité : Fond Blanc Studio (#FAFAFA) à contraste maximal avec conteneurs d'informations encadrés d'une bordure de 1.5 px Noir Carbone (#0F0F10).
+   * Pavé Saisie OTP : Affichage géant en typographie JetBrains Mono (44 px) positionné au centre du composant de validation.
+   * Zones de Toucher : Boutons d'action principale (Valider la Remise, Signaler Absence) d'une hauteur minimale de 56 px occupant toute la largeur de l'écran.
+3. Déclinaisons Social Media (TikTok, Instagram, Snapchat @lign.ci)
+   * Gabarit des Drops du Vendredi (18h00 GMT) : Utilisation d'un cadre périphérique fixe de 16 px en Noir Carbone sur chaque visuel ou vidéo publiée.
+   * Cartouche SKU & Prix : Chaque article présenté doit afficher en bas à gauche un cartouche technique sur fond Gris Pierre (#F3F3F4) intégrant les données JetBrains Mono :
+SKU: #LIGN-7702 | 32 000 FCFA NET
+   * Zones de Sécurité Vidéo (Safe Zones) : Marge basse de 120 px libre de tout texte ou élément de marque sur les réels Instagram et TikTok pour éviter les chevauchements avec les interfaces natives des applications.
+
+
+________________
+
+
+Section 6 : Export Technique — design-tokens.json (Norme W3C DTCG)
+Le bloc ci-dessous constitue le fichier de spécification technique complet des Design Tokens de LIGN, formaté selon la norme officielle du W3C Design Tokens Community Group (DTCG). Ce fichier est prêt pour l'import direct dans Figma (via Tokens Studio), Tailwind CSS ou les pipelines de compilation Antigravity IDE.
+
+
+{
+  "color": {
+    "brand": {
+      "black": {
+        "$value": "#0F0F10",
+        "$type": "color",
+        "$description": "Noir Carbone principal pour textes, boutons et fonds sombres."
+      },
+      "white": {
+        "$value": "#FAFAFA",
+        "$type": "color",
+        "$description": "Blanc Studio pour le fond principal en mode clair."
+      }
+    },
+    "neutral": {
+      "stone": {
+        "$value": "#F3F3F4",
+        "$type": "color",
+        "$description": "Gris Pierre pour les fonds de cartes et conteneurs."
+      },
+      "secondary": {
+        "$value": "#52525B",
+        "$type": "color",
+        "$description": "Gris Secondaire pour les métadonnées et sous-titres."
+      }
+    },
+    "semantic": {
+      "validation": {
+        "light": {
+          "$value": "#15803D",
+          "$type": "color",
+          "$description": "Vert Validation pour le mode clair (Paiement OK, OTP)."
+        },
+        "dark": {
+          "$value": "#22C55E",
+          "$type": "color",
+          "$description": "Vert Validation pour le mode sombre."
+        }
+      },
+      "security": {
+        "light": {
+          "$value": "#B45309",
+          "$type": "color",
+          "$description": "Ambre Sécurité pour alertes et statut Essai 30/70 en mode clair."
+        },
+        "dark": {
+          "$value": "#F59E0B",
+          "$type": "color",
+          "$description": "Ambre Sécurité pour alertes et statut Essai 30/70 en mode sombre."
+        }
+      }
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "display": {
+        "$value": "Plus Jakarta Sans, Inter, sans-serif",
+        "$type": "fontFamily"
+      },
+      "mono": {
+        "$value": "JetBrains Mono, monospace",
+        "$type": "fontFamily"
+      }
+    },
+    "fontSize": {
+      "hero": {
+        "$value": "clamp(2.00rem, 1.4rem + 2.5vw, 3.00rem)",
+        "$type": "dimension"
+      },
+      "h1": {
+        "$value": "clamp(1.38rem, 1.08rem + 1.25vw, 1.88rem)",
+        "$type": "dimension"
+      },
+      "h2": {
+        "$value": "clamp(1.13rem, 0.98rem + 0.63vw, 1.38rem)",
+        "$type": "dimension"
+      },
+      "body": {
+        "$value": "clamp(0.88rem, 0.84rem + 0.16vw, 0.94rem)",
+        "$type": "dimension"
+      },
+      "caption": {
+        "$value": "clamp(0.69rem, 0.65rem + 0.16vw, 0.75rem)",
+        "$type": "dimension"
+      },
+      "price": {
+        "$value": "clamp(1.00rem, 0.85rem + 0.63vw, 1.25rem)",
+        "$type": "dimension"
+      },
+      "otp": {
+        "$value": "clamp(2.25rem, 1.95rem + 1.25vw, 2.75rem)",
+        "$type": "dimension"
+      }
+    },
+    "fontWeight": {
+      "regular": {
+        "$value": 400,
+        "$type": "fontWeight"
+      },
+      "medium": {
+        "$value": 500,
+        "$type": "fontWeight"
+      },
+      "semibold": {
+        "$value": 600,
+        "$type": "fontWeight"
+      },
+      "bold": {
+        "$value": 700,
+        "$type": "fontWeight"
+      },
+      "extrabold": {
+        "$value": 800,
+        "$type": "fontWeight"
+      }
+    }
+  },
+  "spacing": {
+    "xs": {
+      "$value": "4px",
+      "$type": "dimension"
+    },
+    "sm": {
+      "$value": "8px",
+      "$type": "dimension"
+    },
+    "md": {
+      "$value": "16px",
+      "$type": "dimension"
+    },
+    "lg": {
+      "$value": "24px",
+      "$type": "dimension"
+    },
+    "xl": {
+      "$value": "32px",
+      "$type": "dimension"
+    }
+  },
+  "border": {
+    "radius": {
+      "none": {
+        "$value": "0px",
+        "$type": "dimension"
+      },
+      "default": {
+        "$value": "2px",
+        "$type": "dimension"
+      },
+      "max": {
+        "$value": "4px",
+        "$type": "dimension"
+      }
+    }
+  },
+  "motion": {
+    "easing": {
+      "standard": {
+        "$value": "cubic-bezier(0.2, 0.0, 0.0, 1.0)",
+        "$type": "cubicBezier"
+      },
+      "accelerate": {
+        "$value": "cubic-bezier(0.3, 0.0, 1.0, 1.0)",
+        "$type": "cubicBezier"
+      },
+      "decelerate": {
+        "$value": "cubic-bezier(0.0, 0.0, 0.2, 1.0)",
+        "$type": "cubicBezier"
+      }
+    },
+    "duration": {
+      "fast": {
+        "$value": "150ms",
+        "$type": "duration"
+      },
+      "normal": {
+        "$value": "250ms",
+        "$type": "duration"
+      }
+    }
+  }
+}
+

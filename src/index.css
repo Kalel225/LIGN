@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+:root {
+  /* LIGN Bespoke Palette: Balanced Warm Papier Mâché Beige & Deep Navy Blue */
+  --lign-beige: #E7DFD1;
+  --lign-beige-surface: #EFE8DC;
+  --lign-beige-card: #DDD3C2;
+  --lign-navy: #14213D;
+  --lign-navy-hover: #0D172B;
+  --lign-navy-muted: #3A4966;
+  --lign-border: #C9BFA9;
+
+  /* Semantic Tokens */
+  --lign-validation-light: #15803D;
+  --lign-security-light: #B45309;
+  --lign-alert-red: #DC2626;
+
+  /* Typography Families */
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Fluid Type Scale */
+  --text-hero: clamp(1.85rem, 1.35rem + 2.2vw, 3.05rem);
+  --text-h1: clamp(1.35rem, 1.05rem + 1.15vw, 1.85rem);
+  --text-h2: clamp(1.08rem, 0.95rem + 0.55vw, 1.32rem);
+  --text-body: clamp(0.875rem, 0.84rem + 0.14vw, 0.9375rem);
+  --text-caption: clamp(0.69rem, 0.65rem + 0.14vw, 0.75rem);
+  --text-price: clamp(0.95rem, 0.85rem + 0.45vw, 1.18rem);
+  --text-otp: clamp(2rem, 1.75rem + 1.1vw, 2.75rem);
+
+  /* Motion */
+  --lign-ease: cubic-bezier(0.2, 0.0, 0.0, 1.0);
+  --lign-fast: 150ms;
+  --lign-normal: 220ms;
+}
+
+/* Authentic tactile papier-mâché beige paper pulp & fiber relief texture */
+.papier-mache-bg {
+  background-color: #E7DFD1;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cfilter id='pulp' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.032' numOctaves='4' seed='7' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23fbf7ef' surfaceScale='2.6' result='light'%3E%3CfeDistantLight azimuth='48' elevation='58'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23pulp)' opacity='0.34'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='fibers'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.48' numOctaves='3' seed='19'/%3E%3CfeColorMatrix type='matrix' values='0.38 0 0 0 0.28  0.32 0 0 0 0.23  0.22 0 0 0 0.14  0 0 0 0.13 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23fibers)'/%3E%3C/svg%3E");
+  background-size: 320px 320px, 180px 180px;
+}
+
+.papier-mache-surface {
+  background-color: #EFE8DC;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280' viewBox='0 0 280 280'%3E%3Cfilter id='pulpS' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.038' numOctaves='3' seed='11' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23fdfbf6' surfaceScale='2.1' result='light'%3E%3CfeDistantLight azimuth='45' elevation='62'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='280' height='280' filter='url(%23pulpS)' opacity='0.28'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='fibS'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.55' numOctaves='2' seed='5'/%3E%3CfeColorMatrix type='matrix' values='0.35 0 0 0 0.25  0.30 0 0 0 0.20  0.20 0 0 0 0.12  0 0 0 0.095 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23fibS)'/%3E%3C/svg%3E");
+  background-size: 280px 280px, 160px 160px;
+}
+
+.papier-mache-card {
+  background-color: #DDD3C2;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cfilter id='pulpC' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04' numOctaves='4' seed='3' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23f7f0e4' surfaceScale='2.4' result='light'%3E%3CfeDistantLight azimuth='50' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23pulpC)' opacity='0.30'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='fibC'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.52' numOctaves='2' seed='9'/%3E%3CfeColorMatrix type='matrix' values='0.36 0 0 0 0.23  0.30 0 0 0 0.18  0.20 0 0 0 0.11  0 0 0 0.11 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23fibC)'/%3E%3C/svg%3E");
+  background-size: 260px 260px, 160px 160px;
+}
+
+/* Red cart blink every 5 seconds when an item is in the cart */
+@keyframes lignCartBlink5s {
+  0%, 84%, 100% {
+    color: #14213D;
+    border-color: transparent;
+  }
+  88%, 95% {
+    color: #DC2626;
+    border-color: #DC2626;
+  }
+}
+
+.lign-cart-blink {
+  animation: lignCartBlink5s 5.5s ease-in-out infinite;
+}
+
+/* Subtle studio model poise breathing/settling motion */
+@keyframes lignMannequinPoise {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0) scale(1.008);
+  }
+}
+
+.lign-mannequin-poise {
+  animation: lignMannequinPoise 6.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-display);
+    background-color: var(--lign-beige);
+    color: var(--lign-navy);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-size: var(--text-body);
+    line-height: 1.45;
+    background-color: #E7DFD1;
+    color: #14213D;
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--lign-navy);
+    outline-offset: 2px;
+  }
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.lign-transition {
+  transition-timing-function: var(--lign-ease);
+  transition-duration: var(--lign-normal);
+}
+
+.lign-text-hero {
+  font-size: var(--text-hero);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.lign-text-h1 {
+  font-size: var(--text-h1);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.lign-text-h2 {
+  font-size: var(--text-h2);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.lign-text-price {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-price);
+  line-height: 1.1;
+  font-weight: 700;
+}
+
+.lign-text-otp {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-otp);
+  line-height: 1;
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

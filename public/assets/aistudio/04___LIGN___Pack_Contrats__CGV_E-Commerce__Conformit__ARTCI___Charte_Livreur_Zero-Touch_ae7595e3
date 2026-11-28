@@ -1,0 +1,420 @@
+﻿LIGN — Pack Contrats, CGV E-Commerce, Conformité ARTCI & Charte Livreur Zero-Touch
+Modèles Juridiques Opérationnels Prêts au Déploiement — Côte d'Ivoire / Espace OHADA
+
+
+________________
+
+
+
+
+AVERTISSEMENT ET MENTION LIMINAIRE
+Les présents textes et modèles contractuels ont été rédigés conformément aux dispositions du droit ivoirien en vigueur, notamment les Actes Uniformes OHADA, la Loi n° 2013-546 relative aux transactions électroniques, la Loi n° 2013-450 relative à la protection des données à caractère personnel, et le Code du Travail de République de Côte d'Ivoire.Ces documents constituent des modèles opérationnels complets prêts pour personnalisation. Avant toute mise en ligne officielle sur la plateforme lign.ci, impression ou signature par les parties, ils doivent obligatoirement faire l'objet d'une revue et d'une validation finale par un avocat inscrit au Barreau de Côte d'Ivoire ou un conseil juridique qualifié.
+
+
+________________
+
+
+VOLET 1 : MENTIONS LÉGALES & CONDITIONS GÉNÉRALES DE VENTE (CGV) — LIGN.CI
+MENTIONS LÉGALES OBLIGATOIRES
+ÉDITEUR DE LA PLATEFORME
+La plateforme de commerce électronique lign.ci (incluant son application web progressive et ses services associés) est éditée par la société [Dénomination Sociale], société à responsabilité limitée (SARL) au capital de [Capital Social en FCFA] FCFA, dont le siège social est situé à Abidjan, Commune de [Commune du Siège Social, ex: Cocody Riviera 3], République de Côte d'Ivoire.
+
+
+* Immatriculation au RCCM : Abidjan n° [N° RCCM, ex: CI-ABJ-03-202X-B12-XXXXX]
+* Numéro de Compte Contribuables (CC / DFE) : [N° CC / DFE]
+* Directeur de la Publication / Gérant : [Nom et Prénom du Gérant]
+HÉBERGEMENT ET INFRASTRUCTURE TECHNIQUE
+* Infrastructure Cloud & Données : [Nom de l'hébergeur cloud, ex: Amazon Web Services / Google Cloud / Vercel], [Adresse/Pays du siège de l'hébergeur].
+* Services de Messagerie & OTP : Infrastructure d'API WhatsApp Business & SMS certifiée.
+CONTACT SAV ET SERVICE CLIENT
+* Téléphone / WhatsApp Client : [Téléphone Service Client]
+* Adresse Électronique : [Email Contact / SAV]
+* Adresse Postale / Point Dépôt : [Adresse physique du siège ou dépôt principal à Abidjan]
+
+
+________________
+
+
+CONDITIONS GÉNÉRALES DE VENTE (CGV)
+ARTICLE 1 — OBJET & CHAMP D'APPLICATION
+1.1 Objet
+Les présentes Conditions Générales de Vente (CGV) régissent de manière exclusive l'ensemble des transactions commerciales conclues sur la plateforme e-commerce lign.ci entre la société [Dénomination Sociale] (ci-après désignée « LIGN ») et toute personne physique majeure ou personne morale agissant en qualité de consommateur final (ci-après désignée le « Client »).
+1.2 Modèle d'Activité
+LIGN opère en modèle d'achat-revente pur d'articles de mode et accessoires en stock propre. LIGN n'agit en aucun cas en qualité de marketplace ou d'intermédiaire tiers.
+1.3 Perimètre Géographique
+Le service de vente et de livraison est exclusivement limité au Grand Abidjan, délimité selon les quatre (4) zones d'intervention définies à l'Article 3.2 des présentes.
+1.4 Acceptation des CGV
+La validation de toute commande sur le site lign.ci s'effectue directement en mode invité (guest checkout), sans obligation de création de compte utilisateur permanent. L'acceptation expresse et sans réserve des présentes CGV est matérialisée par la coché obligatoire de la case "J'accepte les Conditions Générales de Vente et la Politique de Confidentialité" préalablement au déclenchement du paiement électronique.
+
+
+________________
+
+
+ARTICLE 2 — PRODUITS, STOCKS & VISUELS
+2.1 Disponibilité des Stocks
+L'ensemble des produits présentés sur lign.ci correspond à des articles physiques préalablement importés, dédouanés et entreposés dans le dépôt central de LIGN situé à Abidjan. Chaque article est identifié par une référence unique (SKU). Les offres de produits et prix sont valables tant qu'elles sont visibles sur le site et dans la limite des stocks disponibles affichés en temps réel.
+2.2 Visuels et Fiches Produits
+LIGN apporte la plus grande précision dans l'établissement des fiches produits (photographies studio grand angle, descriptifs de matières, détails des coupes). Les photographies et visuels d'illustration sont réalisés directement sur les stocks d'Abidjan afin de garantir une fidélité optimale à la réalité des articles vendus. De légères variations de nuance de couleur peuvent toutefois survenir selon le réglage des écrans des terminaux des Clients, ce que le Client reconnaît et accepte.
+
+
+________________
+
+
+ARTICLE 3 — PRIX NETS TTC « LIVRAISON INCLUSE »
+3.1 Unité Monétaire et Taxes
+Tous les prix affichés sur lign.ci sont exprimés en Francs CFA (FCFA) toutes taxes comprises (TTC).
+3.2 Inclusion Systématique de la Livraison Standard
+Le prix affiché sur la fiche produit et lors de la validation du panier constitue un prix net global comprenant le produit et sa livraison standard au sein des zones desservies du Grand Abidjan. Aucun frais de port supplémentaire n'est ajouté lors du processus de paiement pour les zones suivantes :
+
+
+* Zone 1 : Cocody, Plateau, Adjamé.
+* Zone 2 : Marcory, Koumassi, Treichville, Port-Bouët.
+* Zone 3 : Yopougon, Attécoubé.
+* Zone 4 : Abobo, Anyama.
+
+
+________________
+
+
+ARTICLE 4 — PAIEMENT 100 % ÉLECTRONIQUE & RÈGLE ZÉRO ESPÈCES
+4.1 Modalités de Paiement Électronique Exclusif
+Le règlement des commandes s'effectue exclusivement par voie électronique intégrée sur le site lign.ci au moyen des solutions de paiement marchand partenaires :
+
+
+* Mobile Money : Wave, Orange Money, MTN Mobile Money, Moov Money.
+* Carte Bancaire : Visa, Mastercard (via la passerelle de paiement certifiée).
+4.2 Interdiction Absolue des Espèces (« Règle Zéro Espèces »)
+Afin d'assurer la sécurité des livraisons et la traçabilité comptable des flux, aucun paiement en espèces (liquide) n'est accepté, que ce soit à la commande ou lors de la remise du colis par le livreur.
+4.3 Interdiction des Transferts Personnels aux Livreurs
+Il est formellement interdit au Client de réaliser un transfert de fonds Mobile Money vers le numéro de téléphone personnel ou professionnel du livreur. Tout versement effectué en dehors des interfaces marchandes officielles de LIGN (Lien Magique, QR Code marchand LIGN ou site lign.ci) n'est pas libératoire. En cas de non-respect de cette règle :
+
+
+* La commande ne sera pas considérée comme payée.
+* Le Code OTP de livraison ne sera pas généré par le système.
+* LIGN décline toute responsabilité en cas de perte de fonds encourue par le Client.
+
+
+________________
+
+
+ARTICLE 5 — CLAUSE SPÉCIALE « ESSAI LIGN 30/70 ZERO-TOUCH » (CHAUSSURES UNIQUEMENT)
+5.1 Périmètre d'Application
+Le service « Essai 30/70 Zero-Touch » s'applique exclusivement aux achats de la catégorie Chaussures.
+5.2 Réservation et Acompte de 30 %
+Lors de la commande en ligne, le Client règle un acompte obligatoire de 30 % du montant total TTC via l'interface de paiement électronique. Ce versement bloque la réservation ferme du produit principal ainsi que l'attribution optionnelle et gratuite d'une pointure de secours consécutive (ex. taille 42 commandée + taille 43 embarquée sous réserve de disponibilité du stock).
+5.3 Procédure d'Essayage à la Livraison
+* Dès l'arrivée du livreur au point de rendez-vous, le livreur remet au Client les paires réservées sous scellé.
+* Le Client dispose d'un temps d'essayage encadré de dix (10) minutes maximum en présence du livreur (restant à proximité immédiate).
+* L'essayage doit s'effectuer impérativement sur une surface propre (tapis d'essayage ou sol intérieur propre), sans dégrader la semelle ni les étiquettes.
+5.4 Issue A : Validation de l'Achat & Solde de 70 %
+Si l'essayage est concluant :
+
+
+* Le Client valide son choix en scannant le QR Code dynamique marchand présenté par le livreur sur son terminal PWA ou en cliquant sur son Lien Magique reçu par WhatsApp/SMS.
+* Le Client règle le solde restant de 70 % par Mobile Money ou Carte Bancaire via l'interface sécurisée.
+* Dès confirmation de l'encaissement du solde par le serveur LIGN, le système génère et transmet instantanément au Client son Code OTP à 4 chiffres. La communication de ce code au livreur finalise la transaction et libère le colis.
+5.5 Issue B : Refus après Essayage (REFUSED_AFTER_TRYON)
+Si l'essayage n'est pas concluant (problème de pointure non résolu par la paire de secours, modèle non convenant) :
+
+
+* Le Client restitue immédiatement au livreur l'intégralité des articles et leurs emballages d'origine intacts.
+* Le livreur clôture la course sous le statut REFUSED_AFTER_TRYON.
+* Le solde de 70 % n'est pas réclamé au Client.
+* Traitement de l'acompte de 30 % : Conformément aux usages commerciaux du commerce à distance, l'acompte de 30 % versé reste définitivement acquis à LIGN à titre d'indemnité forfaitaire couvrant les frais de transport A/R, de préparation logistique et d'immobilisation du stock. Toutefois, à la demande du Client via le Chat SAV, cet acompte peut être converti à 100 % sous forme d'Avoir Boutique valable 60 jours sur lign.ci.
+
+
+________________
+
+
+ARTICLE 6 — LIVRAISON PAR VAGUES, LIEN MAGIQUE & FORCE PROBANTE DU CODE OTP
+6.1 Organigramme des Vagues de Livraison
+Les livraisons sont exécutées quotidiennement selon deux vagues logistiques principales :
+
+
+* Vague Matin : Départs du dépôt à 11h00 GMT pour les commandes validées avant 10h00.
+* Vague Après-midi : Départs du dépôt à 15h30 GMT pour les commandes validées avant 14h30.
+6.2 Suivi par Lien Magique
+À la confirmation de la commande, un Lien Magique unique et sécurisé est envoyé au numéro WhatsApp / SMS renseigné par le Client. Ce lien permet de suivre en temps réel la progression du livreur, d'accéder au Chat Livreur intégré et de consulter le statut du paiement.
+6.3 Preuve de Livraison & Convention de Preuve (Code OTP)
+Conformément aux dispositions de la Loi n° 2013-546 du 30 juillet 2013 relative aux transactions électroniques en Côte d'Ivoire :
+
+
+* La remise physique du colis est conditionnée à la communication par le Client au livreur d'un Code OTP (One-Time Password) confidentiel à 4 chiffres.
+* Ce Code OTP est généré par le système informatique de LIGN et remis au Client uniquement lorsque le montant dû de la commande est strictement égal à zéro (amount_due = 0 FCFA).
+* Valeur juridique : La saisie valide du Code OTP par le livreur sur son application PWA constitue la preuve irréfutable de la livraison effective, de la réception physique du colis par le Client (ou son tiers délégué : gardien, collègue, proche) et de l'acceptation sans réserve de l'état apparent des produits.
+* Les enregistrements informatiques, horodatages et logs de webhooks conservés dans les systèmes d'information de LIGN font foi entre les parties et sont opposables devant toute juridiction.
+
+
+________________
+
+
+ARTICLE 7 — PROTOCOLE D'ABSENCE CLIENT (FAILED_ABSENT)
+7.1 Temps d'Attente Limite
+Le livreur informe le Client de son arrivée par l'envoi d'une notification automatisée et via le Chat Livreur. En cas de non-réponse ou d'absence du Client à l'adresse indiquée, le livreur est tenu d'observer une période d'attente maximale de dix (10) minutes.
+7.2 Constat d'Absence et Horodatage GPS
+Pendant cette attente, le livreur déclenche la procédure d'absence sur son application. Le système enregistre l'horodatage précis et la position géolocalisée GPS du livreur devant le lieu de livraison. Une photographie horodatée du repère géographique (façade, portail, plaque de rue) est capturée dans l'application à titre de preuve.
+7.3 Retour Dépôt et Forfait de Re-livraison
+Écoule le délai de 10 minutes sans manifestation du Client, la course est clôturée sous le statut FAILED_ABSENT et le colis retourne au dépôt central. Toute reprogrammation ultérieure de la livraison fera l'objet d'un forfait de re-livraison obligatoire d'un montant de 1 500 FCFA, payable obligatoirement par voie électronique avant le déclenchement de la nouvelle Vague de livraison.
+
+
+________________
+
+
+ARTICLE 8 — ÉCHANGE SOUS 48H, AVOIR MAJORÉ +10 % & RÉCLAMATIONS SAV
+8.1 Procédure de Réclamation via Chat SAV
+Toute demande d'échange ou de réclamation doit être formulée dans un délai maximum de 48 heures suivant la réception du colis. La réclamation s'effectue exclusivement en ligne via l'interface du Chat SAV accessible depuis le site lign.ci ou le Lien Magique, en joignant une photo ou vidéo de l'article concerné.
+8.2 Conditions d'Éligibilité des Produits
+Pour faire l'objet d'un échange ou d'un avoir, le produit doit être restitué dans son état d'origine strictement neuf : non porté, non lavé, non altéré, dans son emballage d'origine complet (boîte à chaussures, pochon protection, étiquettes volantes attachées).
+8.3 Échange Gratuit de Taille
+En cas d'erreur de pointure ou de taille, LIGN organise un échange gratuit sous 48 heures ouvrables (dans la limite des stocks disponibles). Le livreur effectue l'échange à l'adresse initiale du Client.
+8.4 Avoir Boutique Majoré (+10 %)
+Si la taille de remplacement est épuisée, ou si le Client préfère choisir un autre modèle ultérieurement, LIGN émet un Avoir Boutique électronique rattaché au numéro de téléphone du Client. Pour tout avoir émis en alternative à un échange indisponible, LIGN applique une bonification systématique de +10 % sur la valeur de l'article retourné (ex. pour un article de 20 000 FCFA retourné, l'avoir crédité sera de 22 000 FCFA). L'avoir boutique est valable pour une durée de six (6) mois sur l'ensemble du catalogue lign.ci.
+8.5 Remboursements Monétaires
+Compte tenu de la possibilité d'essayage à la livraison (Article 5) et de la politique d'échange/avoir majoré, les remboursements en numéraire (re-crédit Mobile Money) sont exclusivement réservés aux cas de défauts majeurs de fabrication extérieurs et avérés constatés immédiatement lors de la livraison et validés par le service qualité LIGN.
+
+
+________________
+
+
+ARTICLE 9 — PROPRIÉTÉ INTELLECTUELLE, FORCE MAJEURE & DROIT APPLICABLE
+9.1 Propriété Intellectuelle
+La marque LIGN, son logo, la charte graphique, les visuels studio, les vidéos, les textes et le code source du site lign.ci sont la propriété exclusive de [Dénomination Sociale] et sont protégés au titre du droit d'auteur et du droit des marques par les dispositions de l'Organisation Africaine de la Propriété Intellectuelle (OAPI). Toute reproduction, imitation ou exploitation non autorisée fera l'objet de poursuites judiciaires.
+9.2 Force Majeure
+LIGN ne pourra être tenue pour responsable de l'inexécution ou du retard dans l'exécution de ses obligations en cas de survenance d'un cas de force majeure tel que défini par la jurisprudence des tribunaux ivoiriens et OHADA (notamment : inondations exceptionnelles, émeutes, troubles à l'ordre public, fermetures de voies par les autorités, pannes générales des réseaux de télécommunication ou Mobile Money).
+9.3 Droit Applicable et Juridiction Compétente
+Les présentes CGV sont soumises au droit ivoirien et aux Actes Uniformes OHADA. En cas de litige relatif à l'interprétation ou à l'exécution des présentes, les parties s'engagent à rechercher une solution amiable dans un délai de quinze (15) jours. À défaut d'accord amiable, le litige sera soumis à la compétence exclusive du Tribunal de Commerce d'Abidjan.
+
+
+________________
+
+
+VOLET 2 : POLITIQUE DE CONFIDENTIALITÉ & PROTECTION DES DONNÉES PERSONNELLES (CONFORMITÉ ARTCI — LOI N° 2013-450)
+1. IDENTITÉ DU RESPONSABLE DE TRAITEMENT
+Les données à caractère personnel collectées dans le cadre de l'utilisation du site lign.ci sont traitées par la société [Dénomination Sociale], en qualité de Responsable de Traitement.
+
+
+* Référence ARTCI : Le traitement des données à caractère personnel de la plateforme LIGN fait l'objet d'une déclaration formelle / autorisation préalable auprès de l'Autorité de Régulation des Télécommunications/TIC de Côte d'Ivoire (ARTCI) conformément à la Loi n° 2013-450 du 19 juin 2013.
+* Contact Délégué à la Protection des Données (DPO) : [Email DPO / Contact Référent Données]
+
+
+________________
+
+
+2. TABLEAU DES DONNÉES COLLECTÉES, FINALITÉS & DURÉES DE CONSERVATION
+Catégorie de Données
+	Données Spécifiques Collectées
+	Finalités du Traitement
+	Base Légale
+	Durée de Conservation
+	Identité & Contact
+	Nom, prénom, numéro de téléphone (WhatsApp), adresse de livraison.
+	Exécution des commandes, envoi du Lien Magique, émission du Code OTP, attribution des avoirs boutique.
+	Exécution du contrat (Art. 12 Loi 2013-450)
+	3 ans à compter de la dernière commande.
+	Géolocalisation & Repères
+	Coordonnées GPS éphémères, repères visuels d'adresse fournies par le client.
+	Guidage et exécution de la course de livraison en temps réel via le Chat Livreur.
+	Exécution de la livraison
+	Suppression / Anonymisation 30 jours après la clôture de la livraison.
+	Données de Paiement
+	Identifiants de transaction (provider_tx_id), statut de règlement, 4 derniers chiffres CB.
+	Validation des paiements Mobile Money/CB, réconciliation comptable.
+	Obligation légale et comptable
+	5 ans (conforme prescriptions OHADA). LIGN ne stocke aucun code secret Mobile Money ni numéro complet de carte.
+	Communications & Chats
+	Historique des messages Chat Livreur et Chat SAV, médias transmis (photos/vidéos).
+	Résolution des courses, gestion de la preuve de livraison et du SAV.
+	Intérêt légitime et gestion de la preuve
+	Chat Livreur : verrouillage lecture seule à OTP + 15 min ; suppression définitive sous 60 jours.Chat SAV : 12 mois.
+	
+
+________________
+
+
+3. SOUS-TRAITANTS, SECURITÉ & DROITS DES CLIENTS
+3.1 Sous-traitants et Destinataires des Données
+Les données collectées sont strictement destinées à LIGN et à ses sous-traitants techniques dûment mandatés :
+
+
+* Agrégateurs de paiement Mobile Money et bancaires certifiés PCI-DSS.
+* Prestataires d'infrastructures SMS / WhatsApp API pour l'envoi des notifications opérationnelles.
+* Livreurs et partenaires logistiques (accès restreint aux seules données nécessaires à la course active).
+3.2 Mesures de Sécurité Techniques
+LIGN met en œuvre des mesures techniques et organisationnelles rigoureuses pour protéger les données personnelles contre toute destruction, perte, altération ou accès non autorisé :
+
+
+* Chiffrement : Utilisation systématique du protocole HTTPS/TLS pour l'ensemble des échanges web.
+* Sécurisation OTP : Hachage cryptographique et stockage sécurisé des codes OTP temporaires.
+* Signatures Numériques : Les Liens Magiques de suivi sont sécurisés par des jetons cryptographiques à durée de vie limitée.
+3.3 Droits des Clients (Article 28 et suivants de la Loi n° 2013-450)
+Tout Client dispose d'un droit d'accès, de rectification, de suppression, d'opposition et de limitation du traitement de ses données personnelles. Pour exercer ces droits, le Client peut adresser sa demande :
+
+
+* Par courrier électronique à : [Email DPO / Contact Référent Données]
+* Par courrier postal à : [Dénomination Sociale], [Adresse du Siège Social Abidjan].
+
+
+En cas de contestation non résolue par le Responsable de Traitement, le Client a le droit d'introduire une réclamation auprès de l'Autorité de Régulation des Télécommunications/TIC de Côte d'Ivoire (ARTCI) — Autorité de Protection des Données Personnelles (www.artci.ci).
+
+
+________________
+
+
+VOLET 3 : CONTRAT DE CESSION DE DROITS À L'IMAGE & PROPRIÉTÉ INTELLECTUELLE (MODÈLES, PHOTOGRAPHES & CRÉATEURS UGC)
+GOUVERNANCE PÔLE 1 (DIRECTION ARTISTIQUE)
+Ce contrat type doit être impérativement signé en deux exemplaires originaux par tout modèle, figurant, créateur de contenu UGC ou photographe préalablement à toute séance de shooting studio ou tournage vidéo (TikTok, Instagram Reels, Snapchat, Meta Ads) réalisé à Abidjan pour le compte de LIGN.
+
+
+________________
+
+
+ENTRE LES SOUSSIGNÉS :
+1. La Société [Dénomination Sociale], SARL au capital de [Capital Social] FCFA, immatriculée au RCCM d'Abidjan sous le n° [N° RCCM], dont le siège social est situé à [Adresse Siège Social], représentée par [Nom et Prénom du Gérant], en sa qualité de Gérant,
+(Ci-après désignée « LIGN » ou le « Cessionnaire »),
+
+
+D'UNE PART,
+ET :
+   2. M. / Mme / Mlle [Nom et Prénom du Modèle / Créateur / Photographe],
+Né(e) le [Date de Naissance] à [Lieu de Naissance],
+De nationalité [Nationalité],
+Titulaire de la pièce d'identité (CNI / Passeport) n° [N° Pièce Identité],
+Demeurant à [Adresse / Commune d'habitation à Abidjan],
+Téléphone : [N° Téléphone] | Email : [Email],
+(Ci-après désigné(e) le « Cédant »),
+
+
+D me PART.
+
+
+________________
+
+
+IL A ÉTÉ PRÉALABLEMENT RAPPELÉ CE QUI SUIT :
+LIGN édite une plateforme e-commerce et produit régulièrement des contenus visuels et audiovisuels promotionnels (photographies studio, capsules vidéo, contenus de style UGC) destinés à la promotion de ses collections d'articles de mode sur le territoire ivoirien et international. Le Cédant a accepté de prêter son image ou de créer des œuvres visuelles au profit de LIGN lors de la séance définie ci-après.
+
+
+________________
+
+
+CECI AYANT ÉTÉ EXPOSÉ, IL A ÉTÉ CONVENU CE QUI SUIT :
+ARTICLE 1 — DESCRIPTION DE LA PRESTATION / SEANCE
+Le Cédant participe à la séance de prise de vue / tournage organisée par LIGN :
+
+
+      * Date(s) de réalisation : [Date du Shooting / Tournage]
+      * Lieu(x) de réalisation : [Lieu / Studio à Abidjan]
+      * Nature des créations : [Photographies Studio / Capsule Vidéo TikTok / Reels / Photos d'essayage]
+ARTICLE 2 — CESSION DU DROIT À L'IMAGE
+Le Cédant autorise expressément LIGN à fixer, reproduire, diffuser, adapter et exploiter son image, ses attributs de la personnalité (voix, silhouette, prénom ou pseudonyme) capturés lors de la séance visée à l'Article 1.
+ARTICLE 3 — CESSION DES DROITS PATRIMONIAUX D'AUTEUR (CRÉATEURS & PHOTOGRAPHES)
+Le Cédant cède à LIGN, à titre exclusif, l'intégralité des droits patrimoniaux d'auteur sur les photographies et vidéos réalisées (droit de reproduction, de représentation, d'adaptation, de retouche, de découpage Ads, de sous-titrage et d'intégration d'effets visuels/sonores).
+ARTICLE 4 — SUPPORTS D'EXPLOITATION AUTORISÉS
+L'image et les créations visées par la présente cession pourront être exploitées sur les supports suivants :
+
+
+      * Digital : Site web et PWA lign.ci, réseaux sociaux (TikTok, Instagram, Facebook, Snapchat, YouTube, LinkedIn), campagnes d'acquisition publicitaires (Meta Ads, TikTok Ads, Google Ads).
+      * Print & Packaging : Catalogues d'exposition, cartes d'emballage, PLV, affichage urbain le cas échéant.
+ARTICLE 5 — TERRITOIRE ET DURÉE
+      * Territoire : La présente cession est accordée pour la République de Côte d'Ivoire et le monde entier (accès internet global).
+      * Durée : La présente autorisation est consentie pour une durée de [24 ou 36] mois à compter de la date de première publication des contenus, renouvelable par accord tacite.
+ARTICLE 6 — RÉMUNÉRATION / CONTREPARTIE
+En contrepartie de la cession des droits à l'image et/ou des droits d'auteur objet du présent contrat, le Cédant perçoit :
+
+
+      * (Cocher la mention applicable)
+[ ] Un montant forfaitaire et définitif de [Montant en FCFA] FCFA, versé par virement / Mobile Money le [Date de paiement].
+[ ] Une dotation en produits LIGN valorisée à un montant de [Valeur Produits en FCFA] FCFA, reçue ce jour.
+
+
+Le Cédant reconnaît que cette rémunération couvre l'intégralité des droits cédés et qu'il ne pourra prétendre à aucune redevance complémentaire ultérieure.
+ARTICLE 7 — GARANTIE D'ORIGINALITÉ & ENCADREMENT IA
+Le Cédant garantit que les contenus créés sont originaux et ne contreviennent à aucun droit de tiers.
+Clause IA / Direction Artistique : LIGN s'interdit d'utiliser l'image du Cédant pour générer des avatars d'intelligence artificielle ou des altérations synthétiques trompeuses sans l'accord explicite et écrit de la Direction Artistique de LIGN.
+
+
+________________
+
+
+
+
+Fait à Abidjan, le [Date], en deux (2) exemplaires originaux.
+
+
+Pour LIGN (Le Cessionnaire)
+	Le Cédant (Modèle / Créateur / Photographe)
+	Nom, prénom et qualité du signataireSignature et tampon :
+	Nom et prénom du signataireMention manuscrite « Lu et approuvé, bon pour cession de droits » :Signature :
+	
+
+________________
+
+
+VOLET 4 : CHARTE & ANNEXE CONTRACTUELLE LIVREUR « ZERO-TOUCH » (ANTI-FUITES FINANCIÈRES)
+ANNEXE CONTRACTUELLE OBLIGATOIRE
+Ce document constitue une annexe indissociable du contrat de travail (Code du Travail ivoirien) ou du contrat de prestation de service logistique conclu entre LIGN (ou son partenaire logistique) et le livreur. Il vise à garantir une étanchéité financière totale et l'application stricte des processus opérationnels Zero-Touch.
+
+
+________________
+
+
+ENTRE LES SOUSSIGNÉS :
+         1. La Société [Dénomination Sociale / Nom du Partenaire Logistique],
+(Ci-après désignée « LIGN »),
+
+
+D'UNE PART,
+ET :
+            2. M. [Nom et Prénom du Livreur],
+Né le [Date de Naissance] à [Lieu de Naissance],
+De nationalité [Nationalité],
+Titulaire de la CNI / Carte Consulaire n° [N° Pièce Identité],
+Permis de conduire n° [N° Permis de Conduire],
+Téléphone Flotte : [N° Téléphone Flotte] | WhatsApp : [N° WhatsApp],
+Demeurant à [Commune d'habitation à Abidjan],
+(Ci-après désigné le « Livreur »),
+
+
+D'AUTRE PART.
+
+
+________________
+
+
+ENGAGEMENTS IMPÉRATIFS DU LIVREUR :
+1. TOLÉRANCE ZÉRO SUR LES ESPÈCES & TRANSFERTS PERSONNELS
+               * Interdiction d'Encaisser du Liquide : Le Livreur a l'interdiction absolue d'accepter ou de solliciter du liquide (billets ou pièces) de la part des Clients, sous quel prétexte que ce soit (y compris pour d'éventuels pourboires intégrés à la commande).
+               * Interdiction des Transferts Personnels : Le Livreur a l'interdiction formelle de communiquer son numéro de téléphone Mobile Money personnel à un Client pour recevoir le paiement d'une commande.
+               * Sanction contractuelle et pénale : Tout manquement à la présente règle constitue une faute lourde entraînant la résiliation immédiate du contrat sans préavis ni indemnité, et pourra faire l'objet de poursuites pénales pour abus de confiance et détournement de fonds.
+2. OBLIGATION D'USAGE DE LA PWA LIVREUR & LOGISTIQUE
+               * Vagues de Départ : Le Livreur s'engage à respecter scrupuleusement les horaires de départ des vagues (Vague 11h00 et Vague 15h30).
+               * Vérification du Chargement : Le Livreur doit vérifier le scellé et l'étiquetage SKU de chaque colis chargé sur sa moto/véhicule, y compris la présence des paires de secours 30/70 attribuées.
+               * Pointage Retour Dépôt : Le Livreur a l'obligation de pointer son retour au dépôt chaque soir avant 18h30 pour la restitution physique des stocks non livrés (REFUSED_AFTER_TRYON ou FAILED_ABSENT).
+3. PROTOCOLE STRICT DE VALIDATION OTP
+               * Absence d'OTP Préalable : Il est strictement interdit au Livreur de demander le Code OTP au Client par téléphone avant d'être présent physiquement à l'adresse de livraison.
+               * Processus d'Essayage et QR Code : Pour les commandes de chaussures (30/70), le Livreur doit faire scanner au Client le QR Code marchand présent sur son interface PWA pour encaisser le solde de 70 % avant d'exiger la saisie de l'OTP.
+               * Saisie Contradictoire : La saisie du Code OTP sur la PWA doit être réalisée en présence physique immédiate du destinataire du colis.
+4. RESPONSABILITÉ MATÉRIELLE SUR LE STOCK CONFIÉ
+Tout article sorti du dépôt central et confié au Livreur demeure sous sa responsabilité matérielle complète. Une commande restera financièrement à la charge du Livreur si elle n'est pas justifiée par l'un des trois cas exclusifs suivants :
+
+
+               1. Commande Clôturée par OTP Valide : Transaction validée et enregistrée sur le serveur (amount_due = 0 FCFA).
+               2. Statut FAILED_ABSENT Validé : Présence du timer de 10 minutes révolu + position GPS enregistrée + photo d'absence conforme transmise via la PWA.
+               3. Statut REFUSED_AFTER_TRYON Restitué : Article refusé réintégré physiquement au dépôt le soir même dans son état d'origine scellé.
+5. CONFIDENTIALITÉ & COMPORTEMENT CLIENT
+               * Étanchéité des Données : Le Livreur s'interdit d'enregistrer le numéro de téléphone des Clients dans son répertoire personnel ou de les contacter en dehors de l'interface du Chat Livreur sécurisé.
+               * Présentation et Courtoisie : Le Livreur s'engage à porter la tenue de livraison homologuée LIGN, à faire preuve d'une présentation soignée et d'une courtoisie exemplaire lors de chaque interaction Client.
+
+
+________________
+
+
+
+
+Fait à Abidjan, le [Date], en deux (2) exemplaires originaux.
+
+
+Pour LIGN / L'Employeur
+	Le Livreur
+	Nom, prénom et qualité du responsableSignature et tampon :
+	Nom, prénom et N° CNI du LivreurMention manuscrite « Lu, compris et accepté sans réserve » :Signature :
