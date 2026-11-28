@@ -248,23 +248,35 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
                     curaté en stock propre.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-0.5 text-xs font-semibold text-[#F5F1E8]">
-                    <button
-                      type="button"
-                      onClick={onNavigateAdmin}
+                    <a
+                      href="/admin"
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+                          return;
+                        }
+                        e.preventDefault();
+                        onNavigateAdmin();
+                      }}
                       className="hover:underline underline-offset-4 whitespace-nowrap"
                     >
                       Admin
-                    </button>
+                    </a>
                     <span aria-hidden="true" className="text-white/35">
                       ·
                     </span>
-                    <button
-                      type="button"
-                      onClick={onNavigateLivreur}
+                    <a
+                      href="/livreur"
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+                          return;
+                        }
+                        e.preventDefault();
+                        onNavigateLivreur();
+                      }}
                       className="hover:underline underline-offset-4 whitespace-nowrap"
                     >
                       Livreur
-                    </button>
+                    </a>
                     <span aria-hidden="true" className="text-white/35">
                       ·
                     </span>

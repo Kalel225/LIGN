@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import { Courier, Order, PaymentProvider } from '../types/lign';
 import { formatFCFA, playKeypadTick, playLignLockSound } from '../utils/sonicBranding';
-import { PWAInstallButton } from './PWAInstallButton';
 
 interface LivreurPwaViewProps {
   orders: Order[];
@@ -154,16 +153,13 @@ export const LivreurPwaView: React.FC<LivreurPwaViewProps> = ({
       <div className="papier-mache-bg min-h-[calc(100svh-64px)] text-[#14213D]">
         <div className="max-w-[680px] mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
           <div className="border-[1.5px] border-[#14213D] papier-mache-surface p-5 sm:p-7 space-y-5">
-            <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#BEB099]">
-              <div>
-                <p className="font-mono-tabular text-[11px] font-bold uppercase text-[#3A4966]">
-                  Livreur · Espace Personnel Terrain
-                </p>
-                <h1 className="lign-text-h1 font-extrabold text-[#14213D] mt-1">
-                  Connexion Livreur
-                </h1>
-              </div>
-              <PWAInstallButton appLabel="LIGN Livreur" startPath="/?app=livreur" />
+            <div className="pb-4 border-b border-[#BEB099]">
+              <p className="font-mono-tabular text-[11px] font-bold uppercase text-[#3A4966]">
+                Livreur · Espace Personnel Terrain
+              </p>
+              <h1 className="lign-text-h1 font-extrabold text-[#14213D] mt-1">
+                Connexion Livreur
+              </h1>
             </div>
 
             <p className="text-xs sm:text-sm text-[#3A4966] leading-relaxed">
@@ -307,7 +303,6 @@ export const LivreurPwaView: React.FC<LivreurPwaViewProps> = ({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-[11px] sm:text-xs font-mono-tabular">
-            <PWAInstallButton appLabel="LIGN Livreur" startPath="/?app=livreur" />
             <span className="px-3 py-2 border-[1.5px] border-[#B45309] text-[#B45309] font-bold">
               ZÉRO ESPÈCES STRICT
             </span>

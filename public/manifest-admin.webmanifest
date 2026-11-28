@@ -1,9 +1,9 @@
 {
-  "id": "/?app=admin",
+  "id": "/admin",
   "name": "LIGN Admin — Gestion & Flotte",
   "short_name": "LIGN Admin",
   "description": "Application d'administration LIGN Abidjan : gestion du Studio, des mannequins, de la flotte livreurs et des commandes.",
-  "start_url": "/?app=admin",
+  "start_url": "/admin",
   "scope": "/",
   "display": "standalone",
   "theme_color": "#14213D",

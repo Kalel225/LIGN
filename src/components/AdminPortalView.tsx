@@ -33,7 +33,6 @@ import {
 } from '../types/lign';
 import { formatFCFA } from '../utils/sonicBranding';
 import { HeroMannequinStage } from './HeroMannequinStage';
-import { PWAInstallButton } from './PWAInstallButton';
 
 interface AdminPortalViewProps {
   orders: Order[];
@@ -430,18 +429,13 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
   return (
     <div className="papier-mache-bg min-h-full text-[#14213D]">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
-        {/* Header — Renamed simply to "Admin" + PWA install */}
+        {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#BEB099]">
-          <div className="flex flex-wrap items-end justify-between gap-3 md:block">
-            <div>
-              <p className="font-mono-tabular text-[11px] font-bold uppercase text-[#3A4966]">
-                LIGN COMMERCE CI SARL · Gestion Centrale Abidjan
-              </p>
-              <div className="flex flex-wrap items-center gap-3 mt-1">
-                <h1 className="lign-text-h1 font-extrabold text-[#14213D]">Admin</h1>
-                <PWAInstallButton appLabel="LIGN Admin" startPath="/?app=admin" />
-              </div>
-            </div>
+          <div>
+            <p className="font-mono-tabular text-[11px] font-bold uppercase text-[#3A4966]">
+              LIGN COMMERCE CI SARL · Gestion Centrale Abidjan
+            </p>
+            <h1 className="lign-text-h1 font-extrabold text-[#14213D] mt-1">Admin</h1>
           </div>
 
           <div className="flex items-center gap-1 p-1 papier-mache-card overflow-x-auto no-scrollbar max-w-full">

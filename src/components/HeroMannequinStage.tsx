@@ -72,7 +72,7 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
   useEffect(() => {
     if (dragStateRef.current.active) return;
     const controls = animate(cameraProgress, activeIndex, {
-      duration: 0.92,
+      duration: 0.98,
       ease: [0.22, 1, 0.36, 1],
     });
     return () => controls.stop();
@@ -85,31 +85,53 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
     }
     onIndexChange?.(next);
     animate(cameraProgress, next, {
-      duration: 0.88,
+      duration: 0.96,
       ease: [0.22, 1, 0.36, 1],
     });
   };
 
-  // True 3D camera yaw/pan transforms across a curved Abidjan studio cyclorama
-  const maleX = useTransform(cameraProgress, [0, 0.5, 1], ['0%', '-46%', '-94%']);
-  const maleRotateY = useTransform(cameraProgress, [0, 0.5, 1], [0, -20, -38]);
-  const maleScale = useTransform(cameraProgress, [0, 0.5, 1], [1, 0.945, 0.9]);
-  const maleOpacity = useTransform(cameraProgress, [0, 0.72, 1], [1, 0.92, 0]);
-  const maleOverlayOpacity = useTransform(cameraProgress, [0, 0.45, 1], [0, 0.14, 0.28]);
+  // True 3D camera yaw/pan + overlapping crossfade (blur/fade fondu enchaîné)
+  const maleX = useTransform(cameraProgress, [0, 0.5, 1], ['0%', '-30%', '-58%']);
+  const maleRotateY = useTransform(cameraProgress, [0, 0.5, 1], [0, -14, -26]);
+  const maleScale = useTransform(cameraProgress, [0, 0.5, 1], [1, 0.965, 0.93]);
+  const maleOpacity = useTransform(cameraProgress, [0, 0.18, 0.5, 0.84, 1], [1, 0.94, 0.52, 0.12, 0]);
+  const maleFilter = useTransform(
+    cameraProgress,
+    [0, 0.14, 0.5, 0.85, 1],
+    [
+      'blur(0px) brightness(1)',
+      'blur(1.5px) brightness(0.99)',
+      'blur(7px) brightness(0.96)',
+      'blur(11px) brightness(0.92)',
+      'blur(14px) brightness(0.9)',
+    ]
+  );
+  const maleOverlayOpacity = useTransform(cameraProgress, [0, 0.45, 1], [0, 0.12, 0.24]);
 
-  const femaleX = useTransform(cameraProgress, [0, 0.5, 1], ['94%', '46%', '0%']);
-  const femaleRotateY = useTransform(cameraProgress, [0, 0.5, 1], [38, 20, 0]);
-  const femaleScale = useTransform(cameraProgress, [0, 0.5, 1], [0.9, 0.945, 1]);
-  const femaleOpacity = useTransform(cameraProgress, [0, 0.28, 1], [0, 0.92, 1]);
-  const femaleOverlayOpacity = useTransform(cameraProgress, [0, 0.55, 1], [0.28, 0.14, 0]);
+  const femaleX = useTransform(cameraProgress, [0, 0.5, 1], ['58%', '30%', '0%']);
+  const femaleRotateY = useTransform(cameraProgress, [0, 0.5, 1], [26, 14, 0]);
+  const femaleScale = useTransform(cameraProgress, [0, 0.5, 1], [0.93, 0.965, 1]);
+  const femaleOpacity = useTransform(cameraProgress, [0, 0.16, 0.5, 0.82, 1], [0, 0.12, 0.52, 0.94, 1]);
+  const femaleFilter = useTransform(
+    cameraProgress,
+    [0, 0.15, 0.5, 0.86, 1],
+    [
+      'blur(14px) brightness(0.9)',
+      'blur(11px) brightness(0.92)',
+      'blur(7px) brightness(0.96)',
+      'blur(1.5px) brightness(0.99)',
+      'blur(0px) brightness(1)',
+    ]
+  );
+  const femaleOverlayOpacity = useTransform(cameraProgress, [0, 0.55, 1], [0.24, 0.12, 0]);
 
   // Optical studio light sweep moving opposite to camera yaw during the pan
   const lightSweepX = useTransform(cameraProgress, [0, 1], ['18%', '-18%']);
   const seamFeatherOpacity = useTransform(cameraProgress, [0, 0.2, 0.5, 0.8, 1], [0, 0.75, 0.95, 0.75, 0]);
 
   // Callout labels gently vanish while turning camera, crisp when locked on subject
-  const maleUiOpacity = useTransform(cameraProgress, [0, 0.18], [1, 0]);
-  const femaleUiOpacity = useTransform(cameraProgress, [0.82, 1], [0, 1]);
+  const maleUiOpacity = useTransform(cameraProgress, [0, 0.16], [1, 0]);
+  const femaleUiOpacity = useTransform(cameraProgress, [0.84, 1], [0, 1]);
 
   // Live indicator dot along the <--------> slide track (For Her on left = 0%, For Him on right = 100%)
   const slideCuePercent = useTransform(cameraProgress, [0, 1], ['84%', '16%']);
@@ -453,19 +475,20 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
             transformOrigin: 'center center',
             transformStyle: 'preserve-3d',
           }}
-          className="absolute inset-0 w-full h-full will-change-transform"
+          className="absolute inset-0 w-full h-full will-change-[transform,opacity]"
           onClick={() => {
             if (!dragStateRef.current.hasMoved) setActiveCalloutKey(null);
           }}
         >
           {!imgErrors.male ? (
-            <img
+            <motion.img
               src={heroMannequin.image || HERO_IMAGE}
               alt="Mannequin Homme LIGN — Surchemise coton lourd, pantalon tailleur double pli, montre chronographe acier et derby cuir grainé"
               draggable={false}
               referrerPolicy="no-referrer"
+              style={{ filter: maleFilter }}
               onError={() => setImgErrors((prev) => ({ ...prev, male: true }))}
-              className={`w-full h-full object-cover object-center ${
+              className={`w-full h-full object-cover object-center will-change-[filter] ${
                 activeIndex === 0 && !isDragging ? 'lign-mannequin-poise' : ''
               }`}
             />
@@ -503,19 +526,20 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
             transformOrigin: 'center center',
             transformStyle: 'preserve-3d',
           }}
-          className="absolute inset-0 w-full h-full will-change-transform"
+          className="absolute inset-0 w-full h-full will-change-[transform,opacity]"
           onClick={() => {
             if (!dragStateRef.current.hasMoved) setActiveCalloutKey(null);
           }}
         >
           {!imgErrors.female ? (
-            <img
+            <motion.img
               src={femaleLook?.image || HERO_FEMALE_IMAGE}
               alt="Mannequin Femme LIGN — Blazer cropped structuré écru, jupe midi tailleur plissée, mini sac architecture cuir mat et escarpins slingback"
               draggable={false}
               referrerPolicy="no-referrer"
+              style={{ filter: femaleFilter }}
               onError={() => setImgErrors((prev) => ({ ...prev, female: true }))}
-              className={`w-full h-full object-cover object-center ${
+              className={`w-full h-full object-cover object-center will-change-[filter] ${
                 activeIndex === 1 && !isDragging ? 'lign-mannequin-poise' : ''
               }`}
             />

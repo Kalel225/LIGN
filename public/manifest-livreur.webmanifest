@@ -1,9 +1,9 @@
 {
-  "id": "/?app=livreur",
+  "id": "/livreur",
   "name": "LIGN Livreur — Tournée Terrain",
   "short_name": "LIGN Livreur",
   "description": "Application terrain dédiée à chaque livreur LIGN à Abidjan : bordereau personnel, essai 30/70 et validation OTP.",
-  "start_url": "/?app=livreur",
+  "start_url": "/livreur",
   "scope": "/",
   "display": "standalone",
   "theme_color": "#14213D",

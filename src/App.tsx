@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Menu, ShoppingBag, X } from 'lucide-react';
+import { ArrowLeft, Menu, ShoppingBag, X } from 'lucide-react';
 import { AdminPortalView } from './components/AdminPortalView';
 import { BrandOpsHubView } from './components/BrandOpsHubView';
 import { CheckoutDrawer } from './components/CheckoutDrawer';
@@ -10,7 +10,7 @@ import {
   MagicLinkTrackingView,
   normalizePhoneDigits,
 } from './components/MagicLinkTrackingView';
-import { OfflineIndicator } from './components/PWAInstallButton';
+import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
 import { StorefrontView } from './components/StorefrontView';
 import {
   INITIAL_COURIERS,
@@ -66,15 +66,25 @@ function loadJson<T>(key: string, fallback: T): T {
   }
 }
 
+function resolveViewFromLocation(): AppView {
+  if (typeof window === 'undefined') return 'storefront';
+  const pathname = window.location.pathname.toLowerCase();
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) return 'admin';
+  if (pathname === '/livreur' || pathname.startsWith('/livreur/')) return 'livreur';
+  const appParam = new URLSearchParams(window.location.search).get('app');
+  if (appParam === 'admin') return 'admin';
+  if (appParam === 'livreur') return 'livreur';
+  return 'storefront';
+}
+
+function getPathForView(view: AppView): string {
+  if (view === 'admin') return '/admin';
+  if (view === 'livreur') return '/livreur';
+  return '/';
+}
+
 export default function App() {
-  const [activeView, setActiveView] = useState<AppView>(() => {
-    if (typeof window !== 'undefined') {
-      const appParam = new URLSearchParams(window.location.search).get('app');
-      if (appParam === 'livreur') return 'livreur';
-      if (appParam === 'admin') return 'admin';
-    }
-    return 'storefront';
-  });
+  const [activeView, setActiveView] = useState<AppView>(() => resolveViewFromLocation());
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
   const [studioCategory, setStudioCategory] = useState<'Tout' | ProductCategory>('Tout');
@@ -227,7 +237,35 @@ export default function App() {
     }
   }, [hasValidatedOrder]);
 
-  // Switch active PWA Web App Manifest dynamically for Admin & Livreur standalone installations
+  // Sync browser Back/Forward navigation between storefront (/), /admin, and /livreur
+  useEffect(() => {
+    const handlePopState = () => {
+      setActiveView(resolveViewFromLocation());
+      setMobileMenuOpen(false);
+      setStudioOpen(false);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  // Cross-tab synchronization when /admin or /livreur is open in a separate browser tab/PWA window
+  useEffect(() => {
+    const handleStorage = (e: StorageEvent) => {
+      if (!e.newValue) return;
+      try {
+        if (e.key === STORAGE_KEY_PRODUCTS) setProducts(JSON.parse(e.newValue));
+        if (e.key === STORAGE_KEY_COURIERS) setCouriers(JSON.parse(e.newValue));
+        if (e.key === STORAGE_KEY_HERO_MANNEQUIN) setHeroMannequin(JSON.parse(e.newValue));
+        if (e.key === STORAGE_KEY_ORDERS) setOrders(JSON.parse(e.newValue));
+      } catch {
+        // Ignore malformed storage payload
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
+
+  // Switch active PWA Web App Manifest & page title dynamically for external Admin & Livreur apps
   useEffect(() => {
     const manifestHref =
       activeView === 'livreur'
@@ -259,6 +297,13 @@ export default function App() {
             : 'LIGN'
       );
     }
+
+    document.title =
+      activeView === 'livreur'
+        ? 'LIGN Livreur — Tournée Terrain'
+        : activeView === 'admin'
+          ? 'LIGN Admin — Gestion & Flotte'
+          : 'LIGN — La Ligne Claire du Vestiaire Abidjanais';
   }, [activeView]);
 
   useEffect(() => {
@@ -786,8 +831,163 @@ export default function App() {
     if (view !== 'storefront') {
       setStudioOpen(false);
     }
+    const nextPath = getPathForView(view);
+    if (window.location.pathname !== nextPath || window.location.search) {
+      window.history.pushState({ view }, '', nextPath);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  // =========================================================================
+  // EXTERNAL STANDALONE PAGE: ADMIN (/admin) — OUTSIDE THE E-COMMERCE SITE
+  // =========================================================================
+  if (activeView === 'admin') {
+    return (
+      <div className="min-h-[100dvh] papier-mache-bg text-[#14213D] flex flex-col">
+        <header className="shrink-0 sticky top-0 z-40 papier-mache-surface/95 backdrop-blur-sm border-b border-[#BEB099]">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <LignWordmark size="md" />
+              <span aria-hidden="true" className="text-[#BEB099]">
+                /
+              </span>
+              <span className="font-mono-tabular text-xs font-bold uppercase tracking-wide text-[#3A4966] truncate">
+                Admin
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2.5 shrink-0">
+              <PWAInstallButton appLabel="LIGN Admin" startPath="/admin" />
+              <a
+                href="/"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  handleSelectNav('storefront');
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#14213D] text-[#14213D] hover:bg-[#14213D] hover:text-[#F5F1E8] text-xs font-semibold rounded-none lign-transition whitespace-nowrap shrink-0"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.75} />
+                <span className="hidden sm:inline">Site boutique</span>
+                <span className="sm:hidden">Boutique</span>
+              </a>
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1">
+          <AdminPortalView
+            orders={orders}
+            products={products}
+            couriers={couriers}
+            heroMannequin={heroMannequin}
+            onSaveProduct={handleSaveProduct}
+            onDeleteProduct={handleDeleteProduct}
+            onAdjustProductStock={handleAdjustProductStock}
+            onSaveCourier={handleSaveCourier}
+            onDeleteCourier={handleDeleteCourier}
+            onAssignOrderCourier={handleAssignOrderCourier}
+            onUpdateHeroMannequin={handleUpdateHeroMannequin}
+          />
+        </main>
+
+        <OfflineIndicator />
+
+        {toastMessage && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 z-50 sm:max-w-md bg-[#14213D] text-[#F5F1E8] px-4 py-3 rounded-none border border-white/15 shadow-lg text-xs font-medium"
+          >
+            {toastMessage}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // EXTERNAL STANDALONE PAGE: LIVREUR (/livreur) — OUTSIDE THE E-COMMERCE SITE
+  // =========================================================================
+  if (activeView === 'livreur') {
+    return (
+      <div className="min-h-[100dvh] papier-mache-bg text-[#14213D] flex flex-col">
+        <header className="shrink-0 sticky top-0 z-40 papier-mache-surface/95 backdrop-blur-sm border-b border-[#BEB099]">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <LignWordmark size="md" />
+              <span aria-hidden="true" className="text-[#BEB099]">
+                /
+              </span>
+              <span className="font-mono-tabular text-xs font-bold uppercase tracking-wide text-[#3A4966] truncate">
+                Livreur
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2.5 shrink-0">
+              <PWAInstallButton appLabel="LIGN Livreur" startPath="/livreur" />
+              <a
+                href="/"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  handleSelectNav('storefront');
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#14213D] text-[#14213D] hover:bg-[#14213D] hover:text-[#F5F1E8] text-xs font-semibold rounded-none lign-transition whitespace-nowrap shrink-0"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.75} />
+                <span className="hidden sm:inline">Site boutique</span>
+                <span className="sm:hidden">Boutique</span>
+              </a>
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1">
+          <LivreurPwaView
+            orders={orders}
+            couriers={couriers}
+            connectedCourierId={connectedCourierId}
+            onConnectCourier={(courierId) => {
+              setConnectedCourierId(courierId);
+              const driver = couriers.find((c) => c.id === courierId);
+              const firstPersonal = orders.find(
+                (o) =>
+                  o.courierId === courierId ||
+                  (driver && o.courierName.toLowerCase() === driver.fullName.toLowerCase())
+              );
+              if (firstPersonal) setActiveOrderId(firstPersonal.id);
+              if (driver) showToast(`Connecté en tant que ${driver.fullName} (${driver.code}).`);
+            }}
+            onDisconnectCourier={() => {
+              setConnectedCourierId('');
+              showToast('Session livreur déconnectée.');
+            }}
+            activeOrderId={activeOrderId}
+            onSelectOrder={setActiveOrderId}
+            onToggleSeal={handleToggleSeal}
+            onStartTryOn={handleStartTryOn}
+            onClientScanQrPay70={handlePayTryOnBalance}
+            onValidateOtp={handleValidateOtp}
+            onRefuseAfterTryOn={handleRefuseAfterTryOn}
+            onMarkAbsent={handleMarkAbsent}
+          />
+        </main>
+
+        <OfflineIndicator />
+
+        {toastMessage && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 z-50 sm:max-w-md bg-[#14213D] text-[#F5F1E8] px-4 py-3 rounded-none border border-white/15 shadow-lg text-xs font-medium"
+          >
+            {toastMessage}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-[100dvh] papier-mache-bg text-[#14213D] flex flex-col">
@@ -979,53 +1179,6 @@ export default function App() {
             onSendMessage={handleSendMessage}
             onRequestSav={handleRequestSav}
             onOpenStudio={() => handleOpenStudio('Tout')}
-          />
-        )}
-
-        {activeView === 'admin' && (
-          <AdminPortalView
-            orders={orders}
-            products={products}
-            couriers={couriers}
-            heroMannequin={heroMannequin}
-            onSaveProduct={handleSaveProduct}
-            onDeleteProduct={handleDeleteProduct}
-            onAdjustProductStock={handleAdjustProductStock}
-            onSaveCourier={handleSaveCourier}
-            onDeleteCourier={handleDeleteCourier}
-            onAssignOrderCourier={handleAssignOrderCourier}
-            onUpdateHeroMannequin={handleUpdateHeroMannequin}
-          />
-        )}
-
-        {activeView === 'livreur' && (
-          <LivreurPwaView
-            orders={orders}
-            couriers={couriers}
-            connectedCourierId={connectedCourierId}
-            onConnectCourier={(courierId) => {
-              setConnectedCourierId(courierId);
-              const driver = couriers.find((c) => c.id === courierId);
-              const firstPersonal = orders.find(
-                (o) =>
-                  o.courierId === courierId ||
-                  (driver && o.courierName.toLowerCase() === driver.fullName.toLowerCase())
-              );
-              if (firstPersonal) setActiveOrderId(firstPersonal.id);
-              if (driver) showToast(`Connecté en tant que ${driver.fullName} (${driver.code}).`);
-            }}
-            onDisconnectCourier={() => {
-              setConnectedCourierId('');
-              showToast('Session livreur déconnectée.');
-            }}
-            activeOrderId={activeOrderId}
-            onSelectOrder={setActiveOrderId}
-            onToggleSeal={handleToggleSeal}
-            onStartTryOn={handleStartTryOn}
-            onClientScanQrPay70={handlePayTryOnBalance}
-            onValidateOtp={handleValidateOtp}
-            onRefuseAfterTryOn={handleRefuseAfterTryOn}
-            onMarkAbsent={handleMarkAbsent}
           />
         )}
 
