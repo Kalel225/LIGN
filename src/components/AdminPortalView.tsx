@@ -2440,10 +2440,10 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
                 />
               </div>
 
-              {/* Vêtement Haut */}
+              {/* Vêtement Haut — Compatible avec tous les articles du site */}
               <div className="space-y-1.5">
                 <label className="block font-semibold text-[#14213D]">
-                  01 · Vêtement Haut exposé
+                  01 · Pièce Haut exposée (tous les articles compatibles)
                 </label>
                 <select
                   value={
@@ -2464,19 +2464,30 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
                   }}
                   className="w-full px-3 py-2.5 border border-[#14213D]/18 papier-mache-bg rounded-[12px] focus:outline-none focus:border-[#14213D]"
                 >
-                  <option value="">Aucun vêtement haut</option>
-                  {apparelProducts.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.sku} — {p.name} ({formatFCFA(p.priceFcfa)})
-                    </option>
-                  ))}
+                  <option value="">Aucune pièce haut</option>
+                  <optgroup label="Vêtements">
+                    {apparelProducts.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.sku} — {p.name} ({formatFCFA(p.priceFcfa)})
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Autres articles du catalogue">
+                    {products
+                      .filter((p) => p.category !== 'Vêtements')
+                      .map((p) => (
+                        <option key={p.id} value={p.id}>
+                          [{p.category}] {p.sku} — {p.name} ({formatFCFA(p.priceFcfa)})
+                        </option>
+                      ))}
+                  </optgroup>
                 </select>
               </div>
 
-              {/* Accessoire : Montre (Homme) ou Sac (Femme) */}
+              {/* Accessoire — Compatible avec tous les articles du site */}
               <div className="space-y-1.5">
                 <label className="block font-semibold text-[#14213D]">
-                  {editingMannequinIdx === 0 ? '02 · Montre exposée' : '02 · Sac / Accessoire exposé'}
+                  02 · Accessoire exposé (tous les articles compatibles)
                 </label>
                 <select
                   value={
@@ -2498,18 +2509,29 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
                   className="w-full px-3 py-2.5 border border-[#14213D]/18 papier-mache-bg rounded-[12px] focus:outline-none focus:border-[#14213D]"
                 >
                   <option value="">Aucun accessoire</option>
-                  {accessoryProducts.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.sku} — {p.name} ({formatFCFA(p.priceFcfa)})
-                    </option>
-                  ))}
+                  <optgroup label="Accessoires">
+                    {accessoryProducts.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.sku} — {p.name} ({formatFCFA(p.priceFcfa)})
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Autres articles du catalogue">
+                    {products
+                      .filter((p) => p.category !== 'Accessoires')
+                      .map((p) => (
+                        <option key={p.id} value={p.id}>
+                          [{p.category}] {p.sku} — {p.name} ({formatFCFA(p.priceFcfa)})
+                        </option>
+                      ))}
+                  </optgroup>
                 </select>
               </div>
 
-              {/* Vêtement Bas */}
+              {/* Vêtement Bas — Compatible avec tous les articles du site */}
               <div className="space-y-1.5">
                 <label className="block font-semibold text-[#14213D]">
-                  03 · Vêtement Bas exposé
+                  03 · Pièce Bas exposée (tous les articles compatibles)
                 </label>
                 <select
                   value={
@@ -2530,19 +2552,30 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
                   }}
                   className="w-full px-3 py-2.5 border border-[#14213D]/18 papier-mache-bg rounded-[12px] focus:outline-none focus:border-[#14213D]"
                 >
-                  <option value="">Aucun vêtement bas</option>
-                  {apparelProducts.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.sku} — {p.name} ({formatFCFA(p.priceFcfa)})
-                    </option>
-                  ))}
+                  <option value="">Aucune pièce bas</option>
+                  <optgroup label="Vêtements">
+                    {apparelProducts.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.sku} — {p.name} ({formatFCFA(p.priceFcfa)})
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Autres articles du catalogue">
+                    {products
+                      .filter((p) => p.category !== 'Vêtements')
+                      .map((p) => (
+                        <option key={p.id} value={p.id}>
+                          [{p.category}] {p.sku} — {p.name} ({formatFCFA(p.priceFcfa)})
+                        </option>
+                      ))}
+                  </optgroup>
                 </select>
               </div>
 
-              {/* Chaussures */}
+              {/* Chaussures — Compatible avec tous les articles du site */}
               <div className="space-y-1.5">
                 <label className="block font-semibold text-[#14213D]">
-                  04 · Chaussures exposées
+                  04 · Chaussures exposées (tous les articles compatibles)
                 </label>
                 <select
                   value={
@@ -2564,11 +2597,22 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
                   className="w-full px-3 py-2.5 border border-[#14213D]/18 papier-mache-bg rounded-[12px] focus:outline-none focus:border-[#14213D]"
                 >
                   <option value="">Aucune chaussure</option>
-                  {shoeProducts.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.sku} — {p.name} ({formatFCFA(p.priceFcfa)})
-                    </option>
-                  ))}
+                  <optgroup label="Chaussures">
+                    {shoeProducts.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.sku} — {p.name} ({formatFCFA(p.priceFcfa)})
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Autres articles du catalogue">
+                    {products
+                      .filter((p) => p.category !== 'Chaussures')
+                      .map((p) => (
+                        <option key={p.id} value={p.id}>
+                          [{p.category}] {p.sku} — {p.name} ({formatFCFA(p.priceFcfa)})
+                        </option>
+                      ))}
+                  </optgroup>
                 </select>
               </div>
 

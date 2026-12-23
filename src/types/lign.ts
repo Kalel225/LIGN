@@ -229,7 +229,9 @@ export interface HeroMannequinLook {
 
 export type HeroBannerTheme = 'NAVY_EMERALD' | 'BEIGE_NAVY' | 'EMERALD_NAVY' | 'NAVY_CREAM';
 
-export type HeroBannerAction = 'NONE' | 'Tout' | ProductCategory;
+export type StudioFilter = 'Tout' | 'Nouveautés' | 'Best-sellers' | ProductCategory;
+
+export type HeroBannerAction = 'NONE' | StudioFilter;
 
 export interface HeroBannerItem {
   id: string;
@@ -239,6 +241,10 @@ export interface HeroBannerItem {
   theme: HeroBannerTheme;
   actionCategory: HeroBannerAction;
   active: boolean;
+  popupTitle?: string;
+  popupDescription?: string;
+  popupPoints?: string[];
+  popupCtaLabel?: string;
 }
 
 export interface HeroBannerConfig {

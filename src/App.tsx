@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Menu, ShoppingBag, X } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Menu, ShoppingBag, X } from 'lucide-react';
 import { AdminAuthGate } from './components/AdminAuthGate';
 import { AdminPortalView } from './components/AdminPortalView';
 import { BrandOpsHubView } from './components/BrandOpsHubView';
@@ -38,6 +38,7 @@ import {
   ProductCategory,
   SavConversation,
   SharedCart,
+  StudioFilter,
 } from './types/lign';
 import { AuthSession, logoutSession } from './utils/authClient';
 import { generateShortBackupCode } from './utils/qrCodeSvg';
@@ -55,6 +56,9 @@ const STORAGE_KEY_V2_MIGRATED = 'lign_abidjan_v2_streetwear_migrated_v1';
 const STORAGE_KEY_COURIERS = 'lign_abidjan_couriers_v1';
 const STORAGE_KEY_HERO_MANNEQUIN = 'lign_abidjan_hero_mannequin_v1';
 const STORAGE_KEY_HERO_BANNERS = 'lign_abidjan_hero_banners_v1';
+const STORAGE_KEY_BANNERS_5S_MIGRATED = 'lign_abidjan_banners_5s_migrated_v1';
+const STORAGE_KEY_BANNERS_V2_POPUP_MIGRATED = 'lign_abidjan_banners_v2_popup_collections_v1';
+const STORAGE_KEY_BANNERS_V3_DIRECT_MIGRATED = 'lign_abidjan_banners_v3_direct_lists_v1';
 const STORAGE_KEY_CREDITS_BY_PHONE = 'lign_abidjan_credits_by_phone_v1';
 const STORAGE_KEY_HAS_VALIDATED_ORDER = 'lign_abidjan_has_validated_order_v1';
 const STORAGE_KEY_SAV_CONVERSATIONS = 'lign_abidjan_sav_conversations_v1';
@@ -107,11 +111,14 @@ function getPathForView(view: AppView): string {
 export default function App() {
   const [activeView, setActiveView] = useState<AppView>(() => resolveViewFromLocation());
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileMenuRef = useRef<HTMLElement | null>(null);
+  const burgerButtonRef = useRef<HTMLButtonElement | null>(null);
   const [studioOpen, setStudioOpen] = useState(false);
-  const [studioCategory, setStudioCategory] = useState<'Tout' | ProductCategory>('Tout');
+  const [studioCategory, setStudioCategory] = useState<StudioFilter>('Tout');
   const [cartOpen, setCartOpen] = useState(false);
   const [cartJustAddedFlash, setCartJustAddedFlash] = useState(false);
   const [legalDoc, setLegalDoc] = useState<LegalDocKey | null>(null);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -184,7 +191,8 @@ export default function App() {
     const shouldUpgradeMaleImage =
       !stored.image ||
       stored.image.includes('hero_abidjan_editorial_1795379634620.jpg') ||
-      stored.image.includes('hero_abidjan_full_look_1795651718759.jpg');
+      stored.image.includes('hero_abidjan_full_look_1795651718759.jpg') ||
+      stored.image.includes('hero_mannequin_male_studio_1795834111461.jpg');
     const shouldUpgradeFemale =
       !stored.female ||
       !stored.female.image ||
@@ -210,15 +218,73 @@ export default function App() {
       STORAGE_KEY_HERO_BANNERS,
       INITIAL_HERO_BANNERS
     );
-    return {
-      intervalMs:
-        typeof stored.intervalMs === 'number' && stored.intervalMs >= 600
+    let already5s = false;
+    let alreadyV2 = false;
+    let alreadyV3 = false;
+    try {
+      already5s = localStorage.getItem(STORAGE_KEY_BANNERS_5S_MIGRATED) === '1';
+      alreadyV2 = localStorage.getItem(STORAGE_KEY_BANNERS_V2_POPUP_MIGRATED) === '1';
+      alreadyV3 = localStorage.getItem(STORAGE_KEY_BANNERS_V3_DIRECT_MIGRATED) === '1';
+      if (!already5s) {
+        localStorage.setItem(STORAGE_KEY_BANNERS_5S_MIGRATED, '1');
+      }
+      if (!alreadyV2) {
+        localStorage.setItem(STORAGE_KEY_BANNERS_V2_POPUP_MIGRATED, '1');
+      }
+      if (!alreadyV3) {
+        localStorage.setItem(STORAGE_KEY_BANNERS_V3_DIRECT_MIGRATED, '1');
+      }
+    } catch {
+      already5s = true;
+      alreadyV2 = true;
+      alreadyV3 = true;
+    }
+
+    const defaultById = new Map(INITIAL_HERO_BANNERS.items.map((item) => [item.id, item]));
+    let items =
+      Array.isArray(stored.items) && stored.items.length > 0
+        ? stored.items.map((item) => {
+            const def = defaultById.get(item.id);
+            if (!def) return item;
+            const shouldMigrateDirect =
+              !alreadyV3 &&
+              (item.id === 'banner-nouvelles-collections' || item.id === 'banner-best-sellers');
+            return {
+              ...item,
+              actionCategory: shouldMigrateDirect ? def.actionCategory : item.actionCategory,
+              popupTitle: item.popupTitle || def.popupTitle,
+              popupDescription: item.popupDescription || def.popupDescription,
+              popupPoints:
+                item.popupPoints && item.popupPoints.length > 0
+                  ? item.popupPoints
+                  : def.popupPoints,
+              popupCtaLabel: item.popupCtaLabel || def.popupCtaLabel,
+            };
+          })
+        : [...INITIAL_HERO_BANNERS.items];
+
+    if (!alreadyV2) {
+      const existingIds = new Set(items.map((i) => i.id));
+      const newFeatured = INITIAL_HERO_BANNERS.items.filter(
+        (i) =>
+          (i.id === 'banner-nouvelles-collections' || i.id === 'banner-best-sellers') &&
+          !existingIds.has(i.id)
+      );
+      if (newFeatured.length > 0) {
+        items = [...newFeatured, ...items];
+      }
+    }
+
+    const nextInterval =
+      !alreadyV2 || (!already5s && stored.intervalMs === 1000)
+        ? INITIAL_HERO_BANNERS.intervalMs
+        : typeof stored.intervalMs === 'number' && stored.intervalMs >= 1000
           ? stored.intervalMs
-          : INITIAL_HERO_BANNERS.intervalMs,
-      items:
-        Array.isArray(stored.items) && stored.items.length > 0
-          ? stored.items
-          : INITIAL_HERO_BANNERS.items,
+          : INITIAL_HERO_BANNERS.intervalMs;
+
+    return {
+      intervalMs: nextInterval,
+      items,
     };
   });
   const [orders, setOrders] = useState<Order[]>(() => {
@@ -419,7 +485,7 @@ export default function App() {
         ? 'LIGN Livreur — Tournée Terrain'
         : activeView === 'admin'
           ? 'LIGN Admin — Gestion & Flotte'
-          : 'LIGN — La Ligne Claire du Vestiaire Abidjanais';
+          : 'LIGN — La Ligne du Vestiaire Abidjanais';
   }, [activeView]);
 
   useEffect(() => {
@@ -446,6 +512,27 @@ export default function App() {
     }
   }, [roadmapChecks]);
 
+  // Close mobile burger menu when clicking anywhere outside or pressing Escape
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (mobileMenuRef.current?.contains(target)) return;
+      if (burgerButtonRef.current?.contains(target)) return;
+      setMobileMenuOpen(false);
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [mobileMenuOpen]);
+
   const currentPhoneKey = useMemo(
     () => (connectedPhone ? normalizePhoneDigits(connectedPhone) : ''),
     [connectedPhone]
@@ -471,7 +558,7 @@ export default function App() {
     [cart]
   );
 
-  const handleOpenStudio = (category: 'Tout' | ProductCategory = 'Tout') => {
+  const handleOpenStudio = (category: StudioFilter = 'Tout') => {
     setStudioCategory(category);
     setActiveView('storefront');
     setStudioOpen(true);
@@ -499,6 +586,44 @@ export default function App() {
       isTryOn3070
         ? `${product.name} (${size}${backupSize ? ` + ${backupSize}` : ''}) ajouté en Essai 30/70.`
         : `${product.name} (${size}) ajouté au panier — Livraison offerte.`
+    );
+  };
+
+  const handleBuyFullOutfit = (outfitProducts: Product[], lookLabel: string) => {
+    if (outfitProducts.length === 0) return;
+
+    setCart((prev) => {
+      let next = [...prev];
+      for (const product of outfitProducts) {
+        const chosenSize =
+          product.sizes.find((s) => (product.stockBySize[s] ?? 0) > 0) ||
+          product.sizes[0] ||
+          'Unique';
+        const cartKey = `${product.id}__${chosenSize}__full`;
+        const existingIdx = next.findIndex((i) => i.cartKey === cartKey);
+        if (existingIdx >= 0) {
+          next[existingIdx] = {
+            ...next[existingIdx],
+            quantity: next[existingIdx].quantity + 1,
+          };
+        } else {
+          next.push({
+            cartKey,
+            product,
+            size: chosenSize,
+            quantity: 1,
+            isTryOn3070: false,
+          });
+        }
+      }
+      return next;
+    });
+
+    setCartJustAddedFlash(true);
+    window.setTimeout(() => setCartJustAddedFlash(false), 750);
+    setCartOpen(true);
+    showToast(
+      `Outfit ${lookLabel} (${outfitProducts.length} pièces) ajouté au panier — prêt au paiement.`
     );
   };
 
@@ -1900,9 +2025,11 @@ export default function App() {
             )}
 
             <button
+              ref={burgerButtonRef}
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label="Menu navigation"
+              aria-expanded={mobileMenuOpen}
               className="md:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-[12px] bg-white/45 border border-[#14213D]/12 text-[#14213D] lign-transition"
             >
               {mobileMenuOpen ? (
@@ -1916,7 +2043,10 @@ export default function App() {
 
         {/* Native iOS Frosted Mobile Dropdown Sheet */}
         {mobileMenuOpen && (
-          <nav className="md:hidden border-t border-[#14213D]/10 bg-[#F3EDE3]/95 backdrop-blur-xl px-4 py-3 flex flex-col gap-1.5 shadow-[0_14px_30px_rgba(20,33,61,0.12)] ios-modal-enter">
+          <nav
+            ref={mobileMenuRef}
+            className="md:hidden border-t border-[#14213D]/10 bg-[#F3EDE3]/95 backdrop-blur-xl px-4 py-3 flex flex-col gap-1.5 shadow-[0_14px_30px_rgba(20,33,61,0.12)] ios-modal-enter"
+          >
             <button
               type="button"
               onClick={() => handleSelectNav('storefront')}
@@ -1952,15 +2082,37 @@ export default function App() {
               <ShoppingBag className="w-4 h-4" strokeWidth={1.6} />
               Panier ({totalCartItems})
             </button>
+            <div className="my-1 border-t border-[#14213D]/10" aria-hidden="true" />
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setAboutOpen(true);
+              }}
+              className="text-left min-h-[44px] px-4 py-2.5 text-sm rounded-[14px] text-[#14213D] hover:bg-[#14213D]/[0.06] lign-transition flex items-center justify-between"
+            >
+              <span>À propos</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#3A4966]" strokeWidth={1.75} />
+            </button>
           </nav>
         )}
       </header>
+
+      {/* Click-outside backdrop for mobile burger menu */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-30 md:hidden bg-[#14213D]/12 backdrop-blur-[1px]"
+          onClick={() => setMobileMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
 
       {/* MAIN VIEW */}
       <main className="flex-1">
         {activeView === 'storefront' && (
           <StorefrontView
             products={products}
+            orders={orders}
             heroMannequin={heroMannequin}
             heroBanners={heroBanners}
             studioOpen={studioOpen}
@@ -1969,10 +2121,8 @@ export default function App() {
             initialStudioCategory={studioCategory}
             forceFullPrepay={currentForceFullPrepay}
             onAddToCart={handleAddToCart}
-            onOpenLegal={(doc) => setLegalDoc(doc)}
-            onNavigateAdmin={() => handleSelectNav('admin')}
-            onNavigateLivreur={() => handleSelectNav('livreur')}
-            onNavigateHub={() => handleSelectNav('hub')}
+            onBuyFullOutfit={handleBuyFullOutfit}
+            onOpenAbout={() => setAboutOpen(true)}
           />
         )}
 
@@ -2053,6 +2203,151 @@ export default function App() {
         }}
         onPaySharedCart={handlePaySharedCart}
       />
+
+      {/* À PROPOS POP-UP PAGE — ACCESSIBLE FROM FOOTER & MOBILE BURGER MENU */}
+      {aboutOpen && (
+        <div
+          className="fixed inset-0 z-50 ios-backdrop flex items-end sm:items-center justify-center p-0 sm:p-5"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="about-modal-title"
+          onClick={() => setAboutOpen(false)}
+        >
+          <div
+            className="papier-mache-surface ios-sheet-shadow ios-sheet-enter w-full max-w-2xl max-h-[90dvh] rounded-t-[28px] sm:rounded-[26px] border-t sm:border border-white/55 flex flex-col overflow-hidden text-[#14213D]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="ios-grabber sm:hidden" aria-hidden="true" />
+            <div className="ios-glass-bar px-5 sm:px-6 py-4 border-b border-[#14213D]/10 flex items-center justify-between gap-4 shrink-0">
+              <div>
+                <p className="font-mono-tabular text-[10px] font-bold uppercase text-[#3A4966]">
+                  LIGN COMMERCE CI SARL · Abidjan
+                </p>
+                <h2 id="about-modal-title" className="lign-text-h2 font-extrabold text-[#14213D] mt-0.5">
+                  À propos de LIGN
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAboutOpen(false)}
+                aria-label="Fermer"
+                className="w-9 h-9 inline-flex items-center justify-center rounded-full bg-[#14213D]/[0.07] hover:bg-[#14213D] hover:text-[#F5F1E8] text-[#14213D] lign-transition shrink-0"
+              >
+                <X className="w-4 h-4" strokeWidth={1.8} />
+              </button>
+            </div>
+
+            <div className="p-5 sm:p-6 pb-safe overflow-y-auto flex-1 space-y-4">
+              {/* Section 1: LIGN COMMERCE CI SARL & Portails */}
+              <div className="p-4 sm:p-5 papier-mache-bg ios-surface-card border rounded-[18px] space-y-3">
+                <h3 className="text-xs font-extrabold uppercase tracking-wide text-[#14213D]">
+                  LIGN COMMERCE CI SARL
+                </h3>
+                <p className="text-xs sm:text-[13px] text-[#3A4966] leading-relaxed">
+                  Cocody Deux-Plateaux, Rue des Jardins, Abidjan, Côte d’Ivoire. Achat-revente
+                  curaté en stock propre : pièces photographiées en studio local et livrées
+                  gratuitement sur le Grand Abidjan.
+                </p>
+                <div className="pt-2 border-t border-[#14213D]/10 flex flex-wrap items-center gap-2 text-xs font-semibold">
+                  <a
+                    href="/admin"
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+                        return;
+                      }
+                      e.preventDefault();
+                      setAboutOpen(false);
+                      handleSelectNav('admin');
+                    }}
+                    className="px-3.5 py-2 rounded-[11px] bg-[#14213D] text-[#F5F1E8] hover:bg-[#0D172B] lign-transition whitespace-nowrap"
+                  >
+                    Admin
+                  </a>
+                  <a
+                    href="/livreur"
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+                        return;
+                      }
+                      e.preventDefault();
+                      setAboutOpen(false);
+                      handleSelectNav('livreur');
+                    }}
+                    className="px-3.5 py-2 rounded-[11px] border border-[#14213D]/20 bg-white/55 text-[#14213D] hover:bg-[#14213D] hover:text-[#F5F1E8] lign-transition whitespace-nowrap"
+                  >
+                    Livreur
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAboutOpen(false);
+                      handleSelectNav('hub');
+                    }}
+                    className="px-3.5 py-2 rounded-[11px] border border-[#14213D]/20 bg-white/55 text-[#14213D] hover:bg-[#14213D] hover:text-[#F5F1E8] lign-transition whitespace-nowrap"
+                  >
+                    Charte &amp; Dossier
+                  </button>
+                </div>
+              </div>
+
+              {/* Section 2: Conformité & Contrats OHADA / ARTCI */}
+              <div className="p-4 sm:p-5 papier-mache-bg ios-surface-card border rounded-[18px] space-y-2.5">
+                <h3 className="text-xs font-extrabold uppercase tracking-wide text-[#14213D]">
+                  Conformité &amp; Contrats OHADA / ARTCI
+                </h3>
+                <div className="divide-y divide-[#14213D]/10 text-xs sm:text-[13px]">
+                  {(
+                    [
+                      { key: 'mentions' as LegalDocKey, label: 'Mentions Légales (lign.ci)' },
+                      { key: 'cgv' as LegalDocKey, label: 'Conditions Générales de Vente (CGV)' },
+                      {
+                        key: 'artci' as LegalDocKey,
+                        label: 'Confidentialité & Données (ARTCI Loi n° 2013-450)',
+                      },
+                      { key: 'charter_livreur' as LegalDocKey, label: 'Charte Livreur Zero-Touch' },
+                    ] as const
+                  ).map((doc) => (
+                    <button
+                      key={doc.key}
+                      type="button"
+                      onClick={() => {
+                        setAboutOpen(false);
+                        setLegalDoc(doc.key);
+                      }}
+                      className="w-full py-2.5 flex items-center justify-between gap-3 text-left font-medium text-[#14213D] hover:text-[#0D172B] group lign-transition"
+                    >
+                      <span>{doc.label}</span>
+                      <ArrowRight
+                        className="w-3.5 h-3.5 text-[#3A4966] group-hover:translate-x-0.5 lign-transition shrink-0"
+                        strokeWidth={1.75}
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Section 3: Paiements Électroniques */}
+              <div className="p-4 sm:p-5 papier-mache-bg ios-surface-card border rounded-[18px] space-y-1.5">
+                <h3 className="text-xs font-extrabold uppercase tracking-wide text-[#14213D]">
+                  Paiements Électroniques
+                </h3>
+                <p className="text-xs sm:text-[13px] text-[#3A4966] leading-relaxed">
+                  Wave · Orange Money · MTN MoMo · Moov Money · Visa · Mastercard
+                </p>
+                <p className="font-mono-tabular text-[11px] font-bold text-[#B45309]">
+                  Règle Zéro Espèces à la livraison · Double preuve PIN + QR
+                </p>
+              </div>
+
+              {/* Credits */}
+              <p className="text-center font-mono-tabular text-[10.5px] text-[#3A4966] pt-1">
+                © {new Date().getFullYear()} LIGN COMMERCE CI SARL · Tous droits réservés (OAPI) ·
+                © {new Date().getFullYear()} Ouest Dynamics.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* LEGAL MODAL */}
       <LegalModal docKey={legalDoc} onClose={() => setLegalDoc(null)} />

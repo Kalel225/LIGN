@@ -142,11 +142,12 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
                   </div>
                   <p className="text-xs text-[#3A4966] mt-2 leading-relaxed">
                     Double impulsion acoustique mate lors des webhooks Mobile Money et validation
-                    OTP. Courbe{' '}
+                    OTP. Courbe iOS réactive{' '}
                     <span className="font-mono-tabular text-[#14213D]">
-                      cubic-bezier(0.2, 0.0, 0.0, 1.0) · 220 ms
+                      cubic-bezier(0.22, 1, 0.36, 1) · 115–175 ms
                     </span>
-                    .
+                    . Bannières art contemporain transparentes (5 s) &amp; Exposition mannequins
+                    unifiée (10 s).
                   </p>
                 </div>
 
@@ -290,14 +291,14 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
                   <div className="space-y-3 text-xs">
                     <div className="p-3.5 rounded-[14px] bg-[#EFE8DC]/85 border border-[#14213D]/10">
                       <p className="font-bold text-[#14213D]">
-                        1. Pochette Poly-mailer Noir Mat (32×42 cm)
+                        1. Pochette Poly-mailer Bleu Marine Mat (32×42 cm)
                       </p>
                       <p className="text-[#3A4966] mt-0.5">
-                        Sérigraphie 1 couleur Blanc Pur · MOQ 500 u.
+                        Bleu Marine #14213D · Sérigraphie 1 couleur Ivoire #F5F1E8 · MOQ 500 u.
                       </p>
                     </div>
                     <div className="p-3.5 rounded-[14px] bg-[#EFE8DC]/85 border border-[#14213D]/10">
-                      <p className="font-bold text-[#14213D]">2. Boîte Cannelure E Kraft Brut</p>
+                      <p className="font-bold text-[#14213D]">2. Boîte Cannelure E Papier Brut</p>
                       <p className="text-[#3A4966] mt-0.5">
                         Sans impression directe · Habillage par scellé · MOQ 300 u.
                       </p>
@@ -312,10 +313,10 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
                     </div>
                     <div className="p-3.5 rounded-[14px] bg-[#EFE8DC]/85 border border-[#14213D]/10">
                       <p className="font-bold text-[#14213D]">
-                        4. Carte Unboxing A6 (350 g/m² Mat)
+                        4. Carte Unboxing A6 (350 g/m² Papier Texturé Mat)
                       </p>
                       <p className="text-[#3A4966] mt-0.5">
-                        Recto « LIGN — MERCI » · Verso 3 engagements & QR SAV.
+                        Recto « LIGN — MERCI » · Verso 3 engagements, QR SAV &amp; crédit Ouest Dynamics.
                       </p>
                     </div>
                   </div>
@@ -323,19 +324,21 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
 
                 <div className="rounded-[22px] ios-surface-card p-5 sm:p-6 space-y-3 text-xs">
                   <h2 className="text-sm font-bold text-[#14213D]">
-                    Matrice Photo Studio Abidjan (WebP &lt; 180 Ko)
+                    Matrice Visuelle Studio &amp; Exposition (WebP &lt; 180 Ko)
                   </h2>
                   <p className="text-[#3A4966]">
-                    <strong className="text-[#14213D]">Chaussures :</strong> 5 plans obligatoires
-                    (profil, ¾ avant, dessus toe-box, macro, porté urbain) + Vidéo 360° 5s.
+                    <strong className="text-[#14213D]">Exposition Homme &amp; Femme :</strong>{' '}
+                    Cyclorama unifié #DDE1E6, transition ping-pong continue 10 s, compatibilité
+                    totale avec tout article du catalogue et paiement outfit complet en 1 clic.
                   </p>
                   <p className="text-[#3A4966]">
-                    <strong className="text-[#14213D]">Vêtements :</strong> 4 plans obligatoires
-                    (face mannequin invisible, dos, macro étiquette, porté avec taille cm).
+                    <strong className="text-[#14213D]">Packshots Catégories :</strong> Visuels
+                    réels bleu marine (#14213D) détourés optiquement (fond transparent) sur cartes
+                    Papier Mâché.
                   </p>
                   <p className="text-[#3A4966]">
-                    <strong className="text-[#14213D]">Accessoires :</strong> 3 plans obligatoires
-                    (packshot centré, macro fermoir/zip, mise à l’échelle) + Vidéo 5s.
+                    <strong className="text-[#14213D]">Catalogue Produits :</strong> Chaussures (5
+                    plans + 360°) · Vêtements (4 plans) · Accessoires (3 plans).
                   </p>
                 </div>
               </div>

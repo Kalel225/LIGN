@@ -1,105 +1,80 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { ArrowRight, Check, X } from 'lucide-react';
 import {
   HeroBannerConfig,
+  HeroBannerItem,
   HeroBannerTheme,
-  ProductCategory,
+  StudioFilter,
 } from '../types/lign';
 
 interface HeroStreetwearBannerProps {
   config: HeroBannerConfig;
-  onSelectCategory?: (category: 'Tout' | ProductCategory) => void;
+  onSelectCategory?: (category: StudioFilter) => void;
   pausedOverride?: boolean;
+  disablePopup?: boolean;
 }
 
 interface ThemeVisuals {
-  shell: string;
-  stampBg: string;
-  titleColor: string;
-  subtitleColor: string;
-  counterColor: string;
-  stripeColor: string;
-  progressTrack: string;
-  progressFill: string;
-  barActive: string;
-  barIdle: string;
-  arrowColor: string;
+  inkPrimary: string;
+  inkSecondary: string;
+  accentRule: string;
+  motifStroke: string;
+  stampStyle: 'solid-ink' | 'outlined-gallery' | 'underlined-bauhaus' | 'editorial-italic';
 }
 
+/**
+ * Contemporary-Art Borderless Banner Styles:
+ * 100% transparent background on the papier-mâché page canvas, zero borders,
+ * zero link buttons, zero loading bars, zero numbering — clicking anywhere
+ * on the banner opens its rich editable detail pop-up.
+ */
 export const HERO_BANNER_THEMES: Record<
   HeroBannerTheme,
   { label: string; previewSwatch: string; visuals: ThemeVisuals }
 > = {
   NAVY_EMERALD: {
-    label: 'Marine & Émeraude',
-    previewSwatch: 'bg-[#14213D] text-[#4ADE80] border-[#15803D]',
+    label: 'Galerie Encre Marine',
+    previewSwatch: 'bg-transparent text-[#14213D] border-[#14213D]/35',
     visuals: {
-      shell:
-        'bg-[#14213D] border border-[#14213D] text-[#F5F1E8] shadow-[0_10px_26px_-10px_rgba(20,33,61,0.45)]',
-      stampBg: 'bg-[#15803D] text-[#F5F1E8]',
-      titleColor: 'text-[#F5F1E8]',
-      subtitleColor: 'text-[#E7DFD1]/80',
-      counterColor: 'text-[#4ADE80]',
-      stripeColor: '#4ADE80',
-      progressTrack: 'bg-white/10',
-      progressFill: 'bg-[#4ADE80]',
-      barActive: 'bg-[#4ADE80]',
-      barIdle: 'bg-white/25',
-      arrowColor: 'text-[#4ADE80]',
+      inkPrimary: 'text-[#14213D]',
+      inkSecondary: 'text-[#3A4966]',
+      accentRule: 'bg-[#14213D]',
+      motifStroke: '#14213D',
+      stampStyle: 'solid-ink',
     },
   },
   BEIGE_NAVY: {
-    label: 'Papier Mâché & Marine',
-    previewSwatch: 'bg-[#F5F1E8] text-[#14213D] border-[#14213D]',
+    label: 'Bauhaus Contour',
+    previewSwatch: 'bg-transparent text-[#14213D] border-[#14213D]/25',
     visuals: {
-      shell:
-        'papier-mache-surface border-[1.5px] border-[#14213D] text-[#14213D] shadow-[0_8px_22px_-10px_rgba(20,33,61,0.22)]',
-      stampBg: 'bg-[#14213D] text-[#F5F1E8]',
-      titleColor: 'text-[#14213D]',
-      subtitleColor: 'text-[#3A4966]',
-      counterColor: 'text-[#14213D]',
-      stripeColor: '#14213D',
-      progressTrack: 'bg-[#14213D]/10',
-      progressFill: 'bg-[#14213D]',
-      barActive: 'bg-[#14213D]',
-      barIdle: 'bg-[#14213D]/20',
-      arrowColor: 'text-[#14213D]',
+      inkPrimary: 'text-[#14213D]',
+      inkSecondary: 'text-[#3A4966]',
+      accentRule: 'bg-[#14213D]/70',
+      motifStroke: '#14213D',
+      stampStyle: 'outlined-gallery',
     },
   },
   EMERALD_NAVY: {
-    label: 'Émeraude & Marine',
-    previewSwatch: 'bg-[#15803D] text-[#F5F1E8] border-[#14213D]',
+    label: 'Trait Contemporain',
+    previewSwatch: 'bg-transparent text-[#14213D] border-[#15803D]/40',
     visuals: {
-      shell:
-        'bg-[#14532D] border border-[#15803D] text-[#F5F1E8] shadow-[0_10px_26px_-10px_rgba(20,83,45,0.45)]',
-      stampBg: 'bg-[#0D172B] text-[#4ADE80]',
-      titleColor: 'text-[#F5F1E8]',
-      subtitleColor: 'text-[#EFE8DC]/85',
-      counterColor: 'text-[#F5F1E8]',
-      stripeColor: '#F5F1E8',
-      progressTrack: 'bg-white/15',
-      progressFill: 'bg-[#F5F1E8]',
-      barActive: 'bg-[#F5F1E8]',
-      barIdle: 'bg-white/28',
-      arrowColor: 'text-[#F5F1E8]',
+      inkPrimary: 'text-[#14213D]',
+      inkSecondary: 'text-[#3A4966]',
+      accentRule: 'bg-[#15803D]',
+      motifStroke: '#14213D',
+      stampStyle: 'underlined-bauhaus',
     },
   },
   NAVY_CREAM: {
-    label: 'Nuit & Crème Studio',
-    previewSwatch: 'bg-[#0D172B] text-[#EFE8DC] border-[#C9BFA9]',
+    label: 'Monochrome Atelier',
+    previewSwatch: 'bg-transparent text-[#0D172B] border-[#0D172B]/40',
     visuals: {
-      shell:
-        'bg-[#0D172B] border border-[#14213D] text-[#F5F1E8] shadow-[0_10px_26px_-10px_rgba(13,23,43,0.48)]',
-      stampBg: 'bg-[#EFE8DC] text-[#14213D]',
-      titleColor: 'text-[#F5F1E8]',
-      subtitleColor: 'text-[#C9BFA9]',
-      counterColor: 'text-[#EFE8DC]',
-      stripeColor: '#EFE8DC',
-      progressTrack: 'bg-white/10',
-      progressFill: 'bg-[#EFE8DC]',
-      barActive: 'bg-[#EFE8DC]',
-      barIdle: 'bg-white/25',
-      arrowColor: 'text-[#EFE8DC]',
+      inkPrimary: 'text-[#0D172B]',
+      inkSecondary: 'text-[#3A4966]',
+      accentRule: 'bg-[#0D172B]',
+      motifStroke: '#0D172B',
+      stampStyle: 'editorial-italic',
     },
   },
 };
@@ -108,6 +83,7 @@ export const HeroStreetwearBanner: React.FC<HeroStreetwearBannerProps> = ({
   config,
   onSelectCategory,
   pausedOverride = false,
+  disablePopup = false,
 }) => {
   const activeItems = useMemo(
     () => config.items.filter((item) => item.active),
@@ -116,24 +92,35 @@ export const HeroStreetwearBanner: React.FC<HeroStreetwearBannerProps> = ({
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [openBanner, setOpenBanner] = useState<HeroBannerItem | null>(null);
 
   const safeIndex = activeItems.length > 0 ? currentIndex % activeItems.length : 0;
-  const effectiveInterval = Math.max(600, Math.min(8000, config.intervalMs || 1000));
+  const effectiveInterval = Math.max(1000, Math.min(15000, config.intervalMs || 5000));
 
   useEffect(() => {
-    if (activeItems.length <= 1 || isPaused || pausedOverride) return;
+    if (activeItems.length <= 1 || isPaused || pausedOverride || openBanner) return;
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const delay = prefersReduced ? Math.max(effectiveInterval * 4, 4000) : effectiveInterval;
+    const delay = prefersReduced ? Math.max(effectiveInterval * 2, 8000) : effectiveInterval;
 
     const timer = window.setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % activeItems.length);
     }, delay);
 
     return () => window.clearInterval(timer);
-  }, [activeItems.length, effectiveInterval, isPaused, pausedOverride]);
+  }, [activeItems.length, effectiveInterval, isPaused, pausedOverride, openBanner]);
+
+  // Close popup on Escape key
+  useEffect(() => {
+    if (!openBanner) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenBanner(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [openBanner]);
 
   if (activeItems.length === 0) return null;
 
@@ -141,120 +128,194 @@ export const HeroStreetwearBanner: React.FC<HeroStreetwearBannerProps> = ({
   const themeEntry = HERO_BANNER_THEMES[banner.theme] ?? HERO_BANNER_THEMES.NAVY_EMERALD;
   const v = themeEntry.visuals;
 
-  const handleBannerClick = () => {
-    if (banner.actionCategory !== 'NONE' && onSelectCategory) {
-      onSelectCategory(banner.actionCategory);
-      return;
+  const isDirectCollectionBanner = (item: HeroBannerItem): StudioFilter | null => {
+    if (item.actionCategory === 'Nouveautés' || item.id === 'banner-nouvelles-collections') {
+      return 'Nouveautés';
     }
-    if (activeItems.length > 1) {
-      setCurrentIndex((prev) => (prev + 1) % activeItems.length);
+    if (item.actionCategory === 'Best-sellers' || item.id === 'banner-best-sellers') {
+      return 'Best-sellers';
     }
+    return null;
   };
 
+  const handleBannerClick = () => {
+    const directTarget = isDirectCollectionBanner(banner);
+    if (directTarget && onSelectCategory) {
+      onSelectCategory(directTarget);
+      return;
+    }
+    if (disablePopup) return;
+    setOpenBanner(banner);
+  };
+
+  const popupPoints = (openBanner?.popupPoints || []).filter((pt) => pt.trim().length > 0);
+  const popupCtaText =
+    openBanner?.popupCtaLabel?.trim() ||
+    (openBanner?.actionCategory === 'Nouveautés'
+      ? 'Découvrir les nouveautés'
+      : openBanner?.actionCategory === 'Best-sellers'
+        ? 'Voir les best-sellers'
+        : openBanner?.actionCategory === 'Chaussures'
+          ? 'Voir les chaussures'
+          : openBanner?.actionCategory === 'Vêtements'
+            ? 'Voir les vêtements'
+            : openBanner?.actionCategory === 'Accessoires'
+              ? 'Voir les accessoires'
+              : 'Explorer la boutique');
+
   return (
-    <div
-      className={`relative w-full h-[58px] sm:h-[64px] rounded-[16px] overflow-hidden select-none lign-transition ${v.shell}`}
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocus={() => setIsPaused(true)}
-      onBlur={() => setIsPaused(false)}
-      role="region"
-      aria-roledescription="carrousel"
-      aria-label="Annonces LIGN"
-    >
-      {/* Subtle geometric streetwear diagonal architectural stripe accent on right edge */}
-      <svg
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 h-full w-36 opacity-[0.09]"
-        viewBox="0 0 144 64"
-        preserveAspectRatio="none"
+    <>
+      <div
+        className="relative w-full min-h-[96px] sm:min-h-[108px] bg-transparent border-0 select-none overflow-visible"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        onFocus={() => setIsPaused(true)}
+        onBlur={() => setIsPaused(false)}
+        role="region"
+        aria-roledescription="carrousel"
+        aria-label="Annonces LIGN"
       >
-        <path
-          d="M28 0H44L16 64H0L28 0ZM58 0H74L46 64H30L58 0ZM88 0H104L76 64H60L88 0ZM118 0H134L106 64H90L118 0Z"
-          fill={v.stripeColor}
-        />
-      </svg>
-
-      {/* Main interactive banner surface */}
-      <button
-        key={`${banner.id}-${safeIndex}`}
-        type="button"
-        onClick={handleBannerClick}
-        className="ios-no-scale lign-banner-snap-in relative z-10 w-full h-full flex items-stretch text-left focus-visible:outline-none group"
-        aria-label={`${banner.title} — ${banner.subtitle}`}
-      >
-        {/* Left High-Impact Architectural Streetwear Stamp Block with Diagonal Cut */}
-        <div
-          className={`shrink-0 flex items-center justify-center pl-3.5 pr-5 sm:pl-4 sm:pr-6 ${v.stampBg}`}
-          style={{ clipPath: 'polygon(0 0, 100% 0, 88% 100%, 0% 100%)' }}
+        {/* Clean borderless clickable composition directly on the transparent page canvas */}
+        <button
+          key={`${banner.id}-${safeIndex}`}
+          type="button"
+          onClick={handleBannerClick}
+          className={`ios-no-scale lign-banner-snap-in relative z-10 w-full min-h-[96px] sm:min-h-[108px] bg-transparent border-0 flex items-center gap-4 sm:gap-5 px-1 sm:px-2 py-3 text-left focus-visible:outline-none group ${
+            disablePopup ? 'cursor-default' : 'cursor-pointer'
+          }`}
+          aria-label={`${banner.title} — ${banner.subtitle}. Cliquer pour afficher les détails.`}
         >
-          <span className="font-mono-tabular text-[11px] sm:text-[13px] font-black tracking-[-0.03em] uppercase whitespace-nowrap">
-            {banner.stamp}
-          </span>
-        </div>
-
-        {/* Center Streetwear Headline + Mono Subline */}
-        <div className="flex-1 min-w-0 flex flex-col justify-center px-2.5 sm:px-3.5 py-1.5">
-          <div className="flex items-center gap-1.5 min-w-0">
+          {/* Left Sculptural Contemporary Typographic Figure */}
+          <div className="shrink-0 flex flex-col justify-center min-w-[82px] sm:min-w-[108px]">
             <span
-              className={`font-extrabold uppercase tracking-[-0.02em] text-[12.5px] sm:text-[14.5px] leading-none truncate ${v.titleColor}`}
+              className={`font-mono-tabular text-[19px] sm:text-[25px] font-black tracking-[-0.04em] leading-none whitespace-nowrap ${
+                v.stampStyle === 'editorial-italic' ? 'italic' : ''
+              } ${v.inkPrimary}`}
+              style={
+                v.stampStyle === 'outlined-gallery'
+                  ? {
+                      WebkitTextStroke: '1.25px #14213D',
+                      color: 'transparent',
+                    }
+                  : undefined
+              }
+            >
+              {banner.stamp}
+            </span>
+            <span
+              aria-hidden="true"
+              className={`mt-2 h-[2px] w-8 ${v.accentRule} opacity-80 transition-all duration-200 group-hover:w-12`}
+            />
+          </div>
+
+          {/* Fine Internal Vertical Hairline */}
+          <span
+            aria-hidden="true"
+            className="shrink-0 w-px self-stretch my-2.5 bg-[#14213D]/18"
+          />
+
+          {/* Contemporary Editorial Headline & Subline */}
+          <div className="flex-1 min-w-0 py-0.5 pr-2">
+            <p
+              className={`font-black uppercase tracking-[-0.025em] text-[15.5px] sm:text-[19px] leading-[1.12] line-clamp-2 ${v.inkPrimary} group-hover:opacity-85 transition-opacity`}
             >
               {banner.title}
-            </span>
+            </p>
+            <p
+              className={`font-mono-tabular text-[11.5px] sm:text-[13px] leading-snug mt-1.5 line-clamp-2 ${v.inkSecondary}`}
+            >
+              {banner.subtitle}
+            </p>
           </div>
-          <span
-            className={`font-mono-tabular text-[10px] sm:text-[11px] leading-tight mt-1 truncate ${v.subtitleColor}`}
-          >
-            {banner.subtitle}
-          </span>
-        </div>
+        </button>
+      </div>
 
-        {/* Right Index Counter + Action Affordance */}
-        <div className="shrink-0 flex flex-col items-end justify-between py-2 pr-3 sm:pr-3.5 pl-1">
-          <div className="flex items-center gap-1">
-            {activeItems.length > 1 && (
-              <span
-                className={`font-mono-tabular text-[9.5px] sm:text-[10px] font-bold tracking-wider ${v.counterColor}`}
-              >
-                {String(safeIndex + 1).padStart(2, '0')}/{String(activeItems.length).padStart(2, '0')}
-              </span>
-            )}
-            {banner.actionCategory !== 'NONE' && onSelectCategory && (
-              <ArrowUpRight
-                className={`w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${v.arrowColor}`}
-                strokeWidth={2.2}
-              />
-            )}
-          </div>
-
-          {activeItems.length > 1 && (
-            <div className="flex items-center gap-1" aria-hidden="true">
-              {activeItems.map((item, idx) => (
-                <span
-                  key={item.id}
-                  className={`h-[3px] rounded-full transition-all duration-150 ${
-                    idx === safeIndex ? `w-4 ${v.barActive}` : `w-1.5 ${v.barIdle}`
-                  }`}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-      </button>
-
-      {/* Bottom Kinetic Progress Rail synced to switch interval */}
-      {activeItems.length > 1 && !pausedOverride && (
-        <div className={`absolute bottom-0 inset-x-0 h-[2.5px] ${v.progressTrack}`}>
+      {/* BANNER DETAIL POP-UP — NATIVE iOS SHEET (CLICK OUTSIDE OR X TO CLOSE) */}
+      {openBanner &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            key={`prog-${banner.id}-${safeIndex}-${effectiveInterval}`}
-            className={`h-full w-full lign-banner-progress ${v.progressFill}`}
-            style={{
-              ['--banner-duration' as string]: `${effectiveInterval}ms`,
-              animationPlayState: isPaused ? 'paused' : 'running',
-            }}
-          />
-        </div>
-      )}
-    </div>
+            className="fixed inset-0 z-50 ios-backdrop flex items-end sm:items-center justify-center p-0 sm:p-5"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="banner-detail-popup-title"
+            onClick={() => setOpenBanner(null)}
+          >
+            <div
+              className="papier-mache-surface ios-sheet-shadow ios-sheet-enter w-full max-w-lg max-h-[88dvh] rounded-t-[28px] sm:rounded-[26px] border-t sm:border border-white/55 flex flex-col overflow-hidden text-[#14213D]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="ios-grabber sm:hidden" aria-hidden="true" />
+              <div className="ios-glass-bar px-5 sm:px-6 py-4 border-b border-[#14213D]/10 flex items-start justify-between gap-4 shrink-0">
+                <div className="min-w-0">
+                  <p className="font-mono-tabular text-[11px] font-extrabold uppercase tracking-wider text-[#3A4966]">
+                    {openBanner.stamp}
+                  </p>
+                  <h2
+                    id="banner-detail-popup-title"
+                    className="lign-text-h2 font-extrabold text-[#14213D] mt-0.5 leading-tight"
+                  >
+                    {openBanner.popupTitle?.trim() || openBanner.title}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setOpenBanner(null)}
+                  aria-label="Fermer"
+                  className="w-9 h-9 inline-flex items-center justify-center rounded-full bg-[#14213D]/[0.07] hover:bg-[#14213D] hover:text-[#F5F1E8] text-[#14213D] lign-transition shrink-0"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.8} />
+                </button>
+              </div>
+
+              <div className="p-5 sm:p-6 pb-safe overflow-y-auto flex-1 space-y-4">
+                <p className="text-[13.5px] sm:text-sm text-[#3A4966] leading-relaxed">
+                  {openBanner.popupDescription?.trim() || openBanner.subtitle}
+                </p>
+
+                {popupPoints.length > 0 && (
+                  <div className="p-4 papier-mache-bg ios-surface-card border rounded-[18px] space-y-2.5">
+                    {popupPoints.map((point, idx) => (
+                      <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-[13px]">
+                        <span className="mt-0.5 w-4 h-4 rounded-full bg-[#14213D]/10 text-[#14213D] inline-flex items-center justify-center shrink-0">
+                          <Check className="w-2.5 h-2.5" strokeWidth={2.4} />
+                        </span>
+                        <span className="text-[#14213D] leading-snug">{point}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setOpenBanner(null)}
+                    className="px-4 py-2.5 rounded-[13px] border border-[#14213D]/18 bg-white/45 text-[#14213D] hover:bg-white/75 text-xs font-semibold lign-transition"
+                  >
+                    Fermer
+                  </button>
+                  {openBanner.actionCategory !== 'NONE' && onSelectCategory && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const targetCat = openBanner.actionCategory;
+                        setOpenBanner(null);
+                        if (targetCat !== 'NONE') {
+                          onSelectCategory(targetCat);
+                        }
+                      }}
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[13px] bg-[#14213D] hover:bg-[#0D172B] text-[#F5F1E8] text-xs font-semibold shadow-[0_8px_18px_-6px_rgba(20,33,61,0.35)] lign-transition"
+                    >
+                      <span>{popupCtaText}</span>
+                      <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.85} />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+    </>
   );
 };

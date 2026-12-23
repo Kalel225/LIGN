@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, X } from 'lucide-react';
+import { ArrowRight, ShoppingBag, X } from 'lucide-react';
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'motion/react';
 import { HERO_FEMALE_IMAGE, HERO_IMAGE } from '../data/catalog';
 import { HeroMannequinLook, Product } from '../types/lign';
@@ -23,6 +23,7 @@ interface HeroMannequinStageProps {
   products: Product[];
   heroMannequin: HeroMannequinLook;
   onSelectProduct?: (product: Product) => void;
+  onBuyFullOutfit?: (outfitProducts: Product[], lookLabel: string) => void;
   controlledIndex?: 0 | 1;
   onIndexChange?: (idx: 0 | 1) => void;
   autoPan?: boolean;
@@ -33,8 +34,10 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
   products,
   heroMannequin,
   onSelectProduct,
+  onBuyFullOutfit,
   controlledIndex,
   onIndexChange,
+  autoPan = true,
   compactPreview = false,
 }) => {
   const [internalIndex, setInternalIndex] = useState<0 | 1>(0);
@@ -73,15 +76,32 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
   const bgParallaxX = useTransform(parallaxX, (v) => v * -0.5);
   const bgParallaxY = useTransform(parallaxY, (v) => v * -0.5);
 
-  // Sync cameraProgress smoothly whenever activeIndex changes (click or controlled prop)
+  // Sync cameraProgress smoothly whenever activeIndex changes (auto-pan, click, or controlled prop)
   useEffect(() => {
     if (dragStateRef.current.active) return;
     const controls = animate(cameraProgress, activeIndex, {
-      duration: 0.98,
+      duration: 1.15,
       ease: [0.22, 1, 0.36, 1],
     });
     return () => controls.stop();
   }, [activeIndex, cameraProgress]);
+
+  // Continuous 10s ping-pong studio pan (left -> right -> left) paused while dragging or inspecting a piece
+  useEffect(() => {
+    if (!autoPan || controlledIndex !== undefined || isDragging || activeCalloutKey !== null) {
+      return;
+    }
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const timer = window.setTimeout(() => {
+      setInternalIndex((prev) => (prev === 0 ? 1 : 0));
+    }, 10000);
+    return () => window.clearTimeout(timer);
+  }, [autoPan, controlledIndex, activeIndex, isDragging, activeCalloutKey]);
 
   const commitIndex = (next: 0 | 1) => {
     setActiveCalloutKey(null);
@@ -90,56 +110,53 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
     }
     onIndexChange?.(next);
     animate(cameraProgress, next, {
-      duration: 0.96,
+      duration: 1.05,
       ease: [0.22, 1, 0.36, 1],
     });
   };
 
-  // True 3D camera yaw/pan + overlapping crossfade (blur/fade fondu enchaîné)
-  const maleX = useTransform(cameraProgress, [0, 0.5, 1], ['0%', '-30%', '-58%']);
-  const maleRotateY = useTransform(cameraProgress, [0, 0.5, 1], [0, -14, -26]);
-  const maleScale = useTransform(cameraProgress, [0, 0.5, 1], [1, 0.965, 0.93]);
-  const maleOpacity = useTransform(cameraProgress, [0, 0.18, 0.5, 0.84, 1], [1, 0.94, 0.52, 0.12, 0]);
+  // Seamless studio-matched cyclorama pan + refined luminous focus-pull crossfade
+  const maleX = useTransform(cameraProgress, [0, 0.5, 1], ['0%', '-28%', '-54%']);
+  const maleRotateY = useTransform(cameraProgress, [0, 0.5, 1], [0, -10, -18]);
+  const maleScale = useTransform(cameraProgress, [0, 0.5, 1], [1, 0.982, 0.96]);
+  const maleOpacity = useTransform(cameraProgress, [0, 0.22, 0.5, 0.82, 1], [1, 0.96, 0.54, 0.12, 0]);
   const maleFilter = useTransform(
     cameraProgress,
-    [0, 0.14, 0.5, 0.85, 1],
+    [0, 0.18, 0.5, 0.84, 1],
     [
-      'blur(0px) brightness(1)',
-      'blur(1.5px) brightness(0.99)',
-      'blur(7px) brightness(0.96)',
-      'blur(11px) brightness(0.92)',
-      'blur(14px) brightness(0.9)',
+      'blur(0px)',
+      'blur(1px)',
+      'blur(4.5px)',
+      'blur(7px)',
+      'blur(9px)',
     ]
   );
-  const maleOverlayOpacity = useTransform(cameraProgress, [0, 0.45, 1], [0, 0.12, 0.24]);
+  const maleOverlayOpacity = useTransform(cameraProgress, [0, 0.5, 1], [0, 0.16, 0.28]);
 
-  const femaleX = useTransform(cameraProgress, [0, 0.5, 1], ['58%', '30%', '0%']);
-  const femaleRotateY = useTransform(cameraProgress, [0, 0.5, 1], [26, 14, 0]);
-  const femaleScale = useTransform(cameraProgress, [0, 0.5, 1], [0.93, 0.965, 1]);
-  const femaleOpacity = useTransform(cameraProgress, [0, 0.16, 0.5, 0.82, 1], [0, 0.12, 0.52, 0.94, 1]);
+  const femaleX = useTransform(cameraProgress, [0, 0.5, 1], ['54%', '28%', '0%']);
+  const femaleRotateY = useTransform(cameraProgress, [0, 0.5, 1], [18, 10, 0]);
+  const femaleScale = useTransform(cameraProgress, [0, 0.5, 1], [0.96, 0.982, 1]);
+  const femaleOpacity = useTransform(cameraProgress, [0, 0.18, 0.5, 0.78, 1], [0, 0.12, 0.54, 0.96, 1]);
   const femaleFilter = useTransform(
     cameraProgress,
-    [0, 0.15, 0.5, 0.86, 1],
+    [0, 0.16, 0.5, 0.82, 1],
     [
-      'blur(14px) brightness(0.9)',
-      'blur(11px) brightness(0.92)',
-      'blur(7px) brightness(0.96)',
-      'blur(1.5px) brightness(0.99)',
-      'blur(0px) brightness(1)',
+      'blur(9px)',
+      'blur(7px)',
+      'blur(4.5px)',
+      'blur(1px)',
+      'blur(0px)',
     ]
   );
-  const femaleOverlayOpacity = useTransform(cameraProgress, [0, 0.55, 1], [0.24, 0.12, 0]);
+  const femaleOverlayOpacity = useTransform(cameraProgress, [0, 0.5, 1], [0.28, 0.16, 0]);
 
-  // Optical studio light sweep moving opposite to camera yaw during the pan
-  const lightSweepX = useTransform(cameraProgress, [0, 1], ['18%', '-18%']);
-  const seamFeatherOpacity = useTransform(cameraProgress, [0, 0.2, 0.5, 0.8, 1], [0, 0.75, 0.95, 0.75, 0]);
+  // Luminous studio backdrop sweep matching the exact #DDE1E6 cyclorama wall
+  const lightSweepX = useTransform(cameraProgress, [0, 1], ['14%', '-14%']);
+  const seamFeatherOpacity = useTransform(cameraProgress, [0, 0.18, 0.5, 0.82, 1], [0, 0.85, 1, 0.85, 0]);
 
   // Callout labels gently vanish while turning camera, crisp when locked on subject
   const maleUiOpacity = useTransform(cameraProgress, [0, 0.16], [1, 0]);
   const femaleUiOpacity = useTransform(cameraProgress, [0.84, 1], [0, 1]);
-
-  // Live indicator dot along the <--------> slide track (For Her on left = 0%, For Him on right = 100%)
-  const slideCuePercent = useTransform(cameraProgress, [0, 1], ['84%', '16%']);
 
   const clearHoverCloseTimer = () => {
     if (hoverCloseTimer.current !== null) {
@@ -158,6 +175,27 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
   useEffect(() => {
     return () => clearHoverCloseTimer();
   }, []);
+
+  // Close active piece popover when clicking anywhere outside the card or callout triggers
+  useEffect(() => {
+    if (!activeCalloutKey) return;
+    const handleOutsidePointerDown = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (target.closest('[data-callout-card="true"]')) return;
+      if (target.closest('[data-callout-trigger="true"]')) return;
+      setActiveCalloutKey(null);
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveCalloutKey(null);
+    };
+    document.addEventListener('pointerdown', handleOutsidePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsidePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [activeCalloutKey]);
 
   useEffect(() => {
     setImgErrors((prev) => ({ ...prev, male: false }));
@@ -288,10 +326,10 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
         });
       }
     };
-    push(heroMannequin.topProductId, '01', 'Haut', 'left', 43, 33, 28, 17, 27);
-    push(heroMannequin.watchProductId, '02', 'Montre', 'right', 64.5, 52.5, 74, 84, 46);
-    push(heroMannequin.bottomProductId, '03', 'Bas', 'left', 43, 68, 28, 17, 65);
-    push(heroMannequin.shoeProductId, '04', 'Chaussures', 'right', 58, 91.5, 71, 82, 86);
+    push(heroMannequin.topProductId, '01', 'Haut', 'left', 43, 33, 29, 19, 27);
+    push(heroMannequin.watchProductId, '02', 'Accessoire', 'right', 64.5, 52.5, 73, 81, 46);
+    push(heroMannequin.bottomProductId, '03', 'Bas', 'left', 43, 66, 29, 19, 63);
+    push(heroMannequin.shoeProductId, '04', 'Chaussures', 'right', 58, 88.5, 70, 80, 78);
     return list;
   }, [products, heroMannequin]);
 
@@ -327,19 +365,37 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
       }
     };
     // Exact calibrated coordinates for the feminine Abidjan studio portrait
-    push(femaleLook.topProductId, '01', 'Haut', 'right', 59, 31, 72, 84, 26);
-    push(femaleLook.accessoryProductId, '02', 'Sac', 'left', 38, 63, 27, 16, 56);
-    push(femaleLook.bottomProductId, '03', 'Bas', 'right', 60, 64, 73, 84, 63);
-    push(femaleLook.shoeProductId, '04', 'Chaussures', 'left', 49, 90.5, 32, 19, 86);
+    push(femaleLook.topProductId, '01', 'Haut', 'right', 59, 31, 71, 81, 26);
+    push(femaleLook.accessoryProductId, '02', 'Accessoire', 'left', 38, 61, 28, 19, 54);
+    push(femaleLook.bottomProductId, '03', 'Bas', 'right', 60, 64, 72, 81, 61);
+    push(femaleLook.shoeProductId, '04', 'Chaussures', 'left', 49, 88, 33, 21, 78);
     return list;
   }, [products, femaleLook]);
+
+  const maleOutfitProducts = useMemo(
+    () => maleCallouts.map((c) => c.product),
+    [maleCallouts]
+  );
+  const maleOutfitTotal = useMemo(
+    () => maleOutfitProducts.reduce((sum, p) => sum + p.priceFcfa, 0),
+    [maleOutfitProducts]
+  );
+
+  const femaleOutfitProducts = useMemo(
+    () => femaleCallouts.map((c) => c.product),
+    [femaleCallouts]
+  );
+  const femaleOutfitTotal = useMemo(
+    () => femaleOutfitProducts.reduce((sum, p) => sum + p.priceFcfa, 0),
+    [femaleOutfitProducts]
+  );
 
   const activeCallout = useMemo(() => {
     const currentCallouts = activeIndex === 0 ? maleCallouts : femaleCallouts;
     return currentCallouts.find((c) => c.key === activeCalloutKey) || null;
   }, [activeIndex, maleCallouts, femaleCallouts, activeCalloutKey]);
 
-  // Safe placement inside the 3:4 frame — bottom items anchor to bottom edge so 100% of card is always visible
+  // Safe placement inside the 3:4 frame — clears the bottom full-outfit button cleanly
   const getPopoverPlacementClass = (callout: MannequinCallout): string => {
     const horizontal =
       callout.side === 'left'
@@ -347,10 +403,10 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
         : 'left-3 right-3 sm:left-auto sm:right-3 sm:w-[244px]';
 
     if (callout.labelY >= 54) {
-      return `bottom-3 ${horizontal}`;
+      return `${onBuyFullOutfit && !compactPreview ? 'bottom-[58px]' : 'bottom-3'} ${horizontal}`;
     }
     if (callout.labelY < 36) {
-      return `top-11 ${horizontal}`;
+      return `top-4 ${horizontal}`;
     }
     return `top-[34%] ${horizontal}`;
   };
@@ -395,6 +451,7 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
           <React.Fragment key={callout.key}>
             <button
               type="button"
+              data-callout-trigger="true"
               style={{ top: `${callout.anchorY}%`, left: `${callout.anchorX}%` }}
               onMouseEnter={() => {
                 clearHoverCloseTimer();
@@ -420,6 +477,7 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
 
             <button
               type="button"
+              data-callout-trigger="true"
               style={{ top: `${callout.labelY}%`, left: `${callout.labelX}%` }}
               onMouseEnter={() => {
                 clearHoverCloseTimer();
@@ -467,20 +525,22 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
           setActiveCalloutKey(null);
         }
       }}
-      className={`relative aspect-[3/4] w-full rounded-[28px] border border-white/60 bg-[#E3E5E7] shadow-[0_20px_50px_-14px_rgba(20,33,61,0.18),0_2px_6px_rgba(20,33,61,0.06)] select-none touch-pan-y ${
+      className={`relative ${
+        onBuyFullOutfit && !compactPreview ? 'aspect-[3/4.3]' : 'aspect-[3/4]'
+      } w-full rounded-[28px] border border-white/65 bg-[#DDE1E6] shadow-[0_20px_50px_-14px_rgba(20,33,61,0.16),0_2px_6px_rgba(20,33,61,0.05)] select-none touch-pan-y ${
         isDragging ? 'cursor-grabbing' : 'cursor-grab'
       }`}
     >
-      {/* CLIPPED 3D CAMERA PAN VIEWPORT */}
+      {/* CLIPPED 3D CAMERA PAN VIEWPORT — EXACT MATCHED STUDIO CYCLORAMA BACKDROP */}
       <div
-        className="relative w-full h-full rounded-[27px] overflow-hidden"
-        style={{ perspective: '1150px', perspectiveOrigin: '50% 48%' }}
+        className="relative w-full h-full rounded-[27px] overflow-hidden bg-gradient-to-b from-[#DFE3E8] via-[#DDE1E6] to-[#D7DCE1]"
+        style={{ perspective: '1250px', perspectiveOrigin: '50% 48%' }}
       >
-        {/* Continuous Shared Studio Cyclorama Ambient Backdrop with subtle GPU parallax */}
+        {/* Continuous Shared Studio Cyclorama Ambient Backdrop matching both photos */}
         <motion.div
           aria-hidden="true"
           style={{ x: lightSweepX, translateX: bgParallaxX, translateY: bgParallaxY }}
-          className="absolute inset-y-0 -inset-x-1/4 pointer-events-none bg-[radial-gradient(ellipse_at_50%_38%,rgba(255,255,255,0.45)_0%,rgba(227,229,231,0.1)_58%,rgba(20,33,61,0.06)_100%)]"
+          className="absolute inset-y-0 -inset-x-1/4 pointer-events-none bg-[radial-gradient(ellipse_at_50%_36%,rgba(248,250,252,0.5)_0%,rgba(221,225,230,0.12)_58%,rgba(211,216,222,0.22)_100%)]"
         />
 
         {/* 01 · MANNEQUIN HOMME (DEFAULT CENTER CAMERA TARGET) */}
@@ -498,40 +558,80 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
             if (!dragStateRef.current.hasMoved) setActiveCalloutKey(null);
           }}
         >
-          {!imgErrors.male ? (
-            <motion.img
-              src={heroMannequin.image || HERO_IMAGE}
-              alt="Mannequin Homme LIGN — Surchemise coton lourd, pantalon tailleur double pli, montre chronographe acier et derby cuir grainé"
-              draggable={false}
-              referrerPolicy="no-referrer"
-              style={{ filter: maleFilter }}
-              onError={() => setImgErrors((prev) => ({ ...prev, male: true }))}
-              className={`w-full h-full object-cover object-center will-change-[filter] ${
-                activeIndex === 0 && !isDragging ? 'lign-mannequin-poise' : ''
-              }`}
-            />
-          ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center p-8 text-[#3A4966]">
-              <LignWordmark size="lg" />
-              <p className="text-xs font-mono-tabular mt-4">STUDIO ABIDJAN</p>
-            </div>
-          )}
+          {/* Portrait Photo + Callouts Area (leaves bottom 48px clear so shoes are 100% visible above the outfit button) */}
+          <div
+            className={`absolute inset-x-0 top-0 ${
+              onBuyFullOutfit && !compactPreview ? 'bottom-[48px]' : 'bottom-0'
+            }`}
+          >
+            {!imgErrors.male ? (
+              <motion.img
+                src={heroMannequin.image || HERO_IMAGE}
+                alt="Mannequin Homme LIGN — Surchemise coton lourd, pantalon tailleur double pli, montre chronographe acier et derby cuir grainé"
+                draggable={false}
+                referrerPolicy="no-referrer"
+                style={{ filter: maleFilter }}
+                onError={() => setImgErrors((prev) => ({ ...prev, male: true }))}
+                className={`w-full h-full object-cover object-center will-change-[filter] ${
+                  activeIndex === 0 && !isDragging ? 'lign-mannequin-poise' : ''
+                }`}
+              />
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center p-8 text-[#3A4966]">
+                <LignWordmark size="lg" />
+                <p className="text-xs font-mono-tabular mt-4">STUDIO ABIDJAN</p>
+              </div>
+            )}
 
-          {/* Optical depth shadow when camera pans right away from Him */}
+            {/* Seamless studio floor fade into the #DDE1E6 bottom strip */}
+            {onBuyFullOutfit && !compactPreview && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[#DDE1E6] to-transparent"
+              />
+            )}
+
+            {renderCalloutsLayer(maleCallouts, activeIndex === 0, maleUiOpacity)}
+          </div>
+
+          {/* Studio-matched cyclorama veil during pan (same #DDE1E6 tone, zero muddy shadow) */}
           <motion.div
             aria-hidden="true"
             style={{ opacity: maleOverlayOpacity }}
-            className="absolute inset-0 pointer-events-none bg-gradient-to-l from-[#14213D]/30 via-transparent to-transparent"
+            className="absolute inset-0 pointer-events-none bg-gradient-to-l from-[#DDE1E6]/85 via-[#DDE1E6]/20 to-transparent"
           />
 
-          {/* Seamless cyclorama edge feather during turn */}
+          {/* Seamless cyclorama edge feather matching #DDE1E6 studio backdrop */}
           <motion.div
             aria-hidden="true"
             style={{ opacity: seamFeatherOpacity }}
-            className="absolute inset-y-0 right-0 w-16 pointer-events-none bg-gradient-to-l from-[#E3E5E7] to-transparent"
+            className="absolute inset-y-0 right-0 w-24 pointer-events-none bg-gradient-to-l from-[#DDE1E6] via-[#DDE1E6]/75 to-transparent"
           />
 
-          {renderCalloutsLayer(maleCallouts, activeIndex === 0, maleUiOpacity)}
+          {/* Compact Streetwear Full-Outfit Button — Mannequin Homme (sits neatly below shoes) */}
+          {onBuyFullOutfit && !compactPreview && maleOutfitProducts.length > 0 && (
+            <motion.div
+              style={{ opacity: maleUiOpacity }}
+              className={`absolute bottom-2 inset-x-3 z-20 flex justify-center ${
+                activeIndex === 0 && !isDragging ? 'pointer-events-auto' : 'pointer-events-none'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onBuyFullOutfit(maleOutfitProducts, 'Outfit Homme');
+                }}
+                className="inline-flex items-center justify-center gap-2 min-h-[34px] px-4 py-1.5 rounded-full bg-[#14213D] hover:bg-[#0D172B] text-[#F5F1E8] border border-white/15 shadow-[0_6px_16px_-4px_rgba(13,23,43,0.35)] text-[11px] sm:text-xs font-semibold lign-transition cursor-pointer whitespace-nowrap"
+              >
+                <ShoppingBag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.85} />
+                <span>Ce Outfit est à</span>
+                <span className="font-mono-tabular font-bold text-[#EFE8DC]">
+                  {formatFCFA(maleOutfitTotal)}
+                </span>
+              </button>
+            </motion.div>
+          )}
         </motion.div>
 
         {/* 02 · MANNEQUIN FEMME MÉTISSE (STANDING TO THE RIGHT — REVEALED AS CAMERA TURNS RIGHT) */}
@@ -549,96 +649,82 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
             if (!dragStateRef.current.hasMoved) setActiveCalloutKey(null);
           }}
         >
-          {!imgErrors.female ? (
-            <motion.img
-              src={femaleLook?.image || HERO_FEMALE_IMAGE}
-              alt="Mannequin Femme LIGN — Blazer cropped structuré écru, jupe midi tailleur plissée, mini sac architecture cuir mat et escarpins slingback"
-              draggable={false}
-              referrerPolicy="no-referrer"
-              style={{ filter: femaleFilter }}
-              onError={() => setImgErrors((prev) => ({ ...prev, female: true }))}
-              className={`w-full h-full object-cover object-center will-change-[filter] ${
-                activeIndex === 1 && !isDragging ? 'lign-mannequin-poise' : ''
-              }`}
-            />
-          ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center p-8 text-[#3A4966]">
-              <LignWordmark size="lg" />
-              <p className="text-xs font-mono-tabular mt-4">STUDIO ABIDJAN</p>
-            </div>
-          )}
+          {/* Portrait Photo + Callouts Area (leaves bottom 48px clear so shoes are 100% visible above the outfit button) */}
+          <div
+            className={`absolute inset-x-0 top-0 ${
+              onBuyFullOutfit && !compactPreview ? 'bottom-[48px]' : 'bottom-0'
+            }`}
+          >
+            {!imgErrors.female ? (
+              <motion.img
+                src={femaleLook?.image || HERO_FEMALE_IMAGE}
+                alt="Mannequin Femme LIGN — Look complet studio Abidjan"
+                draggable={false}
+                decoding="async"
+                referrerPolicy="no-referrer"
+                style={{ filter: femaleFilter }}
+                onError={() => setImgErrors((prev) => ({ ...prev, female: true }))}
+                className={`w-full h-full object-cover object-center will-change-[filter] ${
+                  activeIndex === 1 && !isDragging ? 'lign-mannequin-poise' : ''
+                }`}
+              />
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center p-8 text-[#3A4966]">
+                <LignWordmark size="lg" />
+                <p className="text-xs font-mono-tabular mt-4">STUDIO ABIDJAN</p>
+              </div>
+            )}
 
-          {/* Optical depth shadow before camera locks onto Her */}
+            {/* Seamless studio floor fade into the #DDE1E6 bottom strip */}
+            {onBuyFullOutfit && !compactPreview && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[#DDE1E6] to-transparent"
+              />
+            )}
+
+            {renderCalloutsLayer(femaleCallouts, activeIndex === 1, femaleUiOpacity)}
+          </div>
+
+          {/* Studio-matched cyclorama veil before camera locks onto Her */}
           <motion.div
             aria-hidden="true"
             style={{ opacity: femaleOverlayOpacity }}
-            className="absolute inset-0 pointer-events-none bg-gradient-to-r from-[#14213D]/30 via-transparent to-transparent"
+            className="absolute inset-0 pointer-events-none bg-gradient-to-r from-[#DDE1E6]/85 via-[#DDE1E6]/20 to-transparent"
           />
 
-          {/* Seamless cyclorama edge feather during turn */}
+          {/* Seamless cyclorama edge feather matching #DDE1E6 studio backdrop */}
           <motion.div
             aria-hidden="true"
             style={{ opacity: seamFeatherOpacity }}
-            className="absolute inset-y-0 left-0 w-16 pointer-events-none bg-gradient-to-r from-[#E3E5E7] to-transparent"
+            className="absolute inset-y-0 left-0 w-24 pointer-events-none bg-gradient-to-r from-[#DDE1E6] via-[#DDE1E6]/75 to-transparent"
           />
 
-          {renderCalloutsLayer(femaleCallouts, activeIndex === 1, femaleUiOpacity)}
+          {/* Compact Streetwear Full-Outfit Button — Mannequin Femme (sits neatly below shoes) */}
+          {onBuyFullOutfit && !compactPreview && femaleOutfitProducts.length > 0 && (
+            <motion.div
+              style={{ opacity: femaleUiOpacity }}
+              className={`absolute bottom-2 inset-x-3 z-20 flex justify-center ${
+                activeIndex === 1 && !isDragging ? 'pointer-events-auto' : 'pointer-events-none'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onBuyFullOutfit(femaleOutfitProducts, 'Outfit Femme');
+                }}
+                className="inline-flex items-center justify-center gap-2 min-h-[34px] px-4 py-1.5 rounded-full bg-[#14213D] hover:bg-[#0D172B] text-[#F5F1E8] border border-white/15 shadow-[0_6px_16px_-4px_rgba(13,23,43,0.35)] text-[11px] sm:text-xs font-semibold lign-transition cursor-pointer whitespace-nowrap"
+              >
+                <ShoppingBag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.85} />
+                <span>Ce Outfit est à</span>
+                <span className="font-mono-tabular font-bold text-[#EFE8DC]">
+                  {formatFCFA(femaleOutfitTotal)}
+                </span>
+              </button>
+            </motion.div>
+          )}
         </motion.div>
-
-        {/* TOP-RIGHT EDITORIAL SLIDE INVITATION (NO BUTTONS — CLEAN TEXT ONLY) */}
-        <div
-          className="absolute top-3 right-3.5 z-20 inline-flex items-center gap-2 text-[#14213D] pointer-events-auto"
-          aria-label="Glisser pour tourner la caméra entre For Him et For Her"
-        >
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              commitIndex(1);
-            }}
-            className={`font-mono-tabular text-[10px] sm:text-[11px] tracking-wide whitespace-nowrap lign-transition cursor-pointer ${
-              activeIndex === 1
-                ? 'font-bold text-[#14213D] underline underline-offset-4'
-                : 'font-medium text-[#14213D]/60 hover:text-[#14213D]'
-            }`}
-          >
-            For Her
-          </button>
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              commitIndex(activeIndex === 0 ? 1 : 0);
-            }}
-            aria-label="Tourner la caméra entre For Her et For Him"
-            className="relative inline-flex items-center px-1 py-1 text-[#14213D]/80 hover:text-[#14213D] cursor-pointer"
-          >
-            <span className="font-mono-tabular text-[10px] tracking-[-0.08em] leading-none select-none">
-              &lt;--------&gt;
-            </span>
-            <motion.span
-              aria-hidden="true"
-              style={{ left: slideCuePercent }}
-              className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-[#14213D] pointer-events-none"
-            />
-          </button>
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              commitIndex(0);
-            }}
-            className={`font-mono-tabular text-[10px] sm:text-[11px] tracking-wide whitespace-nowrap lign-transition cursor-pointer ${
-              activeIndex === 0
-                ? 'font-bold text-[#14213D] underline underline-offset-4'
-                : 'font-medium text-[#14213D]/60 hover:text-[#14213D]'
-            }`}
-          >
-            For Him
-          </button>
-        </div>
       </div>
 
       {/* FLOATING HOVER / CLICK ARTICLE INFO CARD — 100% VISIBLE FOR TOP, MID & BOTTOM ITEMS */}

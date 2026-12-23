@@ -7,12 +7,48 @@ import {
   Product,
 } from '../types/lign';
 
-export const HERO_IMAGE = '/src/assets/images/hero_mannequin_male_studio_1795834111461.jpg';
+export const HERO_IMAGE = '/src/assets/images/hero_mannequin_male_matched_bg_1798011699532.jpg';
 export const HERO_FEMALE_IMAGE = '/src/assets/images/hero_mannequin_female_feminin_1795834934427.jpg';
 
 export const INITIAL_HERO_BANNERS: HeroBannerConfig = {
-  intervalMs: 1000,
+  intervalMs: 5000,
   items: [
+    {
+      id: 'banner-nouvelles-collections',
+      stamp: 'NOUVEAU',
+      title: 'NOUVELLES COLLECTIONS',
+      subtitle: 'Drops streetwear & urbains en stock à Abidjan',
+      theme: 'NAVY_CREAM',
+      actionCategory: 'Nouveautés',
+      active: true,
+      popupTitle: 'Nouvelles Collections LIGN — Abidjan',
+      popupDescription:
+        'Découvrez nos dernières arrivées streetwear et urbaines fraîchement photographiées dans notre studio de Cocody. Chaque pièce est disponible immédiatement en stock physique à Abidjan, sans délai d’importation.',
+      popupPoints: [
+        'Séries limitées curatées pour le climat et le rythme abidjanais',
+        'Photos studio réelles à 5600K sans retouche couleur trompeuse',
+        'Expédition le jour même sur nos Vagues 11h00 et 15h30 GMT',
+      ],
+      popupCtaLabel: 'Découvrir les nouveautés',
+    },
+    {
+      id: 'banner-best-sellers',
+      stamp: 'TOP VENTES',
+      title: 'ARTICLES LES PLUS VENDUS',
+      subtitle: 'Les pièces préférées du vestiaire LIGN',
+      theme: 'NAVY_EMERALD',
+      actionCategory: 'Best-sellers',
+      active: true,
+      popupTitle: 'Articles les Plus Vendus',
+      popupDescription:
+        'Retrouvez les pièces les plus plébiscitées par nos clients sur le Grand Abidjan : coupes boxy 450 GSM, sneakers sculpturales Apex V1, cargos ripstop et indispensables du vestiaire quotidien.',
+      popupPoints: [
+        'Sélection basée sur les pièces les plus commandées et les mieux notées',
+        'Réassorts prioritaires suivis en direct depuis notre dépôt Cocody',
+        'Livraison offerte et remise sécurisée par double preuve PIN + QR',
+      ],
+      popupCtaLabel: 'Voir les best-sellers',
+    },
     {
       id: 'banner-livraison-offerte',
       stamp: '0 FCFA',
@@ -21,6 +57,15 @@ export const INITIAL_HERO_BANNERS: HeroBannerConfig = {
       theme: 'NAVY_EMERALD',
       actionCategory: 'Tout',
       active: true,
+      popupTitle: 'Livraison Offerte sur le Grand Abidjan',
+      popupDescription:
+        'Chez LIGN, le prix affiché est le prix net TTC final : aucun frais de livraison n’est ajouté au panier, quel que soit votre quartier dans les 4 zones du Grand Abidjan.',
+      popupPoints: [
+        'Zones 1 à 4 couvertes : Cocody, Plateau, Marcory, Yopougon, Abobo et alentours',
+        'Deux vagues quotidiennes ponctuelles : 11h00 GMT et 15h30 GMT',
+        'Remise Zero-Touch 100 % électronique validée par Code PIN et QR Code',
+      ],
+      popupCtaLabel: 'Explorer la boutique',
     },
     {
       id: 'banner-essai-30-70',
@@ -30,6 +75,15 @@ export const INITIAL_HERO_BANNERS: HeroBannerConfig = {
       theme: 'BEIGE_NAVY',
       actionCategory: 'Chaussures',
       active: true,
+      popupTitle: 'Protocole Essai Chaussures 30/70 Zero-Touch',
+      popupDescription:
+        'Commandez vos chaussures sans risque de taille : réglez 30 % d’acompte électronique à la commande et recevez gratuitement une pointure de secours consécutive pour essayer 15 minutes à la livraison.',
+      popupPoints: [
+        'Deux pointures livrées ensemble sous scellé de sécurité LIGN',
+        'Si la paire convient, vous soldez les 70 % restants via Wave ou Mobile Money',
+        'En cas de refus, le solde de 70 % est annulé et l’acompte reste convertible en avoir',
+      ],
+      popupCtaLabel: 'Voir les chaussures',
     },
     {
       id: 'banner-avoir-plus-10',
@@ -39,6 +93,15 @@ export const INITIAL_HERO_BANNERS: HeroBannerConfig = {
       theme: 'EMERALD_NAVY',
       actionCategory: 'Vêtements',
       active: true,
+      popupTitle: 'Échange 48h Gratuit ou Avoir Bonifié +10 %',
+      popupDescription:
+        'Un doute sur la coupe ou la taille après réception ? Vous disposez de 48 heures ouvrables pour demander un échange gratuit ou convertir votre article neuf en Avoir Boutique majoré de +10 %.',
+      popupPoints: [
+        'Échange de taille pris en charge gratuitement sur le Grand Abidjan',
+        'Option Avoir Boutique bonifié de +10 %, valable 6 mois sur toute la boutique',
+        'Demande traitée directement depuis votre espace Suivi & SAV',
+      ],
+      popupCtaLabel: 'Voir les vêtements',
     },
   ],
 };
@@ -635,27 +698,42 @@ export const INITIAL_SAV_CONVERSATIONS = [
 export const W3C_DESIGN_TOKENS = {
   color: {
     brand: {
-      black: {
-        $value: '#0F0F10',
+      navy: {
+        $value: '#14213D',
         $type: 'color',
-        $description: 'Noir Carbone principal pour textes, boutons et fonds sombres.',
+        $description: 'Bleu Marine LIGN principal pour textes, boutons primaires, packshots catégories et footer.',
       },
-      white: {
-        $value: '#FAFAFA',
+      navyDeep: {
+        $value: '#0D172B',
         $type: 'color',
-        $description: 'Blanc Studio pour le fond principal en mode clair.',
+        $description: 'Bleu Marine Profond pour états actifs, survols et contrastes renforcés.',
+      },
+      paperCanvas: {
+        $value: '#E7DFD1',
+        $type: 'color',
+        $description: 'Papier Mâché Beige principal pour le fond de page et les bannières art contemporain transparentes.',
+      },
+      paperSurface: {
+        $value: '#F3EDE3',
+        $type: 'color',
+        $description: 'Surface Papier Écru pour les cartes iOS, modales, tiroirs et boutons de catégories.',
       },
     },
     neutral: {
-      stone: {
-        $value: '#F3F3F4',
+      cyclorama: {
+        $value: '#DDE1E6',
         $type: 'color',
-        $description: 'Gris Pierre pour les fonds de cartes et conteneurs.',
+        $description: 'Gris Cyclorama Studio unifié pour la scène Exposition Homme & Femme (transition 10s).',
       },
       secondary: {
-        $value: '#52525B',
+        $value: '#3A4966',
         $type: 'color',
-        $description: 'Gris Secondaire pour les métadonnées et sous-titres.',
+        $description: 'Ardoise Marine Secondaire pour les métadonnées, sous-titres et repères horaires.',
+      },
+      ivoryInk: {
+        $value: '#F5F1E8',
+        $type: 'color',
+        $description: 'Ivoire Mat pour la typographie inversée sur Bleu Marine.',
       },
     },
     semantic: {
@@ -663,24 +741,24 @@ export const W3C_DESIGN_TOKENS = {
         light: {
           $value: '#15803D',
           $type: 'color',
-          $description: 'Vert Validation pour le mode clair (Paiement OK, OTP).',
+          $description: 'Vert Validation pour paiement confirmé, Livraison Offerte et OTP validé.',
         },
         dark: {
           $value: '#22C55E',
           $type: 'color',
-          $description: 'Vert Validation pour le mode sombre.',
+          $description: 'Vert Validation sur surfaces sombres.',
         },
       },
       security: {
         light: {
           $value: '#B45309',
           $type: 'color',
-          $description: 'Ambre Sécurité pour alertes et statut Essai 30/70 en mode clair.',
+          $description: 'Ambre Sécurité pour alertes Zéro Espèces et option Essai 30/70.',
         },
         dark: {
           $value: '#F59E0B',
           $type: 'color',
-          $description: 'Ambre Sécurité pour alertes et statut Essai 30/70 en mode sombre.',
+          $description: 'Ambre Sécurité sur surfaces sombres.',
         },
       },
     },
@@ -716,71 +794,102 @@ export const W3C_DESIGN_TOKENS = {
   },
   border: {
     radius: {
-      none: { $value: '0px', $type: 'dimension' },
-      default: { $value: '2px', $type: 'dimension' },
-      max: { $value: '4px', $type: 'dimension' },
+      control: { $value: '12px', $type: 'dimension' },
+      card: { $value: '18px', $type: 'dimension' },
+      sheet: { $value: '28px', $type: 'dimension' },
     },
   },
   motion: {
     easing: {
-      standard: { $value: 'cubic-bezier(0.2, 0.0, 0.0, 1.0)', $type: 'cubicBezier' },
+      standard: { $value: 'cubic-bezier(0.22, 1, 0.36, 1)', $type: 'cubicBezier' },
       accelerate: { $value: 'cubic-bezier(0.3, 0.0, 1.0, 1.0)', $type: 'cubicBezier' },
       decelerate: { $value: 'cubic-bezier(0.0, 0.0, 0.2, 1.0)', $type: 'cubicBezier' },
     },
     duration: {
-      fast: { $value: '150ms', $type: 'duration' },
-      normal: { $value: '250ms', $type: 'duration' },
+      fast: { $value: '115ms', $type: 'duration' },
+      normal: { $value: '175ms', $type: 'duration' },
+      heroBannerCadence: { $value: '5000ms', $type: 'duration' },
+      expositionCadence: { $value: '10000ms', $type: 'duration' },
+    },
+  },
+  visualDirection: {
+    heroBanner: {
+      $value: 'Art contemporain minimaliste sur fond transparent (cadence 5s, sans barre ni numérotation)',
+      $type: 'string',
+    },
+    categoryIcons: {
+      $value: 'Packshots réels bleu marine (#14213D) détourés optiquement (mix-blend-multiply) sans fond',
+      $type: 'string',
+    },
+    expositionStage: {
+      $value: 'Double mannequin Homme & Femme unifié sur cyclorama #DDE1E6, transition ping-pong 10s, compatibilité totale catalogue et achat outfit complet en 1 clic',
+      $type: 'string',
+    },
+    uiLanguage: {
+      $value: 'Native iOS Glass & Paper Surface (verre dépoli, feuilles arrondies 28px, menu burger avec À propos)',
+      $type: 'string',
     },
   },
 };
 
 export const COLOR_SPECS = [
   {
-    name: 'Noir Carbone',
-    role: 'Textes principaux, boutons primaires, identité',
-    hex: '#0F0F10',
-    rgb: '15, 15, 16',
-    oklch: 'oklch(0.168 0.003 285.8)',
-    cmyk: '75-68-65-90',
-    pantone: 'Pantone Black 6 C',
-    wcagLight: '18,3:1 (AAA)',
+    name: 'Bleu Marine LIGN',
+    role: 'Textes principaux, boutons primaires, packshots catégories & footer',
+    hex: '#14213D',
+    rgb: '20, 33, 61',
+    oklch: 'oklch(0.258 0.055 260.4)',
+    cmyk: '96-80-42-50',
+    pantone: 'Pantone 2767 C',
+    wcagLight: '13,2:1 (AAA)',
     wcagDark: 'Fond Réf.',
   },
   {
-    name: 'Blanc Studio',
-    role: 'Fond d’écran principal (Light Mode), conteneurs',
-    hex: '#FAFAFA',
-    rgb: '250, 250, 250',
-    oklch: 'oklch(0.985 0 0)',
-    cmyk: '0-0-0-2',
-    pantone: 'Papier Couché Mat',
+    name: 'Papier Mâché Beige',
+    role: 'Fond de page principal & bannières art contemporain transparentes',
+    hex: '#E7DFD1',
+    rgb: '231, 223, 209',
+    oklch: 'oklch(0.905 0.020 82.4)',
+    cmyk: '8-10-17-0',
+    pantone: 'Papier Coton Naturel',
     wcagLight: 'Fond Réf.',
-    wcagDark: '18,3:1 (AAA)',
+    wcagDark: '12,6:1 (AAA)',
   },
   {
-    name: 'Gris Pierre',
-    role: 'Fonds de cartes produits, cyclorama studio',
-    hex: '#F3F3F4',
-    rgb: '243, 243, 244',
-    oklch: 'oklch(0.963 0.002 286.3)',
-    cmyk: '3-2-2-3',
-    pantone: 'Pantone Cool Gray 1 C',
-    wcagLight: '17,2:1 (AAA)',
-    wcagDark: '16,8:1 (AAA)',
+    name: 'Surface Papier Écru',
+    role: 'Cartes iOS, feuilles modales & boutons raccourcis catégories',
+    hex: '#F3EDE3',
+    rgb: '243, 237, 227',
+    oklch: 'oklch(0.946 0.014 81.2)',
+    cmyk: '4-5-10-0',
+    pantone: 'Pantone Warm Gray 1 C',
+    wcagLight: '14,1:1 (AAA)',
+    wcagDark: '14,1:1 (AAA)',
   },
   {
-    name: 'Gris Secondaire',
-    role: 'Métadonnées, sous-titres, bordures',
-    hex: '#52525B',
-    rgb: '82, 82, 91',
-    oklch: 'oklch(0.442 0.017 285.7)',
-    cmyk: '62-53-48-25',
-    pantone: 'Pantone Cool Gray 10 C',
-    wcagLight: '7,41:1 (AAA)',
-    wcagDark: '2,47:1 (Fail)',
+    name: 'Cyclorama Studio Exposition',
+    role: 'Fond studio unifié des mannequins Homme & Femme (transition 10s)',
+    hex: '#DDE1E6',
+    rgb: '221, 225, 230',
+    oklch: 'oklch(0.906 0.008 248.0)',
+    cmyk: '12-8-6-0',
+    pantone: 'Pantone Cool Gray 2 C',
+    wcagLight: '12,4:1 (AAA)',
+    wcagDark: '12,4:1 (AAA)',
   },
   {
-    name: 'Vert Validation Light',
+    name: 'Ardoise Marine Secondaire',
+    role: 'Métadonnées, repères horaires GMT & sous-titres éditoriaux',
+    hex: '#3A4966',
+    rgb: '58, 73, 102',
+    oklch: 'oklch(0.415 0.052 260.1)',
+    cmyk: '78-62-35-22',
+    pantone: 'Pantone 7545 C',
+    wcagLight: '7,65:1 (AAA)',
+    wcagDark: '2,61:1 (Fail)',
+  },
+  {
+    name: 'Vert Validation',
     role: 'Paiement validé, OTP, Livraison Offerte',
     hex: '#15803D',
     rgb: '21, 128, 61',
@@ -791,19 +900,8 @@ export const COLOR_SPECS = [
     wcagDark: '3,81:1 (Fail)',
   },
   {
-    name: 'Vert Validation Dark',
-    role: 'Accents et validations en Dark Mode',
-    hex: '#22C55E',
-    rgb: '34, 197, 94',
-    oklch: 'oklch(0.723 0.191 149.6)',
-    cmyk: 'Digital',
-    pantone: 'Digital',
-    wcagLight: '2,00:1 (Fail)',
-    wcagDark: '9,16:1 (AAA)',
-  },
-  {
-    name: 'Ambre Sécurité Light',
-    role: 'Alertes anti-espèces, statut Essai 30/70',
+    name: 'Ambre Sécurité',
+    role: 'Alertes Zéro Espèces, statut Essai 30/70',
     hex: '#B45309',
     rgb: '180, 83, 9',
     oklch: 'oklch(0.555 0.163 48.9)',
@@ -812,45 +910,34 @@ export const COLOR_SPECS = [
     wcagLight: '4,81:1 (AA)',
     wcagDark: '3,80:1 (Fail)',
   },
-  {
-    name: 'Ambre Sécurité Dark',
-    role: 'Alertes et statut Essai 30/70 en Dark Mode',
-    hex: '#F59E0B',
-    rgb: '245, 158, 11',
-    oklch: 'oklch(0.769 0.188 70.1)',
-    cmyk: 'Digital',
-    pantone: 'Digital',
-    wcagLight: '1,85:1 (Fail)',
-    wcagDark: '8,83:1 (AAA)',
-  },
 ];
 
 export const BAT_CHECKLIST_ITEMS = [
   { id: '01', point: 'Conformité des Dimensions', criteria: 'Pochettes 32×42 cm, Cartes A6 (105×148 mm), Stickers 60×140 mm.' },
-  { id: '02', point: 'Rendu du Noir Profond', criteria: 'C40 M30 Y30 K100 sans virage gris ou marron sur pochettes et stickers.' },
-  { id: '03', point: 'Netteté de la Typographie', criteria: 'Mentions JetBrains Mono en Noir pur K100 direct sans bavure d’encre.' },
+  { id: '02', point: 'Rendu Bleu Marine LIGN', criteria: 'Bleu Marine #14213D (C96 M80 Y42 K50 / Pantone 2767 C) dense et homogène sur supports mats.' },
+  { id: '03', point: 'Netteté Typographie & Filets', criteria: 'Mentions JetBrains Mono et filets minimalistes art contemporain sans bavure d’encre.' },
   { id: '04', point: 'Adhérence de l’Adhésif', criteria: 'Tenue du sticker scellé haute tack validée sous humidité et chaleur 30°C+.' },
   { id: '05', point: 'Lisibilité du QR Code', criteria: 'Scan de la carte A6 validé sur 3 modèles de smartphones différents.' },
-  { id: '06', point: 'Qualité du Pelliculage', criteria: 'Finition mate 350 g/m² sans bulles ni micro-rayures.' },
+  { id: '06', point: 'Qualité Papier Coton & Mat', criteria: 'Finition papier texturé écru / mat 350 g/m² sans bulles ni micro-rayures.' },
   { id: '07', point: 'Respect des Fonds Perdus', criteria: 'Fonds perdus 3 mm respectés, coupe nette sans liseré blanc.' },
-  { id: '08', point: 'Solidité des Soudures Poly', criteria: 'Résistance à la traction manuelle sur les tranches du poly-mailer.' },
-  { id: '09', point: 'Encre Sérigraphique', criteria: 'Absence d’écaillement du wordmark blanc après test de frottement.' },
-  { id: '10', point: 'Centrage des Logos', criteria: 'Repérage conforme aux maquettes vectorielles PDF/X-4 (tolérance < 1 mm).' },
+  { id: '08', point: 'Solidité des Soudures Poly', criteria: 'Résistance à la traction manuelle sur les tranches du poly-mailer Bleu Marine mat.' },
+  { id: '09', point: 'Encre Sérigraphique Ivoire', criteria: 'Absence d’écaillement du wordmark ivoire (#F5F1E8) après test de frottement.' },
+  { id: '10', point: 'Centrage des Logos & Crédits', criteria: 'Repérage PDF/X-4 (< 1 mm) incluant les mentions LIGN COMMERCE CI SARL & Ouest Dynamics.' },
 ];
 
 export const GUILD_BRIEFS = [
   {
     id: 'photo',
     title: 'Brief 01 — Photographe & Vidéaste Produit (Studio Abidjan)',
-    content: `OBJECTIF DU BRIEF : Production des visuels e-commerce et vidéos 360° pour le catalogue LIGN.
+    content: `OBJECTIF DU BRIEF : Production des visuels catalogue, packshots catégories bleu marine et looks Exposition Homme/Femme.
 1. CAHIER DES CHARGES TECHNIQUE :
-- Fond : Papier Seamless Gris Pierre (#F3F3F4) exclusivement.
-- Éclairage : Flash/LED 5600K avec softbox octogonale 45° + Fill light débouché.
-- Optique : Focale fixe 50mm ou 85mm. Format RAW 14-bit + ColorChecker.
+- Fond Exposition Mannequins : Cyclorama Studio Gris Clair unifié (#DDE1E6) identique pour Homme et Femme (transition fluide 10s).
+- Fond Packshots Catégories : Détourage pur blanc (#FFFFFF) sur pièces Bleu Marine (#14213D) pour fusion optique transparente sur Papier Mâché.
+- Éclairage : Flash/LED 5600K softbox octogonale 45° + Fill light débouché. Optique fixe 50mm/85mm, RAW 14-bit.
 - Plans : Chaussures (5 plans + Vidéo 360° 5s) · Vêtements (4 plans) · Accessoires (3 plans + Vidéo 5s).
 
-2. NOMENCLATURE OBLIGATOIRE : [SKU]_[INDEX]_[ANGLE].[EXT]
-Exemples : LIGN-CH-014_01_profil.webp · LIGN-CH-014_360.mp4
+2. COMPATIBILITÉ EXPOSITION :
+- Tout nouvel article ajouté au catalogue (Vêtements, Chaussures, Accessoires) doit être photographié plein cadre afin de rester 100 % compatible avec les slots mannequins et l'achat Outfit Complet.
 
 3. LIVRABLES & DROITS :
 - RAW retouchés + Exports WebP (< 180 Ko, 4:5 1200×1500 & 1:1 1080×1080) sous 48h ouvrées.
@@ -859,31 +946,31 @@ Exemples : LIGN-CH-014_01_profil.webp · LIGN-CH-014_360.mp4
   {
     id: 'print',
     title: 'Brief 02 — Imprimeur & Packaging Local (Abidjan)',
-    content: `OBJECTIF DU BRIEF : Fabrication des supports d'emballage LIGN (Coût cible 600–900 FCFA / commande).
+    content: `OBJECTIF DU BRIEF : Fabrication des supports d'emballage LIGN aux nouveaux codes Papier Mâché & Bleu Marine (600–900 FCFA / commande).
 BON À TIRER (BAT) : Validation physique obligatoire sur Chromalin/Prototype avant tirage série.
 
 1. VOLUMÉTRIE LANCEMENT (MOQ) :
-- Pochette Poly-mailer Noir Mat 32×42 cm (sérigraphie 1 couleur Blanc Pur) : 500 unités.
-- Boîte Carton Cannelure E Kraft Brut (sans impression directe) : 300 unités.
+- Pochette Poly-mailer Bleu Marine Mat (#14213D) 32×42 cm (sérigraphie 1 couleur Ivoire #F5F1E8) : 500 unités.
+- Boîte Carton Cannelure E Kraft / Papier Coton Brut (sans impression directe) : 300 unités.
 - Sticker Scellé Adhésif 60×140 mm haute tack : 1 000 unités.
-- Carte d'Unboxing A6 350 g/m² Couché Mat : 1 000 unités.
+- Carte d'Unboxing A6 350 g/m² Papier Texturé Mat : 1 000 unités.
 
 2. PRÉPRESSE :
 - PDF/X-4 vectorisés 300 DPI, fonds perdus 3 mm, marge tranquille 5 mm.
-- Colorimétrie ISO Coated v2 (FOGRA39) · Aplats C40 M30 Y30 K100 · Textes <12pt K100 pur.
+- Colorimétrie ISO Coated v2 (FOGRA39) · Aplats Bleu Marine C96 M80 Y42 K50 (Pantone 2767 C).
 - Délai de réassort contractuel : 5 jours ouvrés.`,
   },
   {
     id: 'ugc',
-    title: 'Brief 03 — Créateurs UGC & Mannequins Locaux (@lign.ci)',
-    content: `OBJECTIF DU BRIEF : Vidéos verticales 9:16 (1080×1920, 30/60fps) et essayages réels à Abidjan.
-MARQUE : LIGN (Prononciation obligatoire : « LIGNE », ne jamais épeler L-I-G-N).
+    title: 'Brief 03 — Créateurs UGC, Direction Art Contemporain & Mannequins (@lign.ci)',
+    content: `OBJECTIF DU BRIEF : Silhouettes Exposition, capsules verticales 9:16 (1080×1920) et essayages réels à Abidjan.
+MARQUE : LIGN (Prononciation obligatoire : « LIGNE », slogan : « La ligne du vestiaire abidjanais. »).
 
-1. DIRECTIVES VISUELLES & SAFE ZONES :
-- Cadre 16 px Noir Carbone sur les visuels Drop Vendredi 18h00 GMT.
-- Marge basse 120 px libre sur TikTok / Reels.
-- Interdictions : aucun logo concurrent visible, aucun fond dégradé, aucune manipulation d'espèces.
-- À valoriser : Livraison Offerte sur le Grand Abidjan, paiement Wave/OM sans contact, Essai 30/70 et Code OTP.
+1. DIRECTIVES VISUELLES & ART CONTEMPORAIN :
+- Esthétique galerie contemporaine : fonds épurés (Papier Mâché #E7DFD1 / Cyclorama #DDE1E6), zéro surcharge graphique, filets fins Bleu Marine #14213D.
+- Mise en scène Outfit Complet : présenter la silhouette entière (Haut + Accessoire + Bas + Chaussures) commandable en un geste depuis l'Exposition.
+- Marge basse 120 px libre sur TikTok / Reels. Aucun logo concurrent, aucune manipulation d'espèces.
+- À valoriser : Livraison Offerte sur le Grand Abidjan, paiement Wave/OM sans contact, Essai 30/70 et remise PIN + QR.
 
 2. CADRE JURIDIQUE :
 - Signature préalable obligatoire du Contrat de Cession de Droits à l'Image LIGN (24 ou 36 mois).`,
@@ -925,6 +1012,10 @@ export const LEGAL_DOCUMENTS: Record<
       {
         heading: 'Immatriculation & Fiscalité',
         body: 'En cours d’immatriculation au Registre du Commerce et du Crédit Mobilier (RCCM) d’Abidjan via le Guichet Unique CEPICI. Soumis à l’obligation d’émission de Factures Normalisées Électroniques (FNE — DGI) dès attribution du Numéro de Compte Contribuable (NCC).',
+      },
+      {
+        heading: 'Conception Produit & Droits',
+        body: 'Conception numérique, design system natif iOS et direction artistique réalisés en collaboration avec Ouest Dynamics. Tous droits réservés © LIGN COMMERCE CI SARL (OAPI) & © Ouest Dynamics.',
       },
       {
         heading: 'Contact SAV & Service Client',

@@ -26,20 +26,22 @@ interface AdminBannersPanelProps {
 }
 
 const SPEED_PRESETS = [
-  { label: '0,8 s', ms: 800 },
-  { label: '1,0 s', ms: 1000 },
-  { label: '1,2 s', ms: 1200 },
-  { label: '1,5 s', ms: 1500 },
   { label: '2,0 s', ms: 2000 },
   { label: '3,0 s', ms: 3000 },
+  { label: '4,0 s', ms: 4000 },
+  { label: '5,0 s', ms: 5000 },
+  { label: '6,0 s', ms: 6000 },
+  { label: '8,0 s', ms: 8000 },
 ];
 
 const ACTION_OPTIONS: { value: HeroBannerAction; label: string }[] = [
+  { value: 'Nouveautés', label: 'Liste Nouvelles Collections (direct)' },
+  { value: 'Best-sellers', label: 'Liste Articles les plus vendus (direct)' },
   { value: 'Tout', label: 'Ouvrir la boutique (Tout)' },
   { value: 'Vêtements', label: 'Ouvrir Vêtements' },
   { value: 'Chaussures', label: 'Ouvrir Chaussures' },
   { value: 'Accessoires', label: 'Ouvrir Accessoires' },
-  { value: 'NONE', label: 'Aucune (passe à la suivante)' },
+  { value: 'NONE', label: 'Aucune redirection (pop-up seul)' },
 ];
 
 const THEME_KEYS: HeroBannerTheme[] = [
@@ -64,6 +66,10 @@ export const AdminBannersPanel: React.FC<AdminBannersPanelProps> = ({
   const [bTheme, setBTheme] = useState<HeroBannerTheme>('NAVY_EMERALD');
   const [bAction, setBAction] = useState<HeroBannerAction>('Tout');
   const [bActive, setBActive] = useState(true);
+  const [bPopupTitle, setBPopupTitle] = useState('');
+  const [bPopupDescription, setBPopupDescription] = useState('');
+  const [bPopupPointsText, setBPopupPointsText] = useState('');
+  const [bPopupCtaLabel, setBPopupCtaLabel] = useState('');
   const [formError, setFormError] = useState('');
 
   const activeCount = heroBanners.items.filter((i) => i.active).length;
@@ -76,6 +82,10 @@ export const AdminBannersPanel: React.FC<AdminBannersPanelProps> = ({
     setBTheme('NAVY_EMERALD');
     setBAction('Tout');
     setBActive(true);
+    setBPopupTitle('');
+    setBPopupDescription('');
+    setBPopupPointsText('');
+    setBPopupCtaLabel('');
     setFormError('');
     setModalOpen(true);
   };
@@ -88,6 +98,10 @@ export const AdminBannersPanel: React.FC<AdminBannersPanelProps> = ({
     setBTheme(item.theme);
     setBAction(item.actionCategory);
     setBActive(item.active);
+    setBPopupTitle(item.popupTitle || '');
+    setBPopupDescription(item.popupDescription || '');
+    setBPopupPointsText((item.popupPoints || []).join('\n'));
+    setBPopupCtaLabel(item.popupCtaLabel || '');
     setFormError('');
     setModalOpen(true);
   };
@@ -99,6 +113,11 @@ export const AdminBannersPanel: React.FC<AdminBannersPanelProps> = ({
       return;
     }
 
+    const parsedPoints = bPopupPointsText
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0);
+
     const nextItem: HeroBannerItem = {
       id: editingId || `banner-${Date.now()}`,
       stamp: bStamp.trim(),
@@ -107,6 +126,10 @@ export const AdminBannersPanel: React.FC<AdminBannersPanelProps> = ({
       theme: bTheme,
       actionCategory: bAction,
       active: bActive,
+      popupTitle: bPopupTitle.trim() || undefined,
+      popupDescription: bPopupDescription.trim() || undefined,
+      popupPoints: parsedPoints.length > 0 ? parsedPoints : undefined,
+      popupCtaLabel: bPopupCtaLabel.trim() || undefined,
     };
 
     const nextItems = editingId
@@ -155,7 +178,7 @@ export const AdminBannersPanel: React.FC<AdminBannersPanelProps> = ({
   };
 
   const handleChangeSpeed = (ms: number) => {
-    const clamped = Math.max(600, Math.min(8000, Math.round(ms)));
+    const clamped = Math.max(1000, Math.min(15000, Math.round(ms)));
     onUpdateHeroBanners(
       { ...heroBanners, intervalMs: clamped },
       `Vitesse de défilement réglée sur ${(clamped / 1000).toFixed(1).replace('.', ',')} s.`
@@ -165,9 +188,14 @@ export const AdminBannersPanel: React.FC<AdminBannersPanelProps> = ({
   const handleResetDefaults = () => {
     onUpdateHeroBanners(
       INITIAL_HERO_BANNERS,
-      'Bannières streetwear par défaut restaurées (cadence 1,0 s).'
+      'Bannières streetwear par défaut restaurées (cadence 5,0 s).'
     );
   };
+
+  const draftPoints = bPopupPointsText
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
 
   const draftPreviewConfig: HeroBannerConfig = {
     intervalMs: heroBanners.intervalMs,
@@ -180,6 +208,13 @@ export const AdminBannersPanel: React.FC<AdminBannersPanelProps> = ({
         theme: bTheme,
         actionCategory: bAction,
         active: true,
+        popupTitle: bPopupTitle.trim() || bTitle.trim() || 'Détails de l’annonce',
+        popupDescription:
+          bPopupDescription.trim() ||
+          bSubtitle.trim() ||
+          'Explications détaillées affichées au clic sur la bannière.',
+        popupPoints: draftPoints,
+        popupCtaLabel: bPopupCtaLabel.trim() || undefined,
       },
     ],
   };
@@ -241,7 +276,7 @@ export const AdminBannersPanel: React.FC<AdminBannersPanelProps> = ({
           {activeCount > 0 ? (
             <HeroStreetwearBanner config={heroBanners} pausedOverride={previewPaused} />
           ) : (
-            <div className="h-[58px] sm:h-[64px] rounded-[16px] border border-dashed border-[#14213D]/25 flex items-center justify-center text-xs text-[#3A4966]">
+            <div className="min-h-[96px] sm:min-h-[108px] rounded-[16px] border border-dashed border-[#14213D]/25 flex items-center justify-center text-xs text-[#3A4966] px-4 text-center">
               Aucune bannière active — activez-en au moins une ci-dessous pour l’afficher sur la
               vitrine.
             </div>
@@ -258,7 +293,7 @@ export const AdminBannersPanel: React.FC<AdminBannersPanelProps> = ({
                 </span>
               </p>
               <p className="text-[11px] text-[#3A4966] mt-0.5">
-                Temps d’affichage avant de passer à la bannière suivante (recommandé : 1,0 s).
+                Temps d’affichage avant de passer à la bannière suivante (recommandé : 5,0 s).
               </p>
             </div>
 
@@ -304,7 +339,7 @@ export const AdminBannersPanel: React.FC<AdminBannersPanelProps> = ({
                   <span aria-hidden="true">·</span>
                   <span>{themeInfo.label}</span>
                   <span aria-hidden="true">·</span>
-                  <span>Clic : {actionLabel}</span>
+                  <span>Pop-up : {actionLabel}</span>
                   <span aria-hidden="true">·</span>
                   <span className={item.active ? 'text-[#15803D] font-bold' : 'text-[#B45309] font-bold'}>
                     {item.active ? 'Visible vitrine' : 'Masquée'}
@@ -314,8 +349,9 @@ export const AdminBannersPanel: React.FC<AdminBannersPanelProps> = ({
                 {/* Single-item real-style mini preview */}
                 <div className="max-w-xl">
                   <HeroStreetwearBanner
-                    config={{ intervalMs: 1000, items: [{ ...item, active: true }] }}
+                    config={{ intervalMs: 5000, items: [{ ...item, active: true }] }}
                     pausedOverride
+                    disablePopup
                   />
                 </div>
               </div>
@@ -549,40 +585,105 @@ export const AdminBannersPanel: React.FC<AdminBannersPanelProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+              {/* EDITABLE POP-UP DETAILS SECTION */}
+              <div className="p-4 rounded-[18px] papier-mache-bg border border-[#14213D]/12 space-y-3.5">
                 <div>
-                  <label className="block font-semibold mb-1.5">Action au clic</label>
-                  <select
-                    value={bAction}
-                    onChange={(e) => setBAction(e.target.value as HeroBannerAction)}
-                    className="w-full px-3.5 py-2.5 border border-[#14213D]/18 papier-mache-bg rounded-[12px] focus:outline-none focus:border-[#14213D]"
-                  >
-                    {ACTION_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
+                  <p className="font-mono-tabular text-[10px] font-bold uppercase text-[#3A4966]">
+                    Pop-up d’explication au clic sur la bannière
+                  </p>
+                  <p className="text-[11px] text-[#3A4966] mt-0.5">
+                    Cliquez sur l’aperçu ci-dessus pour tester le rendu du pop-up en direct.
+                  </p>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[14px] papier-mache-bg border border-[#14213D]/12 sm:mt-5">
-                  <span className="font-semibold text-[#14213D]">Visible sur la vitrine</span>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={bActive}
-                    onClick={() => setBActive((prev) => !prev)}
-                    className={`relative inline-flex h-[26px] w-[46px] shrink-0 items-center rounded-full p-[2px] transition-colors duration-200 ${
-                      bActive ? 'bg-[#15803D]' : 'bg-[#14213D]/20'
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-[22px] w-[22px] rounded-full bg-white shadow transition-transform duration-200 ${
-                        bActive ? 'translate-x-[20px]' : 'translate-x-0'
-                      }`}
-                    />
-                  </button>
+                <div>
+                  <label className="block font-semibold mb-1.5">Titre du pop-up</label>
+                  <input
+                    type="text"
+                    value={bPopupTitle}
+                    onChange={(e) => setBPopupTitle(e.target.value)}
+                    maxLength={80}
+                    placeholder="Laissez vide pour reprendre le titre de la bannière"
+                    className="w-full px-3.5 py-2.5 border border-[#14213D]/18 papier-mache-surface font-semibold rounded-[12px] focus:outline-none focus:border-[#14213D]"
+                  />
                 </div>
+
+                <div>
+                  <label className="block font-semibold mb-1.5">Explications détaillées</label>
+                  <textarea
+                    value={bPopupDescription}
+                    onChange={(e) => setBPopupDescription(e.target.value)}
+                    rows={3}
+                    placeholder="Expliquez en détail l'offre, la collection ou les conditions affichées dans cette bannière..."
+                    className="w-full px-3.5 py-2.5 border border-[#14213D]/18 papier-mache-surface rounded-[12px] focus:outline-none focus:border-[#14213D] resize-y"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold mb-1.5">
+                    Points clés (1 point par ligne)
+                  </label>
+                  <textarea
+                    value={bPopupPointsText}
+                    onChange={(e) => setBPopupPointsText(e.target.value)}
+                    rows={3}
+                    placeholder={'Stock physique disponible à Abidjan\nLivraison offerte Zones 1 à 4\nRemise sécurisée par PIN & QR'}
+                    className="w-full px-3.5 py-2.5 border border-[#14213D]/18 papier-mache-surface rounded-[12px] focus:outline-none focus:border-[#14213D] resize-y"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block font-semibold mb-1.5">
+                      Redirection (bouton du pop-up)
+                    </label>
+                    <select
+                      value={bAction}
+                      onChange={(e) => setBAction(e.target.value as HeroBannerAction)}
+                      className="w-full px-3.5 py-2.5 border border-[#14213D]/18 papier-mache-surface rounded-[12px] focus:outline-none focus:border-[#14213D]"
+                    >
+                      {ACTION_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold mb-1.5">
+                      Libellé du bouton du pop-up
+                    </label>
+                    <input
+                      type="text"
+                      value={bPopupCtaLabel}
+                      onChange={(e) => setBPopupCtaLabel(e.target.value)}
+                      maxLength={36}
+                      disabled={bAction === 'NONE'}
+                      placeholder="Ex: Découvrir les nouveautés"
+                      className="w-full px-3.5 py-2.5 border border-[#14213D]/18 papier-mache-surface rounded-[12px] focus:outline-none focus:border-[#14213D] disabled:opacity-45"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[14px] papier-mache-bg border border-[#14213D]/12">
+                <span className="font-semibold text-[#14213D]">Visible sur la vitrine</span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={bActive}
+                  onClick={() => setBActive((prev) => !prev)}
+                  className={`relative inline-flex h-[26px] w-[46px] shrink-0 items-center rounded-full p-[2px] transition-colors duration-200 ${
+                    bActive ? 'bg-[#15803D]' : 'bg-[#14213D]/20'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-[22px] w-[22px] rounded-full bg-white shadow transition-transform duration-200 ${
+                      bActive ? 'translate-x-[20px]' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
               </div>
 
               {formError && (

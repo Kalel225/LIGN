@@ -4,7 +4,6 @@ import {
   ArrowRight,
   ArrowRightLeft,
   Check,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   RotateCcw,
@@ -16,9 +15,10 @@ import {
 import {
   HeroBannerConfig,
   HeroMannequinLook,
-  LegalDocKey,
+  Order,
   Product,
   ProductCategory,
+  StudioFilter,
 } from '../types/lign';
 import { formatFCFA } from '../utils/sonicBranding';
 import { HeroMannequinStage } from './HeroMannequinStage';
@@ -27,12 +27,13 @@ import { LignWordmark } from './LignWordmark';
 
 interface StorefrontViewProps {
   products: Product[];
+  orders?: Order[];
   heroMannequin: HeroMannequinLook;
   heroBanners: HeroBannerConfig;
   studioOpen: boolean;
-  onOpenStudio: (category?: 'Tout' | ProductCategory) => void;
+  onOpenStudio: (category?: StudioFilter) => void;
   onCloseStudio: () => void;
-  initialStudioCategory: 'Tout' | ProductCategory;
+  initialStudioCategory: StudioFilter;
   forceFullPrepay?: boolean;
   onAddToCart: (
     product: Product,
@@ -40,18 +41,41 @@ interface StorefrontViewProps {
     isTryOn3070: boolean,
     backupSize?: string
   ) => void;
-  onOpenLegal: (doc: LegalDocKey) => void;
-  onNavigateAdmin: () => void;
-  onNavigateLivreur: () => void;
-  onNavigateHub: () => void;
+  onBuyFullOutfit: (outfitProducts: Product[], lookLabel: string) => void;
+  onOpenAbout: () => void;
 }
 
-const CATEGORIES: ('Tout' | ProductCategory)[] = [
+const CATEGORIES: StudioFilter[] = [
   'Tout',
+  'Nouveautés',
+  'Best-sellers',
   'Vêtements',
   'Chaussures',
   'Accessoires',
 ];
+
+const NEW_COLLECTION_IDS = new Set([
+  'heavy-hoodie-acid-450',
+  'sneaker-apex-v1',
+  'cargo-tactique-navy',
+  'boxy-tee-monogramme-280',
+  'bonnet-cotele-carbone',
+  'blazer-cropped-ecru',
+  'jupe-midi-architecture',
+  'mini-sac-architecture',
+  'escarpin-slingback-mat',
+]);
+
+const CURATED_BEST_SELLER_RANK: Record<string, number> = {
+  'sneaker-apex-v1': 100,
+  'heavy-hoodie-acid-450': 95,
+  'cargo-tactique-navy': 88,
+  'surchemise-coton-lourd': 82,
+  'derby-architecture': 78,
+  'escarpin-slingback-mat': 74,
+  'mini-sac-architecture': 70,
+  'chronographe-acier-38': 66,
+};
 
 function getAbidjanGmtTime(): string {
   const now = new Date();
@@ -60,8 +84,50 @@ function getAbidjanGmtTime(): string {
   return `${hh}h${mm} GMT`;
 }
 
+const CATEGORY_PACKSHOT_MAP: Record<ProductCategory, { src: string; alt: string }> = {
+  Vêtements: {
+    src: '/src/assets/images/cat_icon_navy_hoodie_1798027826195.jpg',
+    alt: 'Hoodie streetwear bleu marine',
+  },
+  Chaussures: {
+    src: '/src/assets/images/cat_icon_navy_sneaker_1798027829201.jpg',
+    alt: 'Sneaker streetwear bleu marine',
+  },
+  Accessoires: {
+    src: '/src/assets/images/cat_icon_navy_bag_1798027828875.jpg',
+    alt: 'Sac bandoulière streetwear bleu marine',
+  },
+};
+
+const StreetwearCategoryVisual: React.FC<{
+  category: ProductCategory;
+  failed?: boolean;
+  onError: () => void;
+}> = ({ category, failed, onError }) => {
+  const asset = CATEGORY_PACKSHOT_MAP[category];
+  if (failed) {
+    return (
+      <div className="w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center rounded-[12px] bg-[#14213D]/8 text-[#14213D] font-mono-tabular text-xs font-bold">
+        {category.slice(0, 3).toUpperCase()}
+      </div>
+    );
+  }
+  return (
+    <div className="w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center overflow-hidden">
+      <img
+        src={asset.src}
+        alt={asset.alt}
+        decoding="async"
+        onError={onError}
+        className="w-full h-full object-contain mix-blend-multiply contrast-[1.06] saturate-[1.05] select-none pointer-events-none group-hover:scale-110 transition-transform duration-200 ease-out"
+      />
+    </div>
+  );
+};
+
 export const StorefrontView: React.FC<StorefrontViewProps> = ({
   products,
+  orders = [],
   heroMannequin,
   heroBanners,
   studioOpen,
@@ -70,12 +136,10 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
   initialStudioCategory,
   forceFullPrepay = false,
   onAddToCart,
-  onOpenLegal,
-  onNavigateAdmin,
-  onNavigateLivreur,
-  onNavigateHub,
+  onBuyFullOutfit,
+  onOpenAbout,
 }) => {
-  const [selectedCategory, setSelectedCategory] = useState<'Tout' | ProductCategory>(
+  const [selectedCategory, setSelectedCategory] = useState<StudioFilter>(
     initialStudioCategory
   );
   const [gmtTime, setGmtTime] = useState<string>(() => getAbidjanGmtTime());
@@ -86,13 +150,8 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
   const [activeAngleIdx, setActiveAngleIdx] = useState<number>(0);
   const [rotation360, setRotation360] = useState<number>(0);
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
-  const [openFooterPart, setOpenFooterPart] = useState<Record<string, boolean>>({});
   const [cardAngleById, setCardAngleById] = useState<Record<string, number>>({});
   const swipeStartXRef = useRef<Record<string, number>>({});
-
-  const toggleFooterPart = (key: string) => {
-    setOpenFooterPart((prev) => ({ ...prev, [key]: !prev[key] }));
-  };
 
   useEffect(() => {
     setSelectedCategory(initialStudioCategory);
@@ -113,22 +172,41 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
     });
   }, [products]);
 
-  const filteredProducts = useMemo(() => {
-    if (selectedCategory === 'Tout') return visibleProducts;
-    return visibleProducts.filter((p) => p.category === selectedCategory);
-  }, [visibleProducts, selectedCategory]);
-
-  const categoryCounts = useMemo(() => {
-    const counts: Record<ProductCategory, number> = {
-      Vêtements: 0,
-      Chaussures: 0,
-      Accessoires: 0,
-    };
-    for (const p of visibleProducts) {
-      counts[p.category] = (counts[p.category] ?? 0) + 1;
+  const orderSalesByProductId = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const order of orders) {
+      for (const item of order.items) {
+        counts[item.product.id] = (counts[item.product.id] ?? 0) + item.quantity;
+      }
     }
     return counts;
-  }, [visibleProducts]);
+  }, [orders]);
+
+  const filteredProducts = useMemo(() => {
+    if (selectedCategory === 'Tout') return visibleProducts;
+    if (selectedCategory === 'Nouveautés') {
+      const matched = visibleProducts.filter(
+        (p) =>
+          NEW_COLLECTION_IDS.has(p.id) ||
+          p.id.startsWith('prod-') ||
+          /drop|nouveau|collection/i.test(p.dropLabel)
+      );
+      return matched.length > 0 ? matched : visibleProducts;
+    }
+    if (selectedCategory === 'Best-sellers') {
+      const scored = visibleProducts
+        .map((p) => ({
+          product: p,
+          score:
+            (orderSalesByProductId[p.id] ?? 0) * 40 + (CURATED_BEST_SELLER_RANK[p.id] ?? 0),
+        }))
+        .filter((entry) => entry.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .map((entry) => entry.product);
+      return scored.length > 0 ? scored : visibleProducts.slice(0, 6);
+    }
+    return visibleProducts.filter((p) => p.category === selectedCategory);
+  }, [visibleProducts, selectedCategory, orderSalesByProductId]);
 
   const openProductDetail = (product: Product) => {
     const firstAvailable =
@@ -207,42 +285,38 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
                 </p>
               </div>
               <h1 className="lign-text-hero font-extrabold text-[#14213D] max-w-xl mb-5 sm:mb-6">
-                La ligne claire du vestiaire abidjanais.
+                La ligne du vestiaire abidjanais.
               </h1>
               <p className="text-sm sm:text-[15px] leading-relaxed text-[#3A4966] max-w-md mb-5 sm:mb-6">
                 Pièces en stock à Abidjan, prix net sans surprise. Livraison offerte et remise
                 sécurisée par PIN &amp; QR.
               </p>
 
-              {/* Rotating High-Impact Streetwear Info Banner — Admin-Managed (~1s cadence) */}
-              <div className="w-full mb-3.5 sm:mb-4">
+              {/* Rotating Minimal Streetwear Info Banner — Admin-Managed (5s cadence) */}
+              <div className="w-full mb-4 sm:mb-5">
                 <HeroStreetwearBanner
                   config={heroBanners}
                   onSelectCategory={(cat) => onOpenStudio(cat)}
                 />
               </div>
 
-              {/* Quick Access Streetwear Category Cards — Native iOS Inset Grouped Widgets */}
+              {/* Clean Streetwear Category Shortcut Buttons — Real Dark-Navy Transparent Product Visuals */}
               <div className="grid grid-cols-3 gap-2.5 sm:gap-3 mb-6 sm:mb-7">
-                {(
-                  [
-                    { cat: 'Vêtements' as ProductCategory, tag: '01', sub: 'Hoodies · Cargos' },
-                    { cat: 'Chaussures' as ProductCategory, tag: '02', sub: 'Essai 30/70' },
-                    { cat: 'Accessoires' as ProductCategory, tag: '03', sub: 'Sacs · Montres' },
-                  ] as const
-                ).map((item) => (
+                {(['Vêtements', 'Chaussures', 'Accessoires'] as const).map((cat) => (
                   <button
-                    key={item.cat}
+                    key={cat}
                     type="button"
-                    onClick={() => onOpenStudio(item.cat)}
-                    className="group text-left p-3 sm:p-3.5 border papier-mache-surface ios-surface-card hover:bg-[#14213D] hover:text-[#F5F1E8] hover:border-[#14213D] rounded-[18px] lign-transition"
+                    onClick={() => onOpenStudio(cat)}
+                    className="group flex flex-col items-center justify-center gap-1.5 py-3 px-2.5 sm:py-3.5 sm:px-3 border papier-mache-surface ios-surface-card text-[#14213D] hover:bg-[#FAF6EE] hover:-translate-y-0.5 hover:border-[#14213D]/35 hover:shadow-[0_12px_26px_-10px_rgba(20,33,61,0.18)] rounded-[18px] lign-transition"
                   >
-                    <div className="flex items-center justify-between gap-1 font-mono-tabular text-[10px] opacity-65">
-                      <span>{item.tag}</span>
-                      <span>{categoryCounts[item.cat]} réf.</span>
-                    </div>
-                    <p className="text-xs font-bold mt-1.5 tracking-tight">{item.cat}</p>
-                    <p className="text-[10px] opacity-75 mt-0.5 truncate">{item.sub}</p>
+                    <StreetwearCategoryVisual
+                      category={cat}
+                      failed={imgErrors[`cat-${cat}`]}
+                      onError={() => markImageError(`cat-${cat}`)}
+                    />
+                    <span className="text-xs font-bold tracking-tight whitespace-nowrap text-[#14213D]">
+                      {cat}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -260,176 +334,46 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
             </div>
           </div>
 
-          {/* Editorial Portrait Column — Dual Mannequin Camera Pan Stage (Zero Bottom Description) */}
-          <div className="md:col-span-6 order-2 flex items-center max-w-[500px] w-full mx-auto md:ml-auto md:mr-0">
+          {/* Editorial Portrait Column — Exposition Title + Dual Mannequin Stage */}
+          <div className="md:col-span-6 order-2 flex flex-col justify-center max-w-[500px] w-full mx-auto md:ml-auto md:mr-0">
+            <div className="w-full flex items-baseline justify-between mb-2.5 px-1">
+              <h2 className="text-xs sm:text-[13px] font-extrabold uppercase tracking-[0.14em] text-[#14213D]">
+                Exposition
+              </h2>
+            </div>
             <HeroMannequinStage
               products={products}
               heroMannequin={heroMannequin}
               onSelectProduct={openProductDetail}
+              onBuyFullOutfit={onBuyFullOutfit}
             />
           </div>
         </div>
       </section>
 
-      {/* COMPACT BLEU MARINE FOOTER WITH PLAIN-TEXT COLLAPSIBLE DROPDOWNS */}
+      {/* CLEAN BLEU MARINE FOOTER — LOGO + À PROPOS (POP-UP) + COPYRIGHTS LIGN & OUEST DYNAMICS */}
       <footer className="bg-[#14213D] text-[#F5F1E8] border-t border-white/10">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-6 items-start">
-            {/* Part 1: LIGN COMMERCE CI SARL */}
-            <div>
-              <button
-                type="button"
-                aria-expanded={!!openFooterPart.company}
-                onClick={() => toggleFooterPart('company')}
-                className="inline-flex items-center gap-1.5 py-1 text-left text-xs font-semibold text-white hover:text-[#CBD5E1] rounded-none lign-transition"
-              >
-                <span>LIGN COMMERCE CI SARL</span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 shrink-0 text-[#CBD5E1] transition-transform duration-200 ${
-                    openFooterPart.company ? 'rotate-180' : ''
-                  }`}
-                  strokeWidth={1.75}
-                />
-              </button>
-              {openFooterPart.company && (
-                <div className="pt-2 space-y-2 text-xs text-[#CBD5E1]">
-                  <p className="leading-relaxed">
-                    Cocody Deux-Plateaux, Rue des Jardins, Abidjan, Côte d’Ivoire. Achat-revente
-                    curaté en stock propre.
-                  </p>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-0.5 text-xs font-semibold text-[#F5F1E8]">
-                    <a
-                      href="/admin"
-                      onClick={(e) => {
-                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
-                          return;
-                        }
-                        e.preventDefault();
-                        onNavigateAdmin();
-                      }}
-                      className="hover:underline underline-offset-4 whitespace-nowrap"
-                    >
-                      Admin
-                    </a>
-                    <span aria-hidden="true" className="text-white/35">
-                      ·
-                    </span>
-                    <a
-                      href="/livreur"
-                      onClick={(e) => {
-                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
-                          return;
-                        }
-                        e.preventDefault();
-                        onNavigateLivreur();
-                      }}
-                      className="hover:underline underline-offset-4 whitespace-nowrap"
-                    >
-                      Livreur
-                    </a>
-                    <span aria-hidden="true" className="text-white/35">
-                      ·
-                    </span>
-                    <button
-                      type="button"
-                      onClick={onNavigateHub}
-                      className="hover:underline underline-offset-4 whitespace-nowrap"
-                    >
-                      Charte & Dossier
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Part 2: Conformité & Contrats */}
-            <div>
-              <button
-                type="button"
-                aria-expanded={!!openFooterPart.legal}
-                onClick={() => toggleFooterPart('legal')}
-                className="inline-flex items-center gap-1.5 py-1 text-left text-xs font-semibold text-white hover:text-[#CBD5E1] rounded-none lign-transition"
-              >
-                <span>Conformité & Contrats OHADA / ARTCI</span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 shrink-0 text-[#CBD5E1] transition-transform duration-200 ${
-                    openFooterPart.legal ? 'rotate-180' : ''
-                  }`}
-                  strokeWidth={1.75}
-                />
-              </button>
-              {openFooterPart.legal && (
-                <div className="pt-2 flex flex-col items-start gap-1.5 text-xs text-[#CBD5E1]">
-                  <button
-                    type="button"
-                    onClick={() => onOpenLegal('mentions')}
-                    className="hover:text-white lign-transition text-left"
-                  >
-                    Mentions Légales (lign.ci)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onOpenLegal('cgv')}
-                    className="hover:text-white lign-transition text-left"
-                  >
-                    Conditions Générales de Vente (CGV)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onOpenLegal('artci')}
-                    className="hover:text-white lign-transition text-left"
-                  >
-                    Confidentialité & Données (ARTCI Loi n° 2013-450)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onOpenLegal('charter_livreur')}
-                    className="hover:text-white lign-transition text-left"
-                  >
-                    Charte Livreur Zero-Touch
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Part 3: Paiements Électroniques */}
-            <div>
-              <button
-                type="button"
-                aria-expanded={!!openFooterPart.payments}
-                onClick={() => toggleFooterPart('payments')}
-                className="inline-flex items-center gap-1.5 py-1 text-left text-xs font-semibold text-white hover:text-[#CBD5E1] rounded-none lign-transition"
-              >
-                <span>Paiements Électroniques</span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 shrink-0 text-[#CBD5E1] transition-transform duration-200 ${
-                    openFooterPart.payments ? 'rotate-180' : ''
-                  }`}
-                  strokeWidth={1.75}
-                />
-              </button>
-              {openFooterPart.payments && (
-                <div className="pt-2 space-y-1.5 text-xs text-[#CBD5E1]">
-                  <p className="leading-relaxed">
-                    Wave · Orange Money · MTN MoMo · Moov Money · Visa · Mastercard
-                  </p>
-                  <p className="font-mono-tabular text-[11px] text-[#F59E0B]">
-                    Règle Zéro Espèces à la livraison
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="pt-4 mt-4 border-t border-white/15 flex items-center justify-between gap-4 text-[11px] text-[#CBD5E1]">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px] text-[#CBD5E1]">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <LignWordmark inverted size="sm" />
+              <button
+                type="button"
+                onClick={onOpenAbout}
+                className="text-[11px] font-medium text-[#F5F1E8]/85 hover:text-white underline underline-offset-4 decoration-white/35 hover:decoration-white lign-transition whitespace-nowrap cursor-pointer"
+              >
+                À propos
+              </button>
+              <span aria-hidden="true" className="text-white/25 hidden sm:inline">
+                ·
+              </span>
               <span>
-                © {new Date().getFullYear()} LIGN COMMERCE CI SARL · Tous droits réservés (OAPI).
+                © {new Date().getFullYear()} LIGN COMMERCE CI SARL · Tous droits réservés (OAPI) ·
+                © {new Date().getFullYear()} Ouest Dynamics.
               </span>
             </div>
             <span
-              className="inline-flex items-center shrink-0"
+              className="inline-flex items-center shrink-0 self-start sm:self-center"
               title="Côte d'Ivoire"
               aria-label="Drapeau de la Côte d'Ivoire"
             >
@@ -469,10 +413,18 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <h2 id="studio-modal-title" className="lign-text-h1 font-bold text-[#14213D]">
-                    Studio
+                    {selectedCategory === 'Nouveautés'
+                      ? 'Nouvelles Collections'
+                      : selectedCategory === 'Best-sellers'
+                        ? 'Articles les plus vendus'
+                        : 'Studio'}
                   </h2>
                   <p className="text-xs text-[#3A4966] mt-0.5">
-                    Stock physique Abidjan · Prix net TTC · Livraison offerte
+                    {selectedCategory === 'Nouveautés'
+                      ? 'Derniers drops streetwear & urbains · Stock physique Abidjan'
+                      : selectedCategory === 'Best-sellers'
+                        ? 'Les pièces les plus demandées sur le Grand Abidjan · Livraison offerte'
+                        : 'Stock physique Abidjan · Prix net TTC · Livraison offerte'}
                   </p>
                 </div>
                 <button
@@ -576,6 +528,8 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
                           <img
                             src={slideImgSrc}
                             alt={`${product.name} — ${slideAngleLabel}`}
+                            loading="lazy"
+                            decoding="async"
                             referrerPolicy="no-referrer"
                             onError={() => markImageError(product.id)}
                             className={`w-full h-full object-cover lign-transition ${slideZoomClass} ${
