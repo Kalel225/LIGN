@@ -151,6 +151,7 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
   const [adminTab, setAdminTab] = useState<AdminTab>('articles');
   const [mannequinDraft, setMannequinDraft] = useState<HeroMannequinLook>(heroMannequin);
   const [editingMannequinIdx, setEditingMannequinIdx] = useState<0 | 1>(0);
+  const [mannequinTitleError, setMannequinTitleError] = useState<string>('');
   const [excelExportNotice, setExcelExportNotice] = useState<string | null>(null);
   const [selectedSavOrderId, setSelectedSavOrderId] = useState<string>('');
   const [adminSavReplyInput, setAdminSavReplyInput] = useState('');
@@ -187,7 +188,68 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
 
   useEffect(() => {
     setMannequinDraft(heroMannequin);
+    setMannequinTitleError('');
   }, [heroMannequin]);
+
+  const maleOutfitChanged =
+    mannequinDraft.image !== heroMannequin.image ||
+    mannequinDraft.topProductId !== heroMannequin.topProductId ||
+    mannequinDraft.watchProductId !== heroMannequin.watchProductId ||
+    mannequinDraft.bottomProductId !== heroMannequin.bottomProductId ||
+    mannequinDraft.shoeProductId !== heroMannequin.shoeProductId;
+
+  const femaleOutfitChanged =
+    mannequinDraft.female.image !== heroMannequin.female.image ||
+    mannequinDraft.female.topProductId !== heroMannequin.female.topProductId ||
+    mannequinDraft.female.accessoryProductId !== heroMannequin.female.accessoryProductId ||
+    mannequinDraft.female.bottomProductId !== heroMannequin.female.bottomProductId ||
+    mannequinDraft.female.shoeProductId !== heroMannequin.female.shoeProductId;
+
+  const savedMaleTitle = (heroMannequin.title || '').trim();
+  const savedFemaleTitle = (heroMannequin.female.title || '').trim();
+  const draftMaleTitle = (mannequinDraft.title || '').trim();
+  const draftFemaleTitle = (mannequinDraft.female.title || '').trim();
+
+  const maleNeedsNewTitle =
+    maleOutfitChanged && (!draftMaleTitle || draftMaleTitle === savedMaleTitle);
+  const femaleNeedsNewTitle =
+    femaleOutfitChanged && (!draftFemaleTitle || draftFemaleTitle === savedFemaleTitle);
+
+  const handleSaveMannequinDraft = () => {
+    if (!draftMaleTitle) {
+      setEditingMannequinIdx(0);
+      setMannequinTitleError('Veuillez saisir un titre pour l’outfit du Mannequin Homme.');
+      return;
+    }
+    if (maleNeedsNewTitle) {
+      setEditingMannequinIdx(0);
+      setMannequinTitleError(
+        'Vous avez modifié l’outfit du Mannequin Homme : ajoutez un nouveau titre pour cet outfit avant d’enregistrer.'
+      );
+      return;
+    }
+    if (!draftFemaleTitle) {
+      setEditingMannequinIdx(1);
+      setMannequinTitleError('Veuillez saisir un titre pour l’outfit du Mannequin Femme.');
+      return;
+    }
+    if (femaleNeedsNewTitle) {
+      setEditingMannequinIdx(1);
+      setMannequinTitleError(
+        'Vous avez modifié l’outfit du Mannequin Femme : ajoutez un nouveau titre pour cet outfit avant d’enregistrer.'
+      );
+      return;
+    }
+    setMannequinTitleError('');
+    onUpdateHeroMannequin({
+      ...mannequinDraft,
+      title: draftMaleTitle,
+      female: {
+        ...mannequinDraft.female,
+        title: draftFemaleTitle,
+      },
+    });
+  };
 
   const apparelProducts = useMemo(
     () => products.filter((p) => p.category === 'Vêtements'),
@@ -2381,6 +2443,60 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
                 </div>
               </div>
 
+              {/* Titre obligatoire de l’outfit du mannequin actif */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="font-semibold text-[#14213D]">
+                    Titre de l’outfit ({editingMannequinIdx === 0 ? 'Homme' : 'Femme'}) *
+                  </label>
+                  {((editingMannequinIdx === 0 && maleNeedsNewTitle) ||
+                    (editingMannequinIdx === 1 && femaleNeedsNewTitle)) && (
+                    <span className="font-mono-tabular text-[10px] font-bold text-[#B45309]">
+                      Nouveau titre requis
+                    </span>
+                  )}
+                </div>
+                <input
+                  type="text"
+                  required
+                  maxLength={48}
+                  value={
+                    editingMannequinIdx === 0
+                      ? mannequinDraft.title || ''
+                      : mannequinDraft.female.title || ''
+                  }
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setMannequinTitleError('');
+                    if (editingMannequinIdx === 0) {
+                      setMannequinDraft((prev) => ({ ...prev, title: val }));
+                    } else {
+                      setMannequinDraft((prev) => ({
+                        ...prev,
+                        female: { ...prev.female, title: val },
+                      }));
+                    }
+                  }}
+                  placeholder={
+                    editingMannequinIdx === 0
+                      ? 'Ex: Drop Cocody · Streetwear Homme'
+                      : 'Ex: Silhouette Écru · Femme'
+                  }
+                  className={`w-full px-3.5 py-2.5 border papier-mache-bg font-semibold text-[#14213D] rounded-[12px] focus:outline-none ${
+                    (editingMannequinIdx === 0 && maleNeedsNewTitle) ||
+                    (editingMannequinIdx === 1 && femaleNeedsNewTitle)
+                      ? 'border-[#B45309] ring-1 ring-[#B45309]/40'
+                      : 'border-[#14213D]/18 focus:border-[#14213D]'
+                  }`}
+                />
+                <p className="text-[11px] text-[#3A4966]">
+                  {(editingMannequinIdx === 0 && maleNeedsNewTitle) ||
+                  (editingMannequinIdx === 1 && femaleNeedsNewTitle)
+                    ? 'Outfit modifié : saisissez un nouveau titre dédié pour publier cet outfit.'
+                    : 'Affiché en haut du mannequin sur la vitrine. Obligatoire à chaque nouvel outfit.'}
+                </p>
+              </div>
+
               {/* Photo du mannequin actif */}
               <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -2616,17 +2732,26 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
                 </select>
               </div>
 
+              {mannequinTitleError && (
+                <p className="text-xs font-semibold text-[#DC2626] bg-[#DC2626]/10 border border-[#DC2626]/20 px-3.5 py-2.5 rounded-[12px]">
+                  {mannequinTitleError}
+                </p>
+              )}
+
               <div className="pt-3 border-t border-[#14213D]/10 flex flex-wrap items-center justify-end gap-2.5">
                 <button
                   type="button"
-                  onClick={() => setMannequinDraft(heroMannequin)}
+                  onClick={() => {
+                    setMannequinDraft(heroMannequin);
+                    setMannequinTitleError('');
+                  }}
                   className="px-4 py-2.5 border border-[#14213D]/20 text-[#14213D] font-semibold rounded-[12px]"
                 >
                   Annuler
                 </button>
                 <button
                   type="button"
-                  onClick={() => onUpdateHeroMannequin(mannequinDraft)}
+                  onClick={handleSaveMannequinDraft}
                   className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#14213D] hover:bg-[#0D172B] text-[#F5F1E8] font-semibold rounded-[12px] shadow-[0_6px_16px_rgba(20,33,61,0.16)] lign-transition"
                 >
                   <Check className="w-4 h-4" strokeWidth={1.75} />

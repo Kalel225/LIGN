@@ -107,12 +107,14 @@ export const INITIAL_HERO_BANNERS: HeroBannerConfig = {
 };
 
 export const INITIAL_HERO_MANNEQUIN: HeroMannequinLook = {
+  title: 'Ligne Urbaine · Homme',
   image: HERO_IMAGE,
   topProductId: 'surchemise-coton-lourd',
   bottomProductId: 'pantalon-tailleur-plisse',
   watchProductId: 'chronographe-acier-38',
   shoeProductId: 'derby-architecture',
   female: {
+    title: 'Ligne Architecture · Femme',
     image: HERO_FEMALE_IMAGE,
     topProductId: 'blazer-cropped-ecru',
     bottomProductId: 'jupe-midi-architecture',

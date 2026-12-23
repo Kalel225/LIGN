@@ -200,6 +200,7 @@ export default function App() {
     return {
       ...INITIAL_HERO_MANNEQUIN,
       ...stored,
+      title: stored.title?.trim() || INITIAL_HERO_MANNEQUIN.title,
       image: shouldUpgradeMaleImage ? INITIAL_HERO_MANNEQUIN.image : stored.image!,
       watchProductId:
         stored.watchProductId !== undefined
@@ -210,6 +211,7 @@ export default function App() {
         : {
             ...INITIAL_HERO_MANNEQUIN.female,
             ...stored.female,
+            title: stored.female?.title?.trim() || INITIAL_HERO_MANNEQUIN.female.title,
           },
     };
   });

@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowRight, Check, X } from 'lucide-react';
+import { ArrowRight, Check, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { AnimatePresence, motion, PanInfo } from 'motion/react';
 import {
   HeroBannerConfig,
   HeroBannerItem,
@@ -19,15 +20,14 @@ interface ThemeVisuals {
   inkPrimary: string;
   inkSecondary: string;
   accentRule: string;
-  motifStroke: string;
   stampStyle: 'solid-ink' | 'outlined-gallery' | 'underlined-bauhaus' | 'editorial-italic';
 }
 
 /**
  * Contemporary-Art Borderless Banner Styles:
  * 100% transparent background on the papier-mâché page canvas, zero borders,
- * zero link buttons, zero loading bars, zero numbering — clicking anywhere
- * on the banner opens its rich editable detail pop-up.
+ * zero bottom status bar, zero dots, zero numbering — switchable manually
+ * via native horizontal drag/swipe, trackpad, or discreet side chevrons + 5s auto-rotation.
  */
 export const HERO_BANNER_THEMES: Record<
   HeroBannerTheme,
@@ -40,7 +40,6 @@ export const HERO_BANNER_THEMES: Record<
       inkPrimary: 'text-[#14213D]',
       inkSecondary: 'text-[#3A4966]',
       accentRule: 'bg-[#14213D]',
-      motifStroke: '#14213D',
       stampStyle: 'solid-ink',
     },
   },
@@ -51,7 +50,6 @@ export const HERO_BANNER_THEMES: Record<
       inkPrimary: 'text-[#14213D]',
       inkSecondary: 'text-[#3A4966]',
       accentRule: 'bg-[#14213D]/70',
-      motifStroke: '#14213D',
       stampStyle: 'outlined-gallery',
     },
   },
@@ -62,7 +60,6 @@ export const HERO_BANNER_THEMES: Record<
       inkPrimary: 'text-[#14213D]',
       inkSecondary: 'text-[#3A4966]',
       accentRule: 'bg-[#15803D]',
-      motifStroke: '#14213D',
       stampStyle: 'underlined-bauhaus',
     },
   },
@@ -73,10 +70,24 @@ export const HERO_BANNER_THEMES: Record<
       inkPrimary: 'text-[#0D172B]',
       inkSecondary: 'text-[#3A4966]',
       accentRule: 'bg-[#0D172B]',
-      motifStroke: '#0D172B',
       stampStyle: 'editorial-italic',
     },
   },
+};
+
+const bannerSlideVariants = {
+  enter: (direction: number) => ({
+    x: direction >= 0 ? 44 : -44,
+    opacity: 0,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+  },
+  exit: (direction: number) => ({
+    x: direction >= 0 ? -44 : 44,
+    opacity: 0,
+  }),
 };
 
 export const HeroStreetwearBanner: React.FC<HeroStreetwearBannerProps> = ({
@@ -91,26 +102,26 @@ export const HeroStreetwearBanner: React.FC<HeroStreetwearBannerProps> = ({
   );
 
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const [slideDirection, setSlideDirection] = useState<1 | -1>(1);
   const [openBanner, setOpenBanner] = useState<HeroBannerItem | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const lastDragTimestampRef = useRef<number>(0);
+  const wheelLockRef = useRef<number>(0);
 
   const safeIndex = activeItems.length > 0 ? currentIndex % activeItems.length : 0;
   const effectiveInterval = Math.max(1000, Math.min(15000, config.intervalMs || 5000));
 
+  // Reliable 5-second auto-advance that resets cleanly after every manual switch
   useEffect(() => {
-    if (activeItems.length <= 1 || isPaused || pausedOverride || openBanner) return;
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const delay = prefersReduced ? Math.max(effectiveInterval * 2, 8000) : effectiveInterval;
-
-    const timer = window.setInterval(() => {
+    if (activeItems.length <= 1 || pausedOverride || openBanner || isDragging) return;
+    const timer = window.setTimeout(() => {
+      setSlideDirection(1);
       setCurrentIndex((prev) => (prev + 1) % activeItems.length);
-    }, delay);
+    }, effectiveInterval);
 
-    return () => window.clearInterval(timer);
-  }, [activeItems.length, effectiveInterval, isPaused, pausedOverride, openBanner]);
+    return () => window.clearTimeout(timer);
+  }, [activeItems.length, effectiveInterval, pausedOverride, openBanner, isDragging, currentIndex]);
 
   // Close popup on Escape key
   useEffect(() => {
@@ -128,6 +139,18 @@ export const HeroStreetwearBanner: React.FC<HeroStreetwearBannerProps> = ({
   const themeEntry = HERO_BANNER_THEMES[banner.theme] ?? HERO_BANNER_THEMES.NAVY_EMERALD;
   const v = themeEntry.visuals;
 
+  const goPrev = () => {
+    if (activeItems.length <= 1) return;
+    setSlideDirection(-1);
+    setCurrentIndex((prev) => (prev - 1 + activeItems.length) % activeItems.length);
+  };
+
+  const goNext = () => {
+    if (activeItems.length <= 1) return;
+    setSlideDirection(1);
+    setCurrentIndex((prev) => (prev + 1) % activeItems.length);
+  };
+
   const isDirectCollectionBanner = (item: HeroBannerItem): StudioFilter | null => {
     if (item.actionCategory === 'Nouveautés' || item.id === 'banner-nouvelles-collections') {
       return 'Nouveautés';
@@ -138,7 +161,10 @@ export const HeroStreetwearBanner: React.FC<HeroStreetwearBannerProps> = ({
     return null;
   };
 
-  const handleBannerClick = () => {
+  const handleBannerActivate = () => {
+    // Ignore accidental tap/click right after a horizontal swipe drag
+    if (Date.now() - lastDragTimestampRef.current < 220) return;
+
     const directTarget = isDirectCollectionBanner(banner);
     if (directTarget && onSelectCategory) {
       onSelectCategory(directTarget);
@@ -146,6 +172,35 @@ export const HeroStreetwearBanner: React.FC<HeroStreetwearBannerProps> = ({
     }
     if (disablePopup) return;
     setOpenBanner(banner);
+  };
+
+  const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    setIsDragging(false);
+    const offset = info.offset.x;
+    const velocity = info.velocity.x;
+
+    if (Math.abs(offset) >= 14 || Math.abs(velocity) >= 120) {
+      lastDragTimestampRef.current = Date.now();
+    }
+
+    if (offset <= -24 || velocity <= -180) {
+      goNext();
+    } else if (offset >= 24 || velocity >= 180) {
+      goPrev();
+    }
+  };
+
+  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    if (activeItems.length <= 1) return;
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 16) return;
+    const now = Date.now();
+    if (now - wheelLockRef.current < 420) return;
+    wheelLockRef.current = now;
+    if (e.deltaX > 0) {
+      goNext();
+    } else {
+      goPrev();
+    }
   };
 
   const popupPoints = (openBanner?.popupPoints || []).filter((pt) => pt.trim().length > 0);
@@ -166,68 +221,133 @@ export const HeroStreetwearBanner: React.FC<HeroStreetwearBannerProps> = ({
   return (
     <>
       <div
-        className="relative w-full min-h-[96px] sm:min-h-[108px] bg-transparent border-0 select-none overflow-visible"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
-        onFocus={() => setIsPaused(true)}
-        onBlur={() => setIsPaused(false)}
+        className="relative w-full bg-transparent border-0 select-none flex items-center"
+        onWheel={handleWheel}
         role="region"
         aria-roledescription="carrousel"
         aria-label="Annonces LIGN"
       >
-        {/* Clean borderless clickable composition directly on the transparent page canvas */}
-        <button
-          key={`${banner.id}-${safeIndex}`}
-          type="button"
-          onClick={handleBannerClick}
-          className={`ios-no-scale lign-banner-snap-in relative z-10 w-full min-h-[96px] sm:min-h-[108px] bg-transparent border-0 flex items-center gap-4 sm:gap-5 px-1 sm:px-2 py-3 text-left focus-visible:outline-none group ${
-            disablePopup ? 'cursor-default' : 'cursor-pointer'
-          }`}
-          aria-label={`${banner.title} — ${banner.subtitle}. Cliquer pour afficher les détails.`}
-        >
-          {/* Left Sculptural Contemporary Typographic Figure */}
-          <div className="shrink-0 flex flex-col justify-center min-w-[82px] sm:min-w-[108px]">
-            <span
-              className={`font-mono-tabular text-[19px] sm:text-[25px] font-black tracking-[-0.04em] leading-none whitespace-nowrap ${
-                v.stampStyle === 'editorial-italic' ? 'italic' : ''
-              } ${v.inkPrimary}`}
-              style={
-                v.stampStyle === 'outlined-gallery'
-                  ? {
-                      WebkitTextStroke: '1.25px #14213D',
-                      color: 'transparent',
-                    }
-                  : undefined
-              }
-            >
-              {banner.stamp}
-            </span>
-            <span
-              aria-hidden="true"
-              className={`mt-2 h-[2px] w-8 ${v.accentRule} opacity-80 transition-all duration-200 group-hover:w-12`}
-            />
-          </div>
+        {/* Transparent Previous Switch Zone (visually hidden, keeps manual click switch active) */}
+        {activeItems.length > 1 && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              goPrev();
+            }}
+            aria-label="Bannière précédente"
+            className="ios-no-scale absolute left-0 inset-y-0 z-20 w-7 inline-flex items-center justify-center bg-transparent border-0 text-transparent opacity-0 cursor-pointer focus-visible:opacity-40"
+          >
+            <ChevronLeft className="w-4 h-4" strokeWidth={1.85} />
+          </button>
+        )}
 
-          {/* Fine Internal Vertical Hairline */}
-          <span
-            aria-hidden="true"
-            className="shrink-0 w-px self-stretch my-2.5 bg-[#14213D]/18"
-          />
+        {/* Swipeable + Clickable Transparent Banner Track */}
+        <div className="relative flex-1 min-w-0 overflow-hidden touch-pan-y">
+          <AnimatePresence mode="wait" initial={false} custom={slideDirection}>
+            <motion.div
+              key={`${banner.id}-${safeIndex}`}
+              custom={slideDirection}
+              variants={bannerSlideVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
+              drag={activeItems.length > 1 ? 'x' : false}
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.42}
+              dragDirectionLock
+              onDragStart={() => {
+                setIsDragging(true);
+                lastDragTimestampRef.current = Date.now();
+              }}
+              onDragEnd={handleDragEnd}
+              onTap={handleBannerActivate}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleBannerActivate();
+                } else if (e.key === 'ArrowRight') {
+                  e.preventDefault();
+                  goNext();
+                } else if (e.key === 'ArrowLeft') {
+                  e.preventDefault();
+                  goPrev();
+                }
+              }}
+              className={`relative z-10 w-full min-h-[96px] sm:min-h-[108px] bg-transparent border-0 flex items-center gap-4 sm:gap-5 px-1 sm:px-2 py-2.5 text-left focus-visible:outline-none touch-pan-y group ${
+                isDragging
+                  ? 'cursor-grabbing'
+                  : disablePopup && !isDirectCollectionBanner(banner)
+                    ? activeItems.length > 1
+                      ? 'cursor-grab'
+                      : 'cursor-default'
+                    : 'cursor-pointer'
+              }`}
+              aria-label={`${banner.title} — ${banner.subtitle}. Glisser pour changer ou cliquer pour afficher les détails.`}
+            >
+              {/* Left Sculptural Contemporary Typographic Figure */}
+              <div className="shrink-0 flex flex-col justify-center min-w-[82px] sm:min-w-[108px] pointer-events-none">
+                <span
+                  className={`font-mono-tabular text-[19px] sm:text-[25px] font-black tracking-[-0.04em] leading-none whitespace-nowrap ${
+                    v.stampStyle === 'editorial-italic' ? 'italic' : ''
+                  } ${v.inkPrimary}`}
+                  style={
+                    v.stampStyle === 'outlined-gallery'
+                      ? {
+                          WebkitTextStroke: '1.25px #14213D',
+                          color: 'transparent',
+                        }
+                      : undefined
+                  }
+                >
+                  {banner.stamp}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={`mt-2 h-[2px] w-8 ${v.accentRule} opacity-80 transition-all duration-200 group-hover:w-12`}
+                />
+              </div>
 
-          {/* Contemporary Editorial Headline & Subline */}
-          <div className="flex-1 min-w-0 py-0.5 pr-2">
-            <p
-              className={`font-black uppercase tracking-[-0.025em] text-[15.5px] sm:text-[19px] leading-[1.12] line-clamp-2 ${v.inkPrimary} group-hover:opacity-85 transition-opacity`}
-            >
-              {banner.title}
-            </p>
-            <p
-              className={`font-mono-tabular text-[11.5px] sm:text-[13px] leading-snug mt-1.5 line-clamp-2 ${v.inkSecondary}`}
-            >
-              {banner.subtitle}
-            </p>
-          </div>
-        </button>
+              {/* Fine Internal Vertical Hairline */}
+              <span
+                aria-hidden="true"
+                className="shrink-0 w-px self-stretch my-2.5 bg-[#14213D]/18 pointer-events-none"
+              />
+
+              {/* Contemporary Editorial Headline & Subline */}
+              <div className="flex-1 min-w-0 py-0.5 pr-1 pointer-events-none">
+                <p
+                  className={`font-black uppercase tracking-[-0.025em] text-[15.5px] sm:text-[19px] leading-[1.12] line-clamp-2 ${v.inkPrimary} group-hover:opacity-85 transition-opacity`}
+                >
+                  {banner.title}
+                </p>
+                <p
+                  className={`font-mono-tabular text-[11.5px] sm:text-[13px] leading-snug mt-1.5 line-clamp-2 ${v.inkSecondary}`}
+                >
+                  {banner.subtitle}
+                </p>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* Transparent Next Switch Zone (visually hidden, keeps manual click switch active) */}
+        {activeItems.length > 1 && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              goNext();
+            }}
+            aria-label="Bannière suivante"
+            className="ios-no-scale absolute right-0 inset-y-0 z-20 w-7 inline-flex items-center justify-center bg-transparent border-0 text-transparent opacity-0 cursor-pointer focus-visible:opacity-40"
+          >
+            <ChevronRight className="w-4 h-4" strokeWidth={1.85} />
+          </button>
+        )}
       </div>
 
       {/* BANNER DETAIL POP-UP — NATIVE iOS SHEET (CLICK OUTSIDE OR X TO CLOSE) */}

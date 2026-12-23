@@ -22,6 +22,7 @@ interface MannequinCallout {
 interface HeroMannequinStageProps {
   products: Product[];
   heroMannequin: HeroMannequinLook;
+  sectionHeading?: string;
   onSelectProduct?: (product: Product) => void;
   onBuyFullOutfit?: (outfitProducts: Product[], lookLabel: string) => void;
   controlledIndex?: 0 | 1;
@@ -33,6 +34,7 @@ interface HeroMannequinStageProps {
 export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
   products,
   heroMannequin,
+  sectionHeading,
   onSelectProduct,
   onBuyFullOutfit,
   controlledIndex,
@@ -43,7 +45,12 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
   const [internalIndex, setInternalIndex] = useState<0 | 1>(0);
   const activeIndex: 0 | 1 = controlledIndex !== undefined ? controlledIndex : internalIndex;
 
-  const [activeCalloutKey, setActiveCalloutKey] = useState<string | null>(null);
+  // Separate explicit click-pinned state from mouse-only hover state so clicking/tapping
+  // a callout button never gets cancelled by a preceding mouseenter event.
+  const [pinnedCalloutKey, setPinnedCalloutKey] = useState<string | null>(null);
+  const [hoveredCalloutKey, setHoveredCalloutKey] = useState<string | null>(null);
+  const effectiveCalloutKey = pinnedCalloutKey ?? hoveredCalloutKey;
+
   const [isDragging, setIsDragging] = useState(false);
   const [imgErrors, setImgErrors] = useState<{ male?: boolean; female?: boolean }>({});
 
@@ -68,27 +75,31 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
     lockedAxis: 'none',
   });
 
-  // Continuous 0 (For Him, default) -> 1 (For Her, camera turned right)
-  const cameraProgress = useMotionValue<number>(activeIndex);
-  // Subtle GPU translate3d studio depth parallax
-  const parallaxX = useMotionValue<number>(0);
-  const parallaxY = useMotionValue<number>(0);
-  const bgParallaxX = useTransform(parallaxX, (v) => v * -0.5);
-  const bgParallaxY = useTransform(parallaxY, (v) => v * -0.5);
+  const animControlsRef = useRef<ReturnType<typeof animate> | null>(null);
 
-  // Sync cameraProgress smoothly whenever activeIndex changes (auto-pan, click, or controlled prop)
+  // Continuous 0 (Homme, left) -> 1 (Femme, right)
+  const cameraProgress = useMotionValue<number>(activeIndex);
+
+  const runCameraTransition = (target: 0 | 1, duration: number) => {
+    animControlsRef.current?.stop();
+    animControlsRef.current = animate(cameraProgress, target, {
+      duration,
+      ease: [0.32, 0.72, 0, 1],
+    });
+  };
+
+  // Sync cameraProgress smoothly whenever activeIndex changes (auto-pan or controlled prop)
   useEffect(() => {
     if (dragStateRef.current.active) return;
-    const controls = animate(cameraProgress, activeIndex, {
-      duration: 1.15,
-      ease: [0.22, 1, 0.36, 1],
-    });
-    return () => controls.stop();
+    runCameraTransition(activeIndex, 0.9);
+    return () => {
+      animControlsRef.current?.stop();
+    };
   }, [activeIndex, cameraProgress]);
 
   // Continuous 10s ping-pong studio pan (left -> right -> left) paused while dragging or inspecting a piece
   useEffect(() => {
-    if (!autoPan || controlledIndex !== undefined || isDragging || activeCalloutKey !== null) {
+    if (!autoPan || controlledIndex !== undefined || isDragging || effectiveCalloutKey !== null) {
       return;
     }
     const prefersReduced =
@@ -101,62 +112,40 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
       setInternalIndex((prev) => (prev === 0 ? 1 : 0));
     }, 10000);
     return () => window.clearTimeout(timer);
-  }, [autoPan, controlledIndex, activeIndex, isDragging, activeCalloutKey]);
+  }, [autoPan, controlledIndex, activeIndex, isDragging, effectiveCalloutKey]);
+
+  const closeAllCallouts = () => {
+    clearHoverCloseTimer();
+    setPinnedCalloutKey(null);
+    setHoveredCalloutKey(null);
+  };
 
   const commitIndex = (next: 0 | 1) => {
-    setActiveCalloutKey(null);
+    closeAllCallouts();
+    const indexChanged = next !== activeIndex;
     if (controlledIndex === undefined) {
       setInternalIndex(next);
     }
     onIndexChange?.(next);
-    animate(cameraProgress, next, {
-      duration: 1.05,
-      ease: [0.22, 1, 0.36, 1],
-    });
+    // If snapping back to the same index after a partial swipe, animate back smoothly;
+    // otherwise the activeIndex effect handles the single smooth transition with zero overlap.
+    if (!indexChanged) {
+      runCameraTransition(next, 0.55);
+    }
   };
 
-  // Seamless studio-matched cyclorama pan + refined luminous focus-pull crossfade
-  const maleX = useTransform(cameraProgress, [0, 0.5, 1], ['0%', '-28%', '-54%']);
-  const maleRotateY = useTransform(cameraProgress, [0, 0.5, 1], [0, -10, -18]);
-  const maleScale = useTransform(cameraProgress, [0, 0.5, 1], [1, 0.982, 0.96]);
-  const maleOpacity = useTransform(cameraProgress, [0, 0.22, 0.5, 0.82, 1], [1, 0.96, 0.54, 0.12, 0]);
-  const maleFilter = useTransform(
-    cameraProgress,
-    [0, 0.18, 0.5, 0.84, 1],
-    [
-      'blur(0px)',
-      'blur(1px)',
-      'blur(4.5px)',
-      'blur(7px)',
-      'blur(9px)',
-    ]
-  );
-  const maleOverlayOpacity = useTransform(cameraProgress, [0, 0.5, 1], [0, 0.16, 0.28]);
+  // Pure GPU-composited side-by-side studio cyclorama glide (transform + opacity ONLY, 60/120fps)
+  const maleX = useTransform(cameraProgress, [0, 1], ['0%', '-100%']);
+  const maleScale = useTransform(cameraProgress, [0, 0.5, 1], [1, 0.985, 0.97]);
+  const maleOpacity = useTransform(cameraProgress, [0, 0.75, 1], [1, 0.85, 0.4]);
 
-  const femaleX = useTransform(cameraProgress, [0, 0.5, 1], ['54%', '28%', '0%']);
-  const femaleRotateY = useTransform(cameraProgress, [0, 0.5, 1], [18, 10, 0]);
-  const femaleScale = useTransform(cameraProgress, [0, 0.5, 1], [0.96, 0.982, 1]);
-  const femaleOpacity = useTransform(cameraProgress, [0, 0.18, 0.5, 0.78, 1], [0, 0.12, 0.54, 0.96, 1]);
-  const femaleFilter = useTransform(
-    cameraProgress,
-    [0, 0.16, 0.5, 0.82, 1],
-    [
-      'blur(9px)',
-      'blur(7px)',
-      'blur(4.5px)',
-      'blur(1px)',
-      'blur(0px)',
-    ]
-  );
-  const femaleOverlayOpacity = useTransform(cameraProgress, [0, 0.5, 1], [0.28, 0.16, 0]);
+  const femaleX = useTransform(cameraProgress, [0, 1], ['100%', '0%']);
+  const femaleScale = useTransform(cameraProgress, [0, 0.5, 1], [0.97, 0.985, 1]);
+  const femaleOpacity = useTransform(cameraProgress, [0, 0.25, 1], [0.4, 0.85, 1]);
 
-  // Luminous studio backdrop sweep matching the exact #DDE1E6 cyclorama wall
-  const lightSweepX = useTransform(cameraProgress, [0, 1], ['14%', '-14%']);
-  const seamFeatherOpacity = useTransform(cameraProgress, [0, 0.18, 0.5, 0.82, 1], [0, 0.85, 1, 0.85, 0]);
-
-  // Callout labels gently vanish while turning camera, crisp when locked on subject
-  const maleUiOpacity = useTransform(cameraProgress, [0, 0.16], [1, 0]);
-  const femaleUiOpacity = useTransform(cameraProgress, [0.84, 1], [0, 1]);
+  // Callout labels gently vanish as soon as the glide begins, crisp when locked on subject
+  const maleUiOpacity = useTransform(cameraProgress, [0, 0.14], [1, 0]);
+  const femaleUiOpacity = useTransform(cameraProgress, [0.86, 1], [0, 1]);
 
   const clearHoverCloseTimer = () => {
     if (hoverCloseTimer.current !== null) {
@@ -168,8 +157,8 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
   const scheduleHoverClose = () => {
     clearHoverCloseTimer();
     hoverCloseTimer.current = window.setTimeout(() => {
-      setActiveCalloutKey(null);
-    }, 190);
+      setHoveredCalloutKey(null);
+    }, 320);
   };
 
   useEffect(() => {
@@ -178,16 +167,20 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
 
   // Close active piece popover when clicking anywhere outside the card or callout triggers
   useEffect(() => {
-    if (!activeCalloutKey) return;
+    if (!effectiveCalloutKey) return;
     const handleOutsidePointerDown = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
       if (target.closest('[data-callout-card="true"]')) return;
       if (target.closest('[data-callout-trigger="true"]')) return;
-      setActiveCalloutKey(null);
+      setPinnedCalloutKey(null);
+      setHoveredCalloutKey(null);
     };
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setActiveCalloutKey(null);
+      if (e.key === 'Escape') {
+        setPinnedCalloutKey(null);
+        setHoveredCalloutKey(null);
+      }
     };
     document.addEventListener('pointerdown', handleOutsidePointerDown);
     window.addEventListener('keydown', handleKeyDown);
@@ -195,7 +188,7 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
       document.removeEventListener('pointerdown', handleOutsidePointerDown);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [activeCalloutKey]);
+  }, [effectiveCalloutKey]);
 
   useEffect(() => {
     setImgErrors((prev) => ({ ...prev, male: false }));
@@ -223,15 +216,6 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    // Subtle GPU depth parallax on desktop hover (never interferes with horizontal camera drag)
-    if (e.pointerType === 'mouse' && stageRef.current && !dragStateRef.current.active) {
-      const rect = stageRef.current.getBoundingClientRect();
-      const normX = (e.clientX - rect.left) / rect.width - 0.5;
-      const normY = (e.clientY - rect.top) / rect.height - 0.5;
-      parallaxX.set(normX * 10);
-      parallaxY.set(normY * 8);
-    }
-
     const drag = dragStateRef.current;
     if (!drag.active || drag.pointerId !== e.pointerId) return;
 
@@ -248,8 +232,9 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
       }
       drag.lockedAxis = 'x';
       drag.hasMoved = true;
+      animControlsRef.current?.stop();
       setIsDragging(true);
-      setActiveCalloutKey(null);
+      closeAllCallouts();
       try {
         e.currentTarget.setPointerCapture(e.pointerId);
       } catch {
@@ -258,8 +243,8 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
     }
 
     const width = stageRef.current?.clientWidth || 380;
-    // Swiping left (dx < 0) pans camera right toward Her (0 -> 1); swiping right pans back to Him (1 -> 0)
-    const nextProgress = Math.min(1, Math.max(0, drag.startProgress - dx / (width * 0.72)));
+    // 1:1 natural swipe tracking across the frame width
+    const nextProgress = Math.min(1, Math.max(0, drag.startProgress - dx / width));
     cameraProgress.set(nextProgress);
   };
 
@@ -269,10 +254,12 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
 
     const dx = e.clientX - drag.startX;
     const current = cameraProgress.get();
+    const moved = drag.hasMoved;
     drag.active = false;
     drag.pointerId = null;
+    drag.hasMoved = false;
 
-    if (drag.hasMoved) {
+    if (moved) {
       setIsDragging(false);
       let target: 0 | 1 = activeIndex;
       if (activeIndex === 0) {
@@ -390,10 +377,14 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
     [femaleOutfitProducts]
   );
 
+  const maleTitle = heroMannequin.title?.trim() || 'Ligne Urbaine · Homme';
+  const femaleTitle = femaleLook?.title?.trim() || 'Ligne Architecture · Femme';
+  const currentOutfitTitle = activeIndex === 0 ? maleTitle : femaleTitle;
+
   const activeCallout = useMemo(() => {
     const currentCallouts = activeIndex === 0 ? maleCallouts : femaleCallouts;
-    return currentCallouts.find((c) => c.key === activeCalloutKey) || null;
-  }, [activeIndex, maleCallouts, femaleCallouts, activeCalloutKey]);
+    return currentCallouts.find((c) => c.key === effectiveCalloutKey) || null;
+  }, [activeIndex, maleCallouts, femaleCallouts, effectiveCalloutKey]);
 
   // Safe placement inside the 3:4 frame — clears the bottom full-outfit button cleanly
   const getPopoverPlacementClass = (callout: MannequinCallout): string => {
@@ -409,6 +400,13 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
       return `top-4 ${horizontal}`;
     }
     return `top-[34%] ${horizontal}`;
+  };
+
+  const handleCalloutTriggerClick = (e: React.MouseEvent, key: string) => {
+    e.stopPropagation();
+    clearHoverCloseTimer();
+    setHoveredCalloutKey(null);
+    setPinnedCalloutKey((prev) => (prev === key ? null : key));
   };
 
   const renderCalloutsLayer = (
@@ -430,7 +428,7 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
         className="absolute inset-0 w-full h-full pointer-events-none"
       >
         {callouts.map((callout) => {
-          const isFocused = activeCalloutKey === callout.key;
+          const isFocused = effectiveCalloutKey === callout.key;
           return (
             <polyline
               key={callout.key}
@@ -446,25 +444,30 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
 
       {/* Anchor Dots + Offset Indexation Labels */}
       {callouts.map((callout) => {
-        const isFocused = activeCalloutKey === callout.key;
+        const isFocused = effectiveCalloutKey === callout.key;
         return (
           <React.Fragment key={callout.key}>
             <button
               type="button"
               data-callout-trigger="true"
               style={{ top: `${callout.anchorY}%`, left: `${callout.anchorX}%` }}
-              onMouseEnter={() => {
-                clearHoverCloseTimer();
-                setActiveCalloutKey(callout.key);
-              }}
-              onMouseLeave={scheduleHoverClose}
-              onClick={(e) => {
+              onPointerDown={(e) => {
                 e.stopPropagation();
-                clearHoverCloseTimer();
-                setActiveCalloutKey((prev) => (prev === callout.key ? null : callout.key));
+                dragStateRef.current.hasMoved = false;
               }}
+              onPointerEnter={(e) => {
+                if (e.pointerType !== 'mouse') return;
+                clearHoverCloseTimer();
+                if (!pinnedCalloutKey) setHoveredCalloutKey(callout.key);
+              }}
+              onPointerLeave={(e) => {
+                if (e.pointerType !== 'mouse') return;
+                scheduleHoverClose();
+              }}
+              onClick={(e) => handleCalloutTriggerClick(e, callout.key)}
               aria-label={`Afficher ${callout.role} : ${callout.product.name}`}
-              className="ios-no-scale absolute -translate-x-1/2 -translate-y-1/2 z-20 p-2.5 group cursor-pointer"
+              aria-expanded={isFocused}
+              className="ios-no-scale absolute -translate-x-1/2 -translate-y-1/2 z-30 p-3 group cursor-pointer"
             >
               <span
                 className={`block w-3 h-3 rounded-full border-[1.5px] shadow-sm lign-transition ${
@@ -479,23 +482,27 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
               type="button"
               data-callout-trigger="true"
               style={{ top: `${callout.labelY}%`, left: `${callout.labelX}%` }}
-              onMouseEnter={() => {
-                clearHoverCloseTimer();
-                setActiveCalloutKey(callout.key);
-              }}
-              onMouseLeave={scheduleHoverClose}
-              onClick={(e) => {
+              onPointerDown={(e) => {
                 e.stopPropagation();
-                clearHoverCloseTimer();
-                setActiveCalloutKey((prev) => (prev === callout.key ? null : callout.key));
+                dragStateRef.current.hasMoved = false;
               }}
+              onPointerEnter={(e) => {
+                if (e.pointerType !== 'mouse') return;
+                clearHoverCloseTimer();
+                if (!pinnedCalloutKey) setHoveredCalloutKey(callout.key);
+              }}
+              onPointerLeave={(e) => {
+                if (e.pointerType !== 'mouse') return;
+                scheduleHoverClose();
+              }}
+              onClick={(e) => handleCalloutTriggerClick(e, callout.key)}
               aria-expanded={isFocused}
-              className={`ios-no-scale absolute -translate-x-1/2 -translate-y-1/2 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border backdrop-blur-md font-mono-tabular font-semibold tracking-tight shadow-[0_4px_14px_rgba(20,33,61,0.12)] lign-transition whitespace-nowrap cursor-pointer ${
+              className={`ios-no-scale absolute -translate-x-1/2 -translate-y-1/2 z-30 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border font-mono-tabular font-semibold tracking-tight shadow-[0_4px_14px_rgba(20,33,61,0.12)] lign-transition whitespace-nowrap cursor-pointer ${
                 compactPreview ? 'text-[9px]' : 'text-[10px] sm:text-[11px]'
               } ${
                 isFocused
                   ? 'bg-[#14213D] text-[#F5F1E8] border-[#14213D]'
-                  : 'bg-[#F7F2EA]/88 text-[#14213D] border-white/75 hover:bg-[#14213D] hover:text-[#F5F1E8] hover:border-[#14213D]'
+                  : 'bg-[#F7F2EA]/95 text-[#14213D] border-white/85 hover:bg-[#14213D] hover:text-[#F5F1E8] hover:border-[#14213D]'
               }`}
             >
               <span className="opacity-65">{callout.index}</span>
@@ -508,295 +515,305 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
   );
 
   return (
-    <div
-      ref={stageRef}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={finishDrag}
-      onPointerCancel={finishDrag}
-      onWheel={handleWheel}
-      onMouseLeave={() => {
-        scheduleHoverClose();
-        animate(parallaxX, 0, { duration: 0.45, ease: [0.22, 1, 0.36, 1] });
-        animate(parallaxY, 0, { duration: 0.45, ease: [0.22, 1, 0.36, 1] });
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          setActiveCalloutKey(null);
-        }
-      }}
-      className={`relative ${
-        onBuyFullOutfit && !compactPreview ? 'aspect-[3/4.3]' : 'aspect-[3/4]'
-      } w-full rounded-[28px] border border-white/65 bg-[#DDE1E6] shadow-[0_20px_50px_-14px_rgba(20,33,61,0.16),0_2px_6px_rgba(20,33,61,0.05)] select-none touch-pan-y ${
-        isDragging ? 'cursor-grabbing' : 'cursor-grab'
-      }`}
-    >
-      {/* CLIPPED 3D CAMERA PAN VIEWPORT — EXACT MATCHED STUDIO CYCLORAMA BACKDROP */}
-      <div
-        className="relative w-full h-full rounded-[27px] overflow-hidden bg-gradient-to-b from-[#DFE3E8] via-[#DDE1E6] to-[#D7DCE1]"
-        style={{ perspective: '1250px', perspectiveOrigin: '50% 48%' }}
-      >
-        {/* Continuous Shared Studio Cyclorama Ambient Backdrop matching both photos */}
-        <motion.div
-          aria-hidden="true"
-          style={{ x: lightSweepX, translateX: bgParallaxX, translateY: bgParallaxY }}
-          className="absolute inset-y-0 -inset-x-1/4 pointer-events-none bg-[radial-gradient(ellipse_at_50%_36%,rgba(248,250,252,0.5)_0%,rgba(221,225,230,0.12)_58%,rgba(211,216,222,0.22)_100%)]"
-        />
-
-        {/* 01 · MANNEQUIN HOMME (DEFAULT CENTER CAMERA TARGET) */}
-        <motion.div
-          style={{
-            x: maleX,
-            rotateY: maleRotateY,
-            scale: maleScale,
-            opacity: maleOpacity,
-            transformOrigin: 'center center',
-            transformStyle: 'preserve-3d',
-          }}
-          className="absolute inset-0 w-full h-full will-change-[transform,opacity]"
-          onClick={() => {
-            if (!dragStateRef.current.hasMoved) setActiveCalloutKey(null);
-          }}
-        >
-          {/* Portrait Photo + Callouts Area (leaves bottom 48px clear so shoes are 100% visible above the outfit button) */}
-          <div
-            className={`absolute inset-x-0 top-0 ${
-              onBuyFullOutfit && !compactPreview ? 'bottom-[48px]' : 'bottom-0'
-            }`}
-          >
-            {!imgErrors.male ? (
-              <motion.img
-                src={heroMannequin.image || HERO_IMAGE}
-                alt="Mannequin Homme LIGN — Surchemise coton lourd, pantalon tailleur double pli, montre chronographe acier et derby cuir grainé"
-                draggable={false}
-                referrerPolicy="no-referrer"
-                style={{ filter: maleFilter }}
-                onError={() => setImgErrors((prev) => ({ ...prev, male: true }))}
-                className={`w-full h-full object-cover object-center will-change-[filter] ${
-                  activeIndex === 0 && !isDragging ? 'lign-mannequin-poise' : ''
-                }`}
-              />
-            ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center p-8 text-[#3A4966]">
-                <LignWordmark size="lg" />
-                <p className="text-xs font-mono-tabular mt-4">STUDIO ABIDJAN</p>
-              </div>
-            )}
-
-            {/* Seamless studio floor fade into the #DDE1E6 bottom strip */}
-            {onBuyFullOutfit && !compactPreview && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[#DDE1E6] to-transparent"
-              />
-            )}
-
-            {renderCalloutsLayer(maleCallouts, activeIndex === 0, maleUiOpacity)}
-          </div>
-
-          {/* Studio-matched cyclorama veil during pan (same #DDE1E6 tone, zero muddy shadow) */}
-          <motion.div
-            aria-hidden="true"
-            style={{ opacity: maleOverlayOpacity }}
-            className="absolute inset-0 pointer-events-none bg-gradient-to-l from-[#DDE1E6]/85 via-[#DDE1E6]/20 to-transparent"
-          />
-
-          {/* Seamless cyclorama edge feather matching #DDE1E6 studio backdrop */}
-          <motion.div
-            aria-hidden="true"
-            style={{ opacity: seamFeatherOpacity }}
-            className="absolute inset-y-0 right-0 w-24 pointer-events-none bg-gradient-to-l from-[#DDE1E6] via-[#DDE1E6]/75 to-transparent"
-          />
-
-          {/* Compact Streetwear Full-Outfit Button — Mannequin Homme (sits neatly below shoes) */}
-          {onBuyFullOutfit && !compactPreview && maleOutfitProducts.length > 0 && (
-            <motion.div
-              style={{ opacity: maleUiOpacity }}
-              className={`absolute bottom-2 inset-x-3 z-20 flex justify-center ${
-                activeIndex === 0 && !isDragging ? 'pointer-events-auto' : 'pointer-events-none'
-              }`}
+    <div className="w-full">
+      {/* Editorial Header Above the Portrait Frame — 100% Clear of the Mannequin's Head */}
+      <div className="w-full flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-2.5 px-1 min-h-[20px]">
+        {sectionHeading && (
+          <h2 className="text-xs sm:text-[13px] font-extrabold uppercase tracking-[0.14em] text-[#14213D]/65 shrink-0">
+            {sectionHeading}
+          </h2>
+        )}
+        <div className={`min-w-0 flex-1 flex ${sectionHeading ? 'justify-end' : 'justify-start'}`}>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.p
+              key={`${activeIndex}-${currentOutfitTitle}`}
+              initial={{ opacity: 0, y: 3 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -3 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="text-xs sm:text-[13.5px] font-extrabold tracking-tight text-[#14213D] truncate"
+              title={currentOutfitTitle}
             >
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onBuyFullOutfit(maleOutfitProducts, 'Outfit Homme');
-                }}
-                className="inline-flex items-center justify-center gap-2 min-h-[34px] px-4 py-1.5 rounded-full bg-[#14213D] hover:bg-[#0D172B] text-[#F5F1E8] border border-white/15 shadow-[0_6px_16px_-4px_rgba(13,23,43,0.35)] text-[11px] sm:text-xs font-semibold lign-transition cursor-pointer whitespace-nowrap"
-              >
-                <ShoppingBag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.85} />
-                <span>Ce Outfit est à</span>
-                <span className="font-mono-tabular font-bold text-[#EFE8DC]">
-                  {formatFCFA(maleOutfitTotal)}
-                </span>
-              </button>
-            </motion.div>
-          )}
-        </motion.div>
-
-        {/* 02 · MANNEQUIN FEMME MÉTISSE (STANDING TO THE RIGHT — REVEALED AS CAMERA TURNS RIGHT) */}
-        <motion.div
-          style={{
-            x: femaleX,
-            rotateY: femaleRotateY,
-            scale: femaleScale,
-            opacity: femaleOpacity,
-            transformOrigin: 'center center',
-            transformStyle: 'preserve-3d',
-          }}
-          className="absolute inset-0 w-full h-full will-change-[transform,opacity]"
-          onClick={() => {
-            if (!dragStateRef.current.hasMoved) setActiveCalloutKey(null);
-          }}
-        >
-          {/* Portrait Photo + Callouts Area (leaves bottom 48px clear so shoes are 100% visible above the outfit button) */}
-          <div
-            className={`absolute inset-x-0 top-0 ${
-              onBuyFullOutfit && !compactPreview ? 'bottom-[48px]' : 'bottom-0'
-            }`}
-          >
-            {!imgErrors.female ? (
-              <motion.img
-                src={femaleLook?.image || HERO_FEMALE_IMAGE}
-                alt="Mannequin Femme LIGN — Look complet studio Abidjan"
-                draggable={false}
-                decoding="async"
-                referrerPolicy="no-referrer"
-                style={{ filter: femaleFilter }}
-                onError={() => setImgErrors((prev) => ({ ...prev, female: true }))}
-                className={`w-full h-full object-cover object-center will-change-[filter] ${
-                  activeIndex === 1 && !isDragging ? 'lign-mannequin-poise' : ''
-                }`}
-              />
-            ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center p-8 text-[#3A4966]">
-                <LignWordmark size="lg" />
-                <p className="text-xs font-mono-tabular mt-4">STUDIO ABIDJAN</p>
-              </div>
-            )}
-
-            {/* Seamless studio floor fade into the #DDE1E6 bottom strip */}
-            {onBuyFullOutfit && !compactPreview && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[#DDE1E6] to-transparent"
-              />
-            )}
-
-            {renderCalloutsLayer(femaleCallouts, activeIndex === 1, femaleUiOpacity)}
-          </div>
-
-          {/* Studio-matched cyclorama veil before camera locks onto Her */}
-          <motion.div
-            aria-hidden="true"
-            style={{ opacity: femaleOverlayOpacity }}
-            className="absolute inset-0 pointer-events-none bg-gradient-to-r from-[#DDE1E6]/85 via-[#DDE1E6]/20 to-transparent"
-          />
-
-          {/* Seamless cyclorama edge feather matching #DDE1E6 studio backdrop */}
-          <motion.div
-            aria-hidden="true"
-            style={{ opacity: seamFeatherOpacity }}
-            className="absolute inset-y-0 left-0 w-24 pointer-events-none bg-gradient-to-r from-[#DDE1E6] via-[#DDE1E6]/75 to-transparent"
-          />
-
-          {/* Compact Streetwear Full-Outfit Button — Mannequin Femme (sits neatly below shoes) */}
-          {onBuyFullOutfit && !compactPreview && femaleOutfitProducts.length > 0 && (
-            <motion.div
-              style={{ opacity: femaleUiOpacity }}
-              className={`absolute bottom-2 inset-x-3 z-20 flex justify-center ${
-                activeIndex === 1 && !isDragging ? 'pointer-events-auto' : 'pointer-events-none'
-              }`}
-            >
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onBuyFullOutfit(femaleOutfitProducts, 'Outfit Femme');
-                }}
-                className="inline-flex items-center justify-center gap-2 min-h-[34px] px-4 py-1.5 rounded-full bg-[#14213D] hover:bg-[#0D172B] text-[#F5F1E8] border border-white/15 shadow-[0_6px_16px_-4px_rgba(13,23,43,0.35)] text-[11px] sm:text-xs font-semibold lign-transition cursor-pointer whitespace-nowrap"
-              >
-                <ShoppingBag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.85} />
-                <span>Ce Outfit est à</span>
-                <span className="font-mono-tabular font-bold text-[#EFE8DC]">
-                  {formatFCFA(femaleOutfitTotal)}
-                </span>
-              </button>
-            </motion.div>
-          )}
-        </motion.div>
+              {currentOutfitTitle}
+            </motion.p>
+          </AnimatePresence>
+        </div>
       </div>
 
-      {/* FLOATING HOVER / CLICK ARTICLE INFO CARD — 100% VISIBLE FOR TOP, MID & BOTTOM ITEMS */}
-      <AnimatePresence>
-        {activeCallout && !isDragging && (
+      <div
+        ref={stageRef}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={finishDrag}
+        onPointerCancel={finishDrag}
+        onWheel={handleWheel}
+        onPointerLeave={(e) => {
+          if (e.pointerType === 'mouse') {
+            scheduleHoverClose();
+          }
+        }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) {
+            closeAllCallouts();
+          }
+        }}
+        className={`relative ${
+          onBuyFullOutfit && !compactPreview ? 'aspect-[3/4.3]' : 'aspect-[3/4]'
+        } w-full rounded-[28px] border border-white/65 bg-[#DDE1E6] shadow-[0_20px_50px_-14px_rgba(20,33,61,0.16),0_2px_6px_rgba(20,33,61,0.05)] select-none touch-pan-y ${
+          isDragging ? 'cursor-grabbing' : 'cursor-grab'
+        }`}
+      >
+        {/* CLIPPED GPU-ACCELERATED CYCLORAMA VIEWPORT — SILKY 60/120FPS GLIDE */}
+        <div className="relative w-full h-full rounded-[27px] overflow-hidden bg-gradient-to-b from-[#DFE3E8] via-[#DDE1E6] to-[#D7DCE1]">
+          {/* 01 · MANNEQUIN HOMME (LEFT CYCLORAMA POSITION) */}
           <motion.div
-            key={activeCallout.key}
-            data-callout-card="true"
-            initial={{ opacity: 0, y: 6, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 4, scale: 0.97 }}
-            transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
-            onMouseEnter={clearHoverCloseTimer}
-            onMouseLeave={scheduleHoverClose}
-            onClick={(e) => e.stopPropagation()}
-            className={`absolute z-30 ios-glass-popover rounded-[20px] p-3.5 text-[#14213D] ${getPopoverPlacementClass(
-              activeCallout
-            )}`}
+            style={{
+              x: maleX,
+              scale: maleScale,
+              opacity: maleOpacity,
+              backfaceVisibility: 'hidden',
+              WebkitBackfaceVisibility: 'hidden',
+            }}
+            className={`absolute inset-0 w-full h-full will-change-transform ${
+              activeIndex === 0 ? 'z-20 pointer-events-auto' : 'z-10 pointer-events-none'
+            }`}
+            onClick={() => {
+              if (!dragStateRef.current.hasMoved) closeAllCallouts();
+            }}
           >
-            <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#14213D]/10">
-              <span className="font-mono-tabular text-[10px] font-bold uppercase text-[#3A4966] truncate">
-                {activeCallout.index} · {activeCallout.role} · #{activeCallout.product.sku}
-              </span>
-              <button
-                type="button"
-                onClick={() => setActiveCalloutKey(null)}
-                aria-label="Fermer l’aperçu"
-                className="w-6 h-6 inline-flex items-center justify-center rounded-full bg-[#14213D]/[0.07] text-[#3A4966] hover:text-[#14213D] shrink-0 lign-transition"
-              >
-                <X className="w-3.5 h-3.5" strokeWidth={1.75} />
-              </button>
+            {/* Portrait Photo + Callouts Area (leaves bottom 48px clear so shoes are 100% visible above the outfit button) */}
+            <div
+              className={`absolute inset-x-0 top-0 ${
+                onBuyFullOutfit && !compactPreview ? 'bottom-[48px]' : 'bottom-0'
+              }`}
+            >
+              {!imgErrors.male ? (
+                <img
+                  src={heroMannequin.image || HERO_IMAGE}
+                  alt="Mannequin Homme LIGN — Surchemise coton lourd, pantalon tailleur double pli, montre chronographe acier et derby cuir grainé"
+                  draggable={false}
+                  loading="eager"
+                  decoding="sync"
+                  referrerPolicy="no-referrer"
+                  onError={() => setImgErrors((prev) => ({ ...prev, male: true }))}
+                  className="w-full h-full object-cover object-center"
+                />
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center p-8 text-[#3A4966]">
+                  <LignWordmark size="lg" />
+                  <p className="text-xs font-mono-tabular mt-4">STUDIO ABIDJAN</p>
+                </div>
+              )}
+
+              {/* Seamless studio floor fade into the #DDE1E6 bottom strip */}
+              {onBuyFullOutfit && !compactPreview && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[#DDE1E6] to-transparent"
+                />
+              )}
+
+              {renderCalloutsLayer(maleCallouts, activeIndex === 0, maleUiOpacity)}
             </div>
 
-            <div className="flex items-center gap-3 py-2.5">
-              <img
-                src={activeCallout.product.image}
-                alt={activeCallout.product.name}
-                referrerPolicy="no-referrer"
-                className="w-12 h-14 object-cover papier-mache-card rounded-[12px] border border-[#14213D]/10 shrink-0"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-[#14213D] leading-snug line-clamp-2">
-                  {activeCallout.product.name}
-                </p>
-                <p className="font-mono-tabular text-xs font-bold text-[#15803D] mt-1">
-                  {formatFCFA(activeCallout.product.priceFcfa)} NET
-                </p>
-                <p className="text-[10px] font-medium text-[#15803D] mt-0.5">
-                  {activeCallout.product.eligibleTryOn3070
-                    ? 'Essai 30/70 · Livraison offerte'
-                    : 'Livraison offerte · Grand Abidjan'}
-                </p>
-              </div>
-            </div>
-
-            {onSelectProduct && (
-              <button
-                type="button"
-                onClick={() => {
-                  const chosen = activeCallout.product;
-                  setActiveCalloutKey(null);
-                  onSelectProduct(chosen);
-                }}
-                className="w-full py-2.5 px-3 bg-[#14213D] hover:bg-[#0D172B] text-[#F5F1E8] text-[11px] font-semibold rounded-[12px] shadow-sm inline-flex items-center justify-center gap-1.5 lign-transition"
+            {/* Compact Streetwear Full-Outfit Button — Mannequin Homme (sits neatly below shoes) */}
+            {onBuyFullOutfit && !compactPreview && maleOutfitProducts.length > 0 && (
+              <motion.div
+                style={{ opacity: maleUiOpacity }}
+                className={`absolute bottom-2 inset-x-3 z-30 flex justify-center ${
+                  activeIndex === 0 && !isDragging ? 'pointer-events-auto' : 'pointer-events-none'
+                }`}
               >
-                <span>Voir la pièce</span>
-                <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
-              </button>
+                <button
+                  type="button"
+                  onPointerDown={(e) => {
+                    e.stopPropagation();
+                    dragStateRef.current.hasMoved = false;
+                  }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    closeAllCallouts();
+                    onBuyFullOutfit(maleOutfitProducts, maleTitle);
+                  }}
+                  className="inline-flex items-center justify-center gap-2 min-h-[34px] px-4 py-1.5 rounded-full bg-[#14213D] hover:bg-[#0D172B] text-[#F5F1E8] border border-white/15 shadow-[0_6px_16px_-4px_rgba(13,23,43,0.35)] text-[11px] sm:text-xs font-semibold lign-transition cursor-pointer whitespace-nowrap"
+                >
+                  <ShoppingBag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.85} />
+                  <span>Ce Outfit est à</span>
+                  <span className="font-mono-tabular font-bold text-[#EFE8DC]">
+                    {formatFCFA(maleOutfitTotal)}
+                  </span>
+                </button>
+              </motion.div>
             )}
           </motion.div>
-        )}
-      </AnimatePresence>
+
+          {/* 02 · MANNEQUIN FEMME MÉTISSE (RIGHT CYCLORAMA POSITION) */}
+          <motion.div
+            style={{
+              x: femaleX,
+              scale: femaleScale,
+              opacity: femaleOpacity,
+              backfaceVisibility: 'hidden',
+              WebkitBackfaceVisibility: 'hidden',
+            }}
+            className={`absolute inset-0 w-full h-full will-change-transform ${
+              activeIndex === 1 ? 'z-20 pointer-events-auto' : 'z-10 pointer-events-none'
+            }`}
+            onClick={() => {
+              if (!dragStateRef.current.hasMoved) closeAllCallouts();
+            }}
+          >
+            {/* Portrait Photo + Callouts Area (leaves bottom 48px clear so shoes are 100% visible above the outfit button) */}
+            <div
+              className={`absolute inset-x-0 top-0 ${
+                onBuyFullOutfit && !compactPreview ? 'bottom-[48px]' : 'bottom-0'
+              }`}
+            >
+              {!imgErrors.female ? (
+                <img
+                  src={femaleLook?.image || HERO_FEMALE_IMAGE}
+                  alt="Mannequin Femme LIGN — Look complet studio Abidjan"
+                  draggable={false}
+                  loading="eager"
+                  decoding="sync"
+                  referrerPolicy="no-referrer"
+                  onError={() => setImgErrors((prev) => ({ ...prev, female: true }))}
+                  className="w-full h-full object-cover object-center"
+                />
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center p-8 text-[#3A4966]">
+                  <LignWordmark size="lg" />
+                  <p className="text-xs font-mono-tabular mt-4">STUDIO ABIDJAN</p>
+                </div>
+              )}
+
+              {/* Seamless studio floor fade into the #DDE1E6 bottom strip */}
+              {onBuyFullOutfit && !compactPreview && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[#DDE1E6] to-transparent"
+                />
+              )}
+
+              {renderCalloutsLayer(femaleCallouts, activeIndex === 1, femaleUiOpacity)}
+            </div>
+
+            {/* Compact Streetwear Full-Outfit Button — Mannequin Femme (sits neatly below shoes) */}
+            {onBuyFullOutfit && !compactPreview && femaleOutfitProducts.length > 0 && (
+              <motion.div
+                style={{ opacity: femaleUiOpacity }}
+                className={`absolute bottom-2 inset-x-3 z-30 flex justify-center ${
+                  activeIndex === 1 && !isDragging ? 'pointer-events-auto' : 'pointer-events-none'
+                }`}
+              >
+                <button
+                  type="button"
+                  onPointerDown={(e) => {
+                    e.stopPropagation();
+                    dragStateRef.current.hasMoved = false;
+                  }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    closeAllCallouts();
+                    onBuyFullOutfit(femaleOutfitProducts, femaleTitle);
+                  }}
+                  className="inline-flex items-center justify-center gap-2 min-h-[34px] px-4 py-1.5 rounded-full bg-[#14213D] hover:bg-[#0D172B] text-[#F5F1E8] border border-white/15 shadow-[0_6px_16px_-4px_rgba(13,23,43,0.35)] text-[11px] sm:text-xs font-semibold lign-transition cursor-pointer whitespace-nowrap"
+                >
+                  <ShoppingBag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.85} />
+                  <span>Ce Outfit est à</span>
+                  <span className="font-mono-tabular font-bold text-[#EFE8DC]">
+                    {formatFCFA(femaleOutfitTotal)}
+                  </span>
+                </button>
+              </motion.div>
+            )}
+          </motion.div>
+        </div>
+
+        {/* FLOATING HOVER / CLICK ARTICLE INFO CARD — 100% VISIBLE & INTERACTIVE */}
+        <AnimatePresence>
+          {activeCallout && !isDragging && (
+            <motion.div
+              key={activeCallout.key}
+              data-callout-card="true"
+              initial={{ opacity: 0, y: 6, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 4, scale: 0.97 }}
+              transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
+              onPointerDown={(e) => e.stopPropagation()}
+              onPointerEnter={(e) => {
+                if (e.pointerType !== 'mouse') return;
+                clearHoverCloseTimer();
+              }}
+              onPointerLeave={(e) => {
+                if (e.pointerType !== 'mouse') return;
+                scheduleHoverClose();
+              }}
+              onClick={(e) => e.stopPropagation()}
+              className={`absolute z-40 pointer-events-auto ios-glass-popover rounded-[20px] p-3.5 text-[#14213D] ${getPopoverPlacementClass(
+                activeCallout
+              )}`}
+            >
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#14213D]/10">
+                <span className="font-mono-tabular text-[10px] font-bold uppercase text-[#3A4966] truncate">
+                  {activeCallout.index} · {activeCallout.role} · #{activeCallout.product.sku}
+                </span>
+                <button
+                  type="button"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    closeAllCallouts();
+                  }}
+                  aria-label="Fermer l’aperçu"
+                  className="w-6 h-6 inline-flex items-center justify-center rounded-full bg-[#14213D]/[0.07] text-[#3A4966] hover:text-[#14213D] shrink-0 lign-transition cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" strokeWidth={1.75} />
+                </button>
+              </div>
+
+              <div className="flex items-center gap-3 py-2.5">
+                <img
+                  src={activeCallout.product.image}
+                  alt={activeCallout.product.name}
+                  referrerPolicy="no-referrer"
+                  className="w-12 h-14 object-cover papier-mache-card rounded-[12px] border border-[#14213D]/10 shrink-0"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold text-[#14213D] leading-snug line-clamp-2">
+                    {activeCallout.product.name}
+                  </p>
+                  <p className="font-mono-tabular text-xs font-bold text-[#15803D] mt-1">
+                    {formatFCFA(activeCallout.product.priceFcfa)} NET
+                  </p>
+                  <p className="text-[10px] font-medium text-[#15803D] mt-0.5">
+                    {activeCallout.product.eligibleTryOn3070
+                      ? 'Essai 30/70 · Livraison offerte'
+                      : 'Livraison offerte · Grand Abidjan'}
+                  </p>
+                </div>
+              </div>
+
+              {onSelectProduct && (
+                <button
+                  type="button"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const chosen = activeCallout.product;
+                    closeAllCallouts();
+                    onSelectProduct(chosen);
+                  }}
+                  className="w-full py-2.5 px-3 bg-[#14213D] hover:bg-[#0D172B] text-[#F5F1E8] text-[11px] font-semibold rounded-[12px] shadow-sm inline-flex items-center justify-center gap-1.5 lign-transition cursor-pointer"
+                >
+                  <span>Voir la pièce</span>
+                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+                </button>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 };

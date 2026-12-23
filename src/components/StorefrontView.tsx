@@ -336,14 +336,10 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
 
           {/* Editorial Portrait Column — Exposition Title + Dual Mannequin Stage */}
           <div className="md:col-span-6 order-2 flex flex-col justify-center max-w-[500px] w-full mx-auto md:ml-auto md:mr-0">
-            <div className="w-full flex items-baseline justify-between mb-2.5 px-1">
-              <h2 className="text-xs sm:text-[13px] font-extrabold uppercase tracking-[0.14em] text-[#14213D]">
-                Exposition
-              </h2>
-            </div>
             <HeroMannequinStage
               products={products}
               heroMannequin={heroMannequin}
+              sectionHeading="Exposition"
               onSelectProduct={openProductDetail}
               onBuyFullOutfit={onBuyFullOutfit}
             />

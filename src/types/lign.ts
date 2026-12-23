@@ -211,6 +211,7 @@ export interface Order {
 }
 
 export interface FemaleMannequinLook {
+  title?: string;
   image: string;
   topProductId: string;
   bottomProductId: string;
@@ -219,6 +220,7 @@ export interface FemaleMannequinLook {
 }
 
 export interface HeroMannequinLook {
+  title?: string;
   image: string;
   topProductId: string;
   bottomProductId: string;
