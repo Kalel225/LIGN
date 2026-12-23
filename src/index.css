@@ -15,23 +15,34 @@
   --lign-security-light: #B45309;
   --lign-alert-red: #DC2626;
 
+  /* Native iOS Radii & Elevation Tokens */
+  --ios-radius-sm: 10px;
+  --ios-radius-md: 14px;
+  --ios-radius-lg: 20px;
+  --ios-radius-xl: 26px;
+  --ios-hairline: rgba(20, 33, 61, 0.09);
+  --ios-specular: rgba(255, 255, 255, 0.62);
+  --ios-shadow-card: 0 1px 2px rgba(20, 33, 61, 0.04), 0 8px 24px -8px rgba(20, 33, 61, 0.10);
+  --ios-shadow-sheet: 0 24px 60px -12px rgba(13, 23, 43, 0.28), 0 4px 16px -4px rgba(13, 23, 43, 0.12);
+  --ios-shadow-popover: 0 18px 42px -10px rgba(13, 23, 43, 0.22), 0 2px 8px rgba(13, 23, 43, 0.08);
+
   /* Typography Families */
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Fluid Type Scale */
-  --text-hero: clamp(1.85rem, 1.35rem + 2.2vw, 3.05rem);
-  --text-h1: clamp(1.35rem, 1.05rem + 1.15vw, 1.85rem);
+  --text-hero: clamp(1.9rem, 1.38rem + 2.2vw, 3.05rem);
+  --text-h1: clamp(1.38rem, 1.08rem + 1.15vw, 1.88rem);
   --text-h2: clamp(1.08rem, 0.95rem + 0.55vw, 1.32rem);
   --text-body: clamp(0.875rem, 0.84rem + 0.14vw, 0.9375rem);
   --text-caption: clamp(0.69rem, 0.65rem + 0.14vw, 0.75rem);
   --text-price: clamp(0.95rem, 0.85rem + 0.45vw, 1.18rem);
   --text-otp: clamp(2rem, 1.75rem + 1.1vw, 2.75rem);
 
-  /* Motion */
-  --lign-ease: cubic-bezier(0.2, 0.0, 0.0, 1.0);
-  --lign-fast: 150ms;
-  --lign-normal: 220ms;
+  /* Native iOS Spring-Settling Motion */
+  --lign-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --lign-fast: 160ms;
+  --lign-normal: 240ms;
 }
 
 /* Authentic tactile papier-mâché beige paper pulp & fiber relief texture */
@@ -44,19 +55,165 @@
 }
 
 .papier-mache-surface {
-  background-color: #EFE8DC;
+  background-color: #F3EDE3;
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280' viewBox='0 0 280 280'%3E%3Cfilter id='pulpS' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.038' numOctaves='3' seed='11' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23fdfbf6' surfaceScale='2.1' result='light'%3E%3CfeDistantLight azimuth='45' elevation='62'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='280' height='280' filter='url(%23pulpS)' opacity='0.28'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='fibS'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.55' numOctaves='2' seed='5'/%3E%3CfeColorMatrix type='matrix' values='0.35 0 0 0 0.25  0.30 0 0 0 0.20  0.20 0 0 0 0.12  0 0 0 0.095 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23fibS)'/%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280' viewBox='0 0 280 280'%3E%3Cfilter id='pulpS' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.038' numOctaves='3' seed='11' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23fdfbf6' surfaceScale='2.0' result='light'%3E%3CfeDistantLight azimuth='45' elevation='62'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='280' height='280' filter='url(%23pulpS)' opacity='0.24'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='fibS'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.55' numOctaves='2' seed='5'/%3E%3CfeColorMatrix type='matrix' values='0.35 0 0 0 0.25  0.30 0 0 0 0.20  0.20 0 0 0 0.12  0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23fibS)'/%3E%3C/svg%3E");
   background-size: 280px 280px, 160px 160px;
 }
 
 .papier-mache-card {
-  background-color: #DDD3C2;
+  background-color: #E2D8C8;
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cfilter id='pulpC' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04' numOctaves='4' seed='3' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23f7f0e4' surfaceScale='2.4' result='light'%3E%3CfeDistantLight azimuth='50' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23pulpC)' opacity='0.30'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='fibC'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.52' numOctaves='2' seed='9'/%3E%3CfeColorMatrix type='matrix' values='0.36 0 0 0 0.23  0.30 0 0 0 0.18  0.20 0 0 0 0.11  0 0 0 0.11 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23fibC)'/%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cfilter id='pulpC' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04' numOctaves='4' seed='3' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23f7f0e4' surfaceScale='2.2' result='light'%3E%3CfeDistantLight azimuth='50' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23pulpC)' opacity='0.26'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='fibC'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.52' numOctaves='2' seed='9'/%3E%3CfeColorMatrix type='matrix' values='0.36 0 0 0 0.23  0.30 0 0 0 0.18  0.20 0 0 0 0.11  0 0 0 0.095 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23fibC)'/%3E%3C/svg%3E");
   background-size: 260px 260px, 160px 160px;
+}
+
+/* ==========================================================================
+   NATIVE iOS VIBRANCY, GLASS MATERIALS, SHEETS & MICRO-INTERACTIONS
+   ========================================================================== */
+
+.ios-glass-bar {
+  background-color: rgba(243, 237, 227, 0.78);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  backdrop-filter: saturate(180%) blur(22px);
+  border-color: var(--ios-hairline);
+  box-shadow: inset 0 -0.5px 0 rgba(20, 33, 61, 0.06);
+}
+
+.ios-glass-popover {
+  background-color: rgba(247, 242, 234, 0.88);
+  -webkit-backdrop-filter: saturate(190%) blur(24px);
+  backdrop-filter: saturate(190%) blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: var(--ios-shadow-popover), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.ios-surface-card {
+  box-shadow: var(--ios-shadow-card), inset 0 1px 0 var(--ios-specular);
+  border-color: rgba(20, 33, 61, 0.09);
+}
+
+.ios-sheet-shadow {
+  box-shadow: var(--ios-shadow-sheet), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.ios-backdrop {
+  background-color: rgba(13, 23, 43, 0.42);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  backdrop-filter: blur(8px) saturate(140%);
+  animation: iosBackdropFade 220ms var(--lign-ease) both;
+}
+
+.ios-sheet-enter {
+  animation: iosSheetSlideUp 320ms var(--lign-ease) both;
+}
+
+.ios-drawer-enter {
+  animation: iosDrawerSlideIn 320ms var(--lign-ease) both;
+}
+
+.ios-modal-enter {
+  animation: iosModalPop 260ms var(--lign-ease) both;
+}
+
+.ios-toast-enter {
+  animation: iosToastSlideIn 280ms var(--lign-ease) both;
+}
+
+.ios-grabber {
+  width: 38px;
+  height: 4.5px;
+  border-radius: 9999px;
+  background-color: rgba(20, 33, 61, 0.22);
+  margin: 8px auto 2px;
+  flex-shrink: 0;
+}
+
+.ios-segmented-tray {
+  background-color: rgba(20, 33, 61, 0.075);
+  border-radius: 13px;
+  padding: 3px;
+  box-shadow: inset 0 1px 2px rgba(20, 33, 61, 0.06);
+}
+
+.ios-segmented-active {
+  background-color: #14213D;
+  color: #F5F1E8;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(20, 33, 61, 0.18), 0 1px 2px rgba(20, 33, 61, 0.10);
+}
+
+.ios-segmented-idle {
+  border-radius: 10px;
+  color: #3A4966;
+}
+
+.ios-segmented-idle:hover {
+  color: #14213D;
+  background-color: rgba(255, 255, 255, 0.35);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 8px);
+}
+
+@keyframes iosBackdropFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes iosSheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes iosDrawerSlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes iosModalPop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes iosToastSlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
 
 /* Red cart blink every 5 seconds when an item is in the cart */
@@ -104,14 +261,37 @@
     background-color: var(--lign-beige);
     color: var(--lign-navy);
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
     font-size: var(--text-body);
-    line-height: 1.45;
+    line-height: 1.48;
     background-color: #E7DFD1;
     color: #14213D;
     overflow-x: hidden;
+    overscroll-behavior-y: none;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  /* Native iOS tactile press response on standard buttons (excludes floating translated hotspots) */
+  button:not(:disabled):not(.ios-no-scale):active {
+    transform: scale(0.975);
+  }
+
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):focus,
+  select:focus,
+  textarea:focus {
+    box-shadow: 0 0 0 3.5px rgba(20, 33, 61, 0.11);
   }
 
   :focus-visible {
@@ -126,28 +306,29 @@
 }
 
 .lign-transition {
+  transition-property: color, background-color, border-color, opacity, transform, box-shadow;
   transition-timing-function: var(--lign-ease);
   transition-duration: var(--lign-normal);
 }
 
 .lign-text-hero {
   font-size: var(--text-hero);
-  line-height: 1.06;
-  letter-spacing: -0.03em;
+  line-height: 1.05;
+  letter-spacing: -0.032em;
   text-wrap: balance;
 }
 
 .lign-text-h1 {
   font-size: var(--text-h1);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  line-height: 1.14;
+  letter-spacing: -0.022em;
   text-wrap: balance;
 }
 
 .lign-text-h2 {
   font-size: var(--text-h2);
   line-height: 1.2;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.016em;
 }
 
 .lign-text-price {

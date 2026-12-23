@@ -1,0 +1,626 @@
+﻿LIGN — Nouveautés V2 (Streetwear, OTP+QR, 3 PWA) — Prototypage AI Studio & Code Lourd Antigravity
+Cahier d'Évolution Produit, Prompt Maître Google AI Studio V2 & Prompts Code Lourd Antigravity
+Partie 1 : Synthèse des Nouveautés Validées & Architecture Produit V2
+1. Identité Visuelle & Positionnement Streetwear (~80 %+)
+L'évolution V2 de LIGN ancre résolument la marque dans l'univers Streetwear haut de gamme à Abidjan, représentant plus de 80 % du catalogue actif (sneakers collectors, t-shirts boxy cut / oversize, hoodies lourds 450 gsm, ensembles cargo, bonnets, montres urbaines et denim premium). L'interface utilisateur adopte une densité textuelle minimale, privilégiant la force visuelle des articles, des silhouettes et des matières.
+
+
+* Wordmark Typographique Pur : Le logotype officiel est désormais le mot-symbole typographique brut LIGN, en graisse 900 Ultra-Bold, sans aucune ligne de soulignement inférieure. Le design incarne la sobriété architecturale et industrielle.
+* Hero Streetwear Parallaxe GPU sans Débit Vidéo : Pour garantir des performances optimales sur les réseaux mobiles 3G/4G ivoiriens, le Hero bannière abandonne les flux vidéo lourds au profit d'un composant parallaxe multi-calques accéléré matériellement via transform: translate3d(x, y, 0). Il superpose trois calques PNG/WebP ultra-optimisés (Calque 0 : Typographie monumentale en fond ; Calque 1 : Silhouette mannequin détourée haute définition ; Calque 2 : Éléments typographiques d'ambiance et call-to-action). Trois cartes d'accès rapide catégoriel (VÊTEMENTS, CHAUSSURES, ACCESSOIRES) permettent un ancrage immédiat dans la collection.
+* Switch Mannequin Homme / Femme « Effet Caméra » : Transition cinématique fluide simulant un mouvement d'appareil photo en studio. Le basculement de genre n'altère pas l'arrière-plan neutre Gris Pierre (#F3F3F4) mais applique une translation horizontale combinée à un micro-zoom (translateX(24px) scale(1.03) vers translateX(0) scale(1)) avec fondu croisé en 280 ms sous courbe de Bézier cubic-bezier(0.2, 0, 0, 1), éliminant tout recours à des moteurs 3D lourds type Three.js.
+* Galeries Multi-Angles & Swipe Carte : Chaque carte produit du catalogue intègre un carousel tactile à 3 angles clés (Face, Profil, Détail texture) activable directement par glissement au doigt sans ouvrir la fiche produit. La fiche produit détaillée charge ensuite progressivement le carrousel complet (jusqu'à 6 angles HD) et les spécifications techniques.
+2. Parcours Client Sans Friction, Partage de Panier & E-mail Optionnel
+Le parcours d'achat LIGN élimine la création classique de compte avec mot de passe au profit d'un accès instantané axé sur le numéro de téléphone mobile ivoirien (+225) couplé à une vérification par OTP ou Lien Magique WhatsApp.
+
+
+* Isolation Stricte des Données Clients : Conformément aux règles de sécurité RLS (Row Level Security), chaque session authentifiée est strictement cantonnée à son propre identifiant. Un client ne peut en aucun cas accéder aux commandes, avoirs financiers, adresses ou échanges SAV d'un tiers.
+* Partage de Panier à un Tiers (Payeur Délégué) : Face aux usages locaux où un tiers (parent, conjoint, sponsor) règle fréquemment la commande, le panier d'achat intègre une fonction native de partage. L'utilisateur clique sur « Partager ce panier à un proche », ce qui génère un jeton cryptographique unique (share_token). Le lien web transmis via WhatsApp permet au payeur d'ouvrir une interface miroir sécurisée, d'examiner les articles choisis et de solder l'acompte 30 % ou la totalité 100 % via son propre compte Mobile Money (Wave, Orange, MTN, Moov).
+* E-mail Optionnel au Checkout et sur le Profil : La saisie de l'e-mail n'est plus bloquante. Un champ facultatif « E-mail pour reçu PDF et alertes Drops » permet au client d'enregistrer son adresse s'il désire recevoir un récapitulatif comptable imprimable et souscrire à la newsletter privée des sorties limitées.
+3. Architecture en 3 PWA Séparées, Installables & Hub WhatsApp
+Pour éviter la surcharge cognitive des interfaces hybrides, la V2 déploie trois Progressive Web Apps distinctes, autonomes et installables sur écran d'accueil, partageant le même socle de base de données PostgreSQL / Supabase :
+
+
+* PWA Client (lign.ci) : Expérience d'achat streetwear fluide, gestion du profil, suivi de livraison en direct, coffre-fort des codes de remise et portail SAV. Une invite d'installation PWA discrète (beforeinstallprompt) s'affiche uniquement sur la confirmation de commande ou sur l'écran de suivi.
+* PWA Livreur (rider.lign.ci) : Application métier dédiée à la flotte logistique. L'accès est strictement verrouillé : un compte livreur créé reste inactif tant qu'il n'est pas validé par un administrateur (approval_status = 'APPROVED'). L'application n'affiche que la tournée du jour assignée, la navigation GPS, les outils de validation d'encaissement et de remise, ainsi que le récapitulatif des gains et la note de service moyenne.
+* PWA Back-Office Administrateur (admin.lign.ci) : Console de pilotage pour l'équipe opérationnelle. Elle regroupe la validation des pièces d'identité et des profils livreurs, la gestion du catalogue streetwear (avec multi-upload de photos réordonnables et comportement paramétrable en rupture de stock : « Afficher en Rupture » vs « Retirer temporairement de la vitrine »), l'orchestration des vagues d'expédition (Matin 11h00 / Après-midi 15h30), la supervision du SAV assisté par IA et un outil d'exportation comptable complet au format Microsoft Excel (.xlsx).
+* Hub Central WhatsApp Cloud API : WhatsApp constitue le canal de notification unifié. Tout événement clé (création de commande, paiement validé, départ en livraison, lien direct vers le chat temporaire du livreur et accès à l'assistant SAV) génère un message structuré avec boutons d'action rapide.
+4. Boucle Terrain Renforcée : Double Validation, Secours GSM & Retours
+La remise physique du colis en main propre est le moment critique de la promesse de marque LIGN. La V2 met en place un protocole antifraude infalsifiable en deux étapes, un mécanisme de secours en zone blanche et une traçabilité rigoureuse des refus.
+
+
+Étape / Scénario
+	Action Client
+	Action Livreur
+	Mécanisme Système & Sécurité
+	Étape 1 : Code Secret PIN
+	Dicte oralement le code PIN à 4 chiffres généré sur son Lien Magique.
+	Saisit les 4 chiffres sur le pavé numérique de la PWA Livreur.
+	Vérification instantanée par l'API. Si valide, l'étape 1 est acquittée et l'interface déverrouille immédiatement la caméra du scanner QR.
+	Étape 2 : Scan QR Code Remise
+	Présente l'écran de son smartphone affichant le QR Code dynamique haute résolution.
+	Scanne le QR Code du client via le composant caméra de la PWA Livreur.
+	Cryptogramme à usage unique validé côté serveur. La commande passe à l'état DELIVERED_VERIFIED. Horodatage immuable.
+	Secours Caméra Endommagée
+	Si l'écran client est brisé ou illisible après 10 s, un code court de 4 caractères s'affiche sous le QR.
+	Bascule sur « Saisie manuelle du code court de secours ».
+	Validation du hash du code court. Clôture immédiate sans caméra.
+	Secours Client Sans Internet
+	Ne dispose d'aucun accès data au moment de la remise à domicile.
+	Presse le bouton rouge « Client sans connexion internet (Envoi SMS OTP) ».
+	Le serveur génère un OTP dédié envoyé par SMS GSM classique sur le téléphone de la commande (1 seul envoi autorisé par course, logué et audité en Admin). La saisie de cet OTP dispense du scan QR.
+	Refus / Retours sur Place
+	Refuse l'article après essayage (pointure inadéquate) ou constate une anomalie.
+	Enclenche le minuteur d'essayage (15 min) puis valide le motif de refus obligatoire.
+	Qualification stricte : REFUSED_AFTER_TRYON (exige la vérification physique des 2 boîtes intactes) ou REFUSED_DEFECT_AT_DOOR (exige la prise d'une photo immédiate ouvrant un ticket SAV prioritaire).
+	5. Notation Réciproque 5 Étoiles & Assistant SAV IA Persistant
+Pour garantir un niveau d'excellence continu sur le terrain, LIGN instaure une notation bidirectionnelle systématique dès la finalisation de la course :
+
+
+* Le Client note le Livreur (1 à 5 étoiles) : Permet d'évaluer la ponctualité, la courtoisie et le respect de la procédure d'essayage. Toute note inférieure à 4,2/5 sur une moyenne glissante déclenche une revue de performance côté Back-Office.
+* Le Livreur note le Client (1 à 5 étoiles) : Permet d'évaluer la disponibilité, le respect des consignes anti-espèces et la fluidité de la réception. Un client maintenant une note supérieure ou égale à 4,5/5 conserve l'accès privilégié à la formule « Essai LIGN 30/70 » et à la double pointure offerte. En revanche, si la note d'un client chute sous la barre de 3,0/5, un déclencheur SQL automatique bascule son profil en force_full_prepay = true : ses commandes ultérieures exigeront un prépaiement intégral de 100 % à la validation.
+* Assistant SAV IA Persistant : Accessible via une sous-page dédiée du Lien Magique ou par lien WhatsApp, l'assistant SAV conversationnel traite les demandes courantes (échange de taille sous 48h, proposition immédiate d'un avoir boutique bonifié de +10 %, recueil de photographies de défauts). L'ensemble de la conversation est historisé en temps réel dans PostgreSQL et consultable dans la console Split-Screen de l'Admin avec possibilité de reprise en main par un opérateur humain.
+6. Stratégie d'Infrastructure Lean & Gratuite au Démarrage
+Le déploiement de LIGN V2 exploite une infrastructure moderne, sans coût initial de serveur fixe, éligible aux programmes GitHub Student Developer Pack et offres Free-Tier industrielles :
+
+
+* Frontends & Hébergement : Vercel (Edge Network global, routage multi-domaines pour les 3 PWA sur le même projet Next.js App Router, certificats SSL automatiques).
+* Base de Données & Temps Réel : Supabase Cloud (PostgreSQL managé, Row Level Security active, Supabase Auth pour les tokens JWT, Realtime WebSockets pour les changements d'état des commandes et des tournées).
+* Intégrations Tiers : CinetPay / Wave Business pour l'encaissement Mobile Money, WhatsApp Business Cloud API (Meta for Developers - 1 000 conversations mensuelles gratuites de service) et Twilio / Infobip pour la passerelle de SMS GSM de secours.
+* Fiabilité Applicative : Typage strict de bout en bout (TypeScript + schémas de validation Zod), migrations SQL versionnées et tests automatisés pour interdire toute régression en production.
+
+
+________________
+
+
+Partie 2 : Prompt Maître Complet Google AI Studio V2 (Prototypage Interactif)
+Ce prompt est formulé pour être copié directement dans l'interface de Google AI Studio (modèle Gemini 1.5 Pro ou équivalent) afin d'engendrer un prototype interactif monopage complet, intégrant la commutation entre les 3 PWA et l'ensemble des règles fonctionnelles.
+
+
+Tu es l'Architecte Frontend Senior et Lead Designer de LIGN. Tu dois générer une application React 18 / Tailwind CSS complète, autonome, interactive et hautement raffinée, représentant le prototype de validation fonctionnelle V2 de la marque LIGN.
+
+
+### 1. DIRECTION ARTISTIQUE STREETWEAR LIGN
+- Palette chromatique stricte :
+  * Noir Carbone : #0F0F10 (textes principaux, boutons d'action majeurs, contrastes forts)
+  * Blanc Studio : #FAFAFA (arrière-plans de lecture, cartes d'élévation pure)
+  * Gris Pierre : #F3F3F4 (fonds de studio mannequin, conteneurs secondaires, bordures subtiles)
+  * Vert Validation : #15803D (succès paiement, validation OTP/QR, badge livreur approuvé)
+  * Ambre Sécurité : #B45309 (alerte solde restant 70 %, interdiction formelle des espèces)
+- Typographie : Plus Jakarta Sans (titres percutants, corps de texte moderne) et JetBrains Mono (chiffres monétaires, codes OTP, hashes, chronomètres). Utiliser tabular-nums partout où des montants ou décomptes apparaissent.
+- Wordmark : Le logo est textuel brut "LIGN" (font-black, tracking-tighter), sans aucune ligne ou trait en dessous.
+- Rayons de courbure : Rayons minimaux (0px à 4px maximum) conférant un aspect technique, architectural et précis.
+- Transitions : Durée 220ms à 280ms avec courbe cubic-bezier(0.2, 0, 0, 1). Aucune animation superflue.
+
+
+### 2. ARCHITECTURE DE NAVIGATION DU PROTOTYPE (TOP BAR DE COMMUTATION)
+En haut de l'écran, affiche en permanence une barre d'outils de démonstration permettant de basculer instantanément entre les 3 PWA :
+- [Bouton 1 : PWA CLIENT (lign.ci)]
+- [Bouton 2 : PWA LIVREUR (rider.lign.ci)]
+- [Bouton 3 : PWA ADMIN (admin.lign.ci)]
+Un état global simulé en mémoire partagée (mockApi) synchronise les actions : une commande passée sur la PWA Client apparaît immédiatement dans la console Admin et dans la tournée de la PWA Livreur.
+
+
+### 3. CONTENU DÉTAILLÉ DE LA PWA CLIENT (lign.ci)
+1. En-tête : Logo LIGN, sélecteur de genre Homme / Femme, icône de panier avec compteur dynamique et solde d'avoir client détecté (ex: 15 000 FCFA disponibles).
+2. Hero Streetwear Parallaxe GPU :
+   - Fond typographique monumental en filigrane ("LIGN STREETWEAR 2025").
+   - Calque visuel mannequin détouré avec transition cinématique "effet caméra" lors du clic Homme/Femme (translation 24px + léger zoom scale(1.03) revenant à scale(1) sur 280ms sur fond Gris Pierre #F3F3F4).
+   - 3 cartes d'accès rapide : VÊTEMENTS (Boxy Tees, Hoodies), CHAUSSURES (Sneakers collector), ACCESSOIRES (Bonnets, Montres).
+3. Grille Catalogue Streetwear :
+   - Cartes articles épurées avec carrousel tactile à 3 angles (Face, Profil, Zoom matière) accessible par swipe ou boutons miniatures.
+   - Badge "ESSAI 30/70 ÉLIGIBLE" sur les chaussures.
+   - Mention discrète du stock ("2 paires restantes").
+4. Fiche Produit & Panier :
+   - Sélecteur de pointure principale + pointure de secours offerte (ex: 42 principale + 43 secours).
+   - Sélecteur de formule : [Paiement 100 % Intégral] vs [Essai LIGN 30/70 (Acompte 30 %)] exclusif aux chaussures.
+   - Bouton "Partager ce panier à un proche" : simule la génération d'un lien sécurisé copié dans le presse-papier avec notification toast.
+5. Checkout Express :
+   - Saisie du téléphone (+225) avec simulation d'envoi OTP WhatsApp.
+   - Champ E-mail facultatif ("Recevoir mon reçu PDF et accéder aux Drops privés").
+   - Détection automatique et déduction d'un avoir boutique (+10 % de bonus).
+   - Sélection du moyen de paiement (Wave, Orange Money, MTN, Moov).
+6. Écran Post-Commande & Hub Lien Magique :
+   - Bannière discrète d'installation de la PWA ("Installer l'application LIGN sur votre écran d'accueil").
+   - Alerte Ambre : "Zéro Espèces à la livraison. Tout paiement physique en cash est strictement refusé."
+   - Si formule 30/70 sélectionnée : bouton "Simuler le règlement du solde 70 % en ligne" (Wave/OM). Dès que le solde atteint 0 FCFA, l'interface débloque les sécurités de remise.
+   - Sécurités de remise affichées en grand format sur fond blanc lumineux :
+     * CODE SECRET PIN À 4 CHIFFRES (ex: 8492) à dicter oralement au livreur.
+     * QR CODE UNIQUE DE REMISE haute résolution (rendu SVG vectoriel) à faire scanner par le livreur.
+     * Code court de secours (4 caractères, ex: "7K9P") affiché sous le QR.
+   - Liens d'accès direct vers :
+     * "Chat Livreur" : messagerie temps réel temporaire avec bouton d'appel masqué simulé et compte à rebours de clôture automatique H+15 min après livraison.
+     * "Assistant SAV IA" : sous-page conversationnelle interactive capable de calculer un avoir bonifié de +10 %, d'enregistrer une demande d'échange sous 48h et de simuler l'upload de photo. L'historique des messages doit être conservé dans l'état global.
+   - Modale d'évaluation 5 étoiles du livreur avec critères rapides (Ponctualité, Courtoisie, Propreté du colis).
+
+
+### 4. CONTENU DÉTAILLÉ DE LA PWA LIVREUR (rider.lign.ci)
+1. État de service :
+   - Badge de statut ("PROFIL VALIDÉ PAR L'ADMINISTRATION" ou avertissement si suspendu).
+   - Tableau de bord : courses assignées, gains cumulés du jour (FCFA) et note moyenne de service (ex: 4.85 / 5 étoiles).
+2. Check-list de chargement au dépôt :
+   - Validation point par point des colis embarqués, incluant les boîtes principales et les boîtes de pointures de secours associées.
+3. Fiche de Course Active :
+   - Informations client : prénom, commune/quartier, repère visuel (ex: "En face de la pharmacie du carrefour").
+   - Statut financier clair : si solde 70 % restant impayé, affichage d'un bouton générant un QR Code Wave pour que le client paye immédiatement par téléphone.
+   - Bouton d'action principal "VALIDER LA REMISE DU COLIS" ouvrant le protocole en 2 étapes :
+     * ÉTAPE 1 : Pavé numérique demandant la saisie du code PIN à 4 chiffres dicté par le client.
+     * ÉTAPE 2 : Une fois le code PIN vérifié, ouverture immédiate du scanner caméra simulé pour scanner le QR Code du client (avec option "Saisie manuelle du code court" si caméra non fonctionnelle).
+   - Bouton de secours "Client sans connexion internet (Envoi SMS OTP)" : simule l'expédition d'un SMS GSM vers le numéro vérifié du client et permet la validation par cet OTP GSM unique en dispensant du scan QR web. Incrémente un compteur d'audit d'usage secours.
+   - Minuteur d'essayage / attente client (décompte 15:00) avec déclencheur de qualification en cas d'échec :
+     * Refus après essayage (vérification physique obligatoire que les 2 boîtes retournent intactes au livreur).
+     * Refus pour défaut constaté au déballage (prise de photo obligatoire créant un ticket SAV immédiat).
+   - Modale de notation réciproque 5 étoiles du client (Disponibilité, Respect des consignes, Fluidité).
+
+
+### 5. CONTENU DÉTAILLÉ DE LA PWA ADMIN (admin.lign.ci)
+1. Supervision de la flotte de livreurs :
+   - Liste des livreurs avec bascule de statut : [Approuver] / [Suspendre].
+   - Suivi des notes moyennes 5 étoiles reçues des clients et compteur d'alertes "Usage SMS sans internet".
+2. Gestion du Catalogue Streetwear :
+   - Formulaire d'ajout / édition avec multi-upload de photos (simulé par sélection d'URLs ou de prévisualisations réorganisables).
+   - Sélecteur de comportement en rupture de stock : [Afficher le badge 'Épuisé' en vitrine] ou [Retirer automatiquement de la boutique].
+3. Orchestration Logistique :
+   - Matrice des vagues de livraison (Vague Matin 11h00 / Vague Après-midi 15h30) réparties par zones A/B/C/D à Abidjan (Cocody, Plateau, Marcory, Yopougon...).
+   - Bouton "Exporter les données en Excel (.xlsx)" : déclenche le téléchargement d'un fichier réel ou génère une table CSV/XLSX exportable structurant Commandes, Paiements, Stocks et Performances Livreurs.
+4. Console SAV Split-Screen :
+   - Volet gauche : Liste des tickets et conversations en cours (badges "Géré par IA" ou "Escalade Humaine requise").
+   - Volet droit : Historique textuel intégral de l'échange entre le client et l'Assistant SAV IA, avec résumé automatique généré par l'IA et possibilité pour l'administrateur de reprendre la main en saisissant un message direct.
+
+
+### 6. DONNÉES DE SIMULATION EN MÉMOIRE (mockApi.ts)
+Fournis un jeu de données initial riche et cohérent :
+- 6 articles streetwear phares (ex: Sneaker LIGN Apex V1, Heavy Hoodie Acid Wash 450 gsm, Boxy Tee Monogramme, Pantalon Cargo Tactique, Bonnet Côtelé Noir, Montre Chronographe Acier).
+- 2 commandes types : une commande en formule "Essai 30/70" avec acompte payé et solde 70 % en attente, et une commande 100 % payée prête pour la double validation.
+- 1 profil de livreur opérationnel et 1 profil en attente d'approbation.
+- 1 historique SAV complet illustrant une demande d'échange de pointure gérée par l'IA avec proposition d'avoir bonifié de +10 %.
+
+
+Veille à ce que tout le code soit réuni dans un seul fichier exécutable propre, avec des icônes SVG inline nettes (Lucide icons réécrites en SVG pur), zéro dépendance externe non résolue, et une exécution immédiate sans aucune erreur de console.
+
+________________
+
+
+Partie 3 : Spécifications Code Lourd V2 pour Antigravity IDE / CLI
+Cette section détaille les composants d'infrastructure, le schéma de persistance relationnelle PostgreSQL, les routes d'API sécurisées et l'architecture applicative PWA à déployer dans l'environnement Next.js App Router.
+1. Migration SQL Complémentaire (002_v2_streetwear_double_validation.sql)
+Le script SQL ci-dessous applique l'ensemble des structures de données requises pour supporter le catalogue streetwear multi-photos, la gouvernance des livreurs, le partage de panier, le protocole de double validation OTP/QR, la notation réciproque et l'archivage de l'assistant SAV IA.l
+-- ============================================================================
+-- MIGRATION LIGN DATABASE V2 : STREETWEAR, DOUBLE VALIDATION & MULTI-PWA
+-- Fichier : supabase/migrations/002_v2_streetwear_double_validation.sql
+-- ============================================================================
+
+
+-- 1. EXTENSIONS & TYPES ÉNUMÉRÉS
+CREATE TYPE product_gender_scope AS ENUM ('MEN', 'WOMEN', 'UNISEX');
+CREATE TYPE stock_depletion_policy AS ENUM ('SHOW_OUT_OF_STOCK', 'HIDE_FROM_STORE');
+CREATE TYPE rider_approval_state AS ENUM ('PENDING', 'APPROVED', 'SUSPENDED');
+CREATE TYPE rating_participant_role AS ENUM ('CLIENT', 'RIDER');
+CREATE TYPE return_qualification_reason AS ENUM (
+'REFUSED_AFTER_TRYON',
+'REFUSED_DEFECT_AT_DOOR',
+'REFUSED_CLIENT_UNAVAILABLE',
+'REFUSED_WRONG_ITEM_SHIPPED'
+);
+
+
+-- 2. GALERIE PHOTOS MULTI-ANGLES STREETWEAR
+CREATE TABLE IF NOT EXISTS public.product_images (
+id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+product_id UUID NOT NULL REFERENCES public.products(id) ON DELETE CASCADE,
+url TEXT NOT NULL,
+angle_label VARCHAR(50) NOT NULL DEFAULT 'FRONT', -- 'FRONT', 'SIDE', 'BACK', 'DETAIL', 'STYLING'
+gender_tag product_gender_scope NOT NULL DEFAULT 'UNISEX',
+sort_order INT NOT NULL DEFAULT 0,
+created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+);
+
+
+CREATE INDEX idx_product_images_product_sort ON public.product_images(product_id, sort_order ASC);
+
+
+-- 3. AJOUTS SUR LA TABLE PRODUCTS
+ALTER TABLE public.products
+ADD COLUMN IF NOT EXISTS out_of_stock_behavior stock_depletion_policy NOT NULL DEFAULT 'SHOW_OUT_OF_STOCK',
+ADD COLUMN IF NOT EXISTS is_streetwear_drop BOOLEAN NOT NULL DEFAULT true,
+ADD COLUMN IF NOT EXISTS gender_scope product_gender_scope NOT NULL DEFAULT 'UNISEX';
+
+
+-- 4. AJOUTS SUR LA TABLE RIDERS (LIVREURS)
+ALTER TABLE public.riders
+ADD COLUMN IF NOT EXISTS approval_status rider_approval_state NOT NULL DEFAULT 'PENDING',
+ADD COLUMN IF NOT EXISTS rating_avg NUMERIC(3,2) NOT NULL DEFAULT 5.00 CHECK (rating_avg >= 1.00 AND rating_avg <= 5.00),
+ADD COLUMN IF NOT EXISTS rating_count INT NOT NULL DEFAULT 0,
+ADD COLUMN IF NOT EXISTS offline_sms_usage_count INT NOT NULL DEFAULT 0,
+ADD COLUMN IF NOT EXISTS approved_at TIMESTAMPTZ,
+ADD COLUMN IF NOT EXISTS approved_by UUID REFERENCES auth.users(id);
+
+
+CREATE INDEX idx_riders_approval_status ON public.riders(approval_status);
+
+
+-- 5. AJOUTS SUR LA TABLE PROFILES (CLIENTS)
+ALTER TABLE public.profiles
+ADD COLUMN IF NOT EXISTS email TEXT,
+ADD COLUMN IF NOT EXISTS newsletter_opt_in BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN IF NOT EXISTS rating_avg NUMERIC(3,2) NOT NULL DEFAULT 5.00 CHECK (rating_avg >= 1.00 AND rating_avg <= 5.00),
+ADD COLUMN IF NOT EXISTS rating_count INT NOT NULL DEFAULT 0,
+ADD COLUMN IF NOT EXISTS force_full_prepay BOOLEAN NOT NULL DEFAULT false;
+
+
+-- 6. TABLE DES PANIERS PARTAGÉS (PAYEUR TIERS)
+CREATE TABLE IF NOT EXISTS public.shared_carts (
+id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+share_token_hash TEXT NOT NULL UNIQUE,
+creator_phone VARCHAR(20) NOT NULL,
+items_json JSONB NOT NULL,
+total_amount NUMERIC(10,2) NOT NULL,
+currency VARCHAR(5) NOT NULL DEFAULT 'XOF',
+paid_by_third_party BOOLEAN NOT NULL DEFAULT false,
+payer_phone VARCHAR(20),
+order_id UUID REFERENCES public.orders(id) ON DELETE SET NULL,
+expires_at TIMESTAMPTZ NOT NULL DEFAULT (timezone('utc'::text, now()) + INTERVAL '72 hours'),
+created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+);
+
+
+CREATE INDEX idx_shared_carts_token ON public.shared_carts(share_token_hash);
+
+
+-- 7. ÉVOLUTIONS DE LA TABLE ORDERS (DOUBLE SÉCURITÉ OTP + QR & SECOURS)
+ALTER TABLE public.orders
+ADD COLUMN IF NOT EXISTS delivery_qr_token_hash TEXT,
+ADD COLUMN IF NOT EXISTS delivery_short_code_hash TEXT,
+ADD COLUMN IF NOT EXISTS qr_verified_at TIMESTAMPTZ,
+ADD COLUMN IF NOT EXISTS sms_offline_fallback_used BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN IF NOT EXISTS sms_offline_triggered_at TIMESTAMPTZ,
+ADD COLUMN IF NOT EXISTS return_reason return_qualification_reason,
+ADD COLUMN IF NOT EXISTS return_proof_photo_url TEXT;
+
+
+-- 8. TABLE DE NOTATION RÉCIPROQUE 5 ÉTOILES
+CREATE TABLE IF NOT EXISTS public.delivery_ratings (
+id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+order_id UUID NOT NULL REFERENCES public.orders(id) ON DELETE CASCADE,
+rater_role rating_participant_role NOT NULL,
+score INT NOT NULL CHECK (score >= 1 AND score <= 5),
+comment TEXT,
+created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+CONSTRAINT uq_order_rater UNIQUE (order_id, rater_role)
+);
+
+
+CREATE INDEX idx_delivery_ratings_order ON public.delivery_ratings(order_id);
+
+
+-- 9. ÉVOLUTIONS CONVERSATIONS SAV & ASSISTANT IA
+ALTER TABLE public.conversations
+ADD COLUMN IF NOT EXISTS ai_assisted BOOLEAN NOT NULL DEFAULT true,
+ADD COLUMN IF NOT EXISTS ai_summary TEXT,
+ADD COLUMN IF NOT EXISTS backup_archived_at TIMESTAMPTZ;
+
+
+-- 10. DÉCLENCHEURS AUTOMATIQUES (TRIGGERS) POUR LES MOYENNES DE NOTATION
+CREATE OR REPLACE FUNCTION public.fn_update_ratings_and_penalties()
+RETURNS TRIGGER AS $$
+DECLARE
+v_target_rider_id UUID;
+v_target_profile_id UUID;
+v_new_avg NUMERIC(3,2);
+v_new_count INT;
+BEGIN
+IF NEW.rater_role = 'CLIENT' THEN
+-- Le client note le livreur
+SELECT rider_id INTO v_target_rider_id FROM public.orders WHERE id = NEW.order_id;
+IF v_target_rider_id IS NOT NULL THEN
+SELECT ROUND(AVG(score)::numeric, 2), COUNT(*)
+INTO v_new_avg, v_new_count
+FROM public.delivery_ratings dr
+JOIN public.orders o ON o.id = dr.order_id
+WHERE o.rider_id = v_target_rider_id AND dr.rater_role = 'CLIENT';
+
+
+        UPDATE public.riders 
+        SET rating_avg = v_new_avg, rating_count = v_new_count
+        WHERE id = v_target_rider_id;
+    END IF;
+ELSIF NEW.rater_role = 'RIDER' THEN
+    -- Le livreur note le client
+    SELECT client_id INTO v_target_profile_id FROM public.orders WHERE id = NEW.order_id;
+    IF v_target_profile_id IS NOT NULL THEN
+        SELECT ROUND(AVG(score)::numeric, 2), COUNT(*) 
+        INTO v_new_avg, v_new_count
+        FROM public.delivery_ratings dr
+        JOIN public.orders o ON o.id = dr.order_id
+        WHERE o.client_id = v_target_profile_id AND dr.rater_role = 'RIDER';
+
+
+        UPDATE public.profiles 
+        SET rating_avg = v_new_avg, 
+            rating_count = v_new_count,
+            -- Bascule automatique en prépaiement 100% si la note client passe sous 3.0
+            force_full_prepay = CASE WHEN v_new_avg < 3.00 AND v_new_count >= 2 THEN true ELSE force_full_prepay END
+        WHERE id = v_target_profile_id;
+    END IF;
+END IF;
+RETURN NEW;
+
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+
+DROP TRIGGER IF EXISTS trg_after_rating_inserted ON public.delivery_ratings;
+CREATE TRIGGER trg_after_rating_inserted
+AFTER INSERT ON public.delivery_ratings
+FOR EACH ROW
+EXECUTE FUNCTION public.fn_update_ratings_and_penalties();
+
+
+-- 11. POLITIQUES DE SÉCURITÉ NIVEAU LIGNE (ROW LEVEL SECURITY - RLS)
+ALTER TABLE public.product_images ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.shared_carts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.delivery_ratings ENABLE ROW LEVEL SECURITY;
+
+
+-- Product Images : lecture publique, écriture réservée aux admins
+CREATE POLICY "RLS_product_images_read" ON public.product_images
+FOR SELECT USING (true);
+
+
+CREATE POLICY "RLS_product_images_admin" ON public.product_images
+FOR ALL USING (auth.jwt() ->> 'role' = 'service_role' OR EXISTS (
+SELECT 1 FROM public.profiles WHERE id = auth.uid() AND is_admin = true
+));
+
+
+-- Shared Carts : lecture par token hashé valide, création libre
+CREATE POLICY "RLS_shared_carts_select" ON public.shared_carts
+FOR SELECT USING (expires_at > timezone('utc'::text, now()));
+
+
+CREATE POLICY "RLS_shared_carts_insert" ON public.shared_carts
+FOR INSERT WITH CHECK (true);
+
+
+CREATE POLICY "RLS_shared_carts_update" ON public.shared_carts
+FOR UPDATE USING (expires_at > timezone('utc'::text, now()));
+
+
+-- Delivery Ratings : création restreinte aux participants de la commande
+CREATE POLICY "RLS_ratings_insert" ON public.delivery_ratings
+FOR INSERT WITH CHECK (
+EXISTS (
+SELECT 1 FROM public.orders o
+WHERE o.id = order_id AND (
+(rater_role = 'CLIENT' AND o.client_id = auth.uid()) OR
+(rater_role = 'RIDER' AND o.rider_id = (SELECT id FROM public.riders WHERE user_id = auth.uid() AND approval_status = 'APPROVED'))
+)
+)
+);
+
+
+CREATE POLICY "RLS_ratings_select" ON public.delivery_ratings
+FOR SELECT USING (
+EXISTS (
+SELECT 1 FROM public.orders o
+WHERE o.id = order_id AND (
+o.client_id = auth.uid() OR
+o.rider_id = (SELECT id FROM public.riders WHERE user_id = auth.uid()) OR
+EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND is_admin = true)
+)
+)
+);
+
+
+
+### 2. Spécification des Endpoints Serveurs & Logique Métier V2
+
+
+Ces endpoints sont déployés en tant que Route Handlers Next.js App Router (`src/app/api/v1/...`).
+
+
+#### A. Partage de Panier à un Tiers
+*   `POST /api/v1/cart/share`
+    *   **Payload entrant :** `{ creator_phone: string, items: Array<{ product_id: string, variant_id: string, size: string, backup_size?: string, quantity: number, unit_price: number }>, total_amount: number }`
+    *   **Traitement :** Génération d'un token cryptographique aléatoire de 32 octets encodé en hexadécimal. Hash SHA-256 stocké dans `shared_carts.share_token_hash`.
+    *   **Réponse :** `{ success: true, share_url: "https://lign.ci/shared-cart?token=...", expires_at: string }`
+*   `GET /api/v1/cart/shared/:shareToken`
+    *   **Traitement :** Hash du paramètre reçu, recherche de l'enregistrement non expiré dans `shared_carts`.
+    *   **Réponse :** Récapitulatif complet des articles, du total et de l'état de règlement.
+
+
+#### B. Protocole Terrain de Double Validation
+*   `POST /api/v1/rider/orders/:id/verify-otp`
+    *   **Sécurité :** Authentification Livreur actif (`approval_status = 'APPROVED'`).
+    *   **Payload :** `{ otp_code: string }` (4 chiffres saisis au clavier).
+    *   **Traitement :** Hash du code et comparaison avec `orders.delivery_code_hash`. Vérification stricte que le solde financier de la commande est nul (`amount_due === 0`).
+    *   **Réponse :** `{ success: true, otp_step_verified: true, require_qr_scan: true }`
+*   `POST /api/v1/rider/orders/:id/verify-qr`
+    *   **Payload :** `{ qr_token: string }` ou `{ short_code: string }`
+    *   **Traitement :** Vérification que l'étape 1 (OTP) a été acquittée dans les 15 minutes précédentes. Comparaison du hash SHA-256 avec `orders.delivery_qr_token_hash` ou `orders.delivery_short_code_hash`.
+    *   **Action :** Mise à jour atomique : `status = 'DELIVERED'`, `qr_verified_at = now()`. Clôture logistique et déclenchement de la notification WhatsApp finale.
+    *   **Réponse :** `{ success: true, status: 'DELIVERED', completed_at: string }`
+
+
+#### C. Mécanisme de Secours Sans Internet
+*   `POST /api/v1/rider/orders/:id/offline-sms-otp`
+    *   **Condition :** Requiert que la commande soit à l'état `OUT_FOR_DELIVERY` et assignée au livreur appelant.
+    *   **Contrôle antifraude :** Vérifie que `orders.sms_offline_fallback_used` est `false` (1 seul appel par commande).
+    *   **Action :** Génère un code OTP aléatoire de 6 chiffres. Envoi via passerelle SMS GSM (Infobip/Twilio) vers `orders.recipient_phone`. Incrémentation de `riders.offline_sms_usage_count`.
+    *   **Réponse :** `{ success: true, fallback_mode: 'SMS_SENT', audit_logged: true }`
+
+
+#### D. Notation Réciproque 5 Étoiles
+*   `POST /api/v1/orders/:id/rate`
+    *   **Payload :** `{ score: number (1..5), comment?: string }`
+    *   **Traitement :** Identification du rôle de l'appelant via son JWT Supabase. Insertion dans `delivery_ratings`. Exécution du trigger de recalcul automatique de la note moyenne et de la contrainte `force_full_prepay`.
+
+
+#### E. Exportation Comptable Excel Administrateur
+*   `GET /api/v1/admin/exports/excel`
+    *   **Sécurité :** Administrateur authentifié (`is_admin = true`).
+    *   **Moteur :** Librairie `exceljs`.
+    *   **Structure du classeur généré :**
+        1. Onglet *« Commandes »* (UUID, Date, Client, Téléphone, Commune, Montant Total, Acompte Wave, Solde Terrain, Statut Remise, Mode Validation).
+        2. Onglet *« Encaissements Mobile Money »* (Transaction ID, Opérateur Wave/OM/MTN, Montant XOF, Horodatage, Rapprochement).
+        3. Onglet *« Stocks & Ruptures »* (SKU, Produit, Taille, Quantité Restante, Politique Rupture).
+        4. Onglet *« Performance Flotte »* (Nom Livreur, Courses Terminées, Note Moyenne /5, Alertes SMS Secours).
+    *   **Entêtes HTTP :** `Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, `Content-Disposition: attachment; filename="LIGN_Export_Operations_YYYYMMDD.xlsx"`.
+
+
+#### F. Moteur de Dialogue Assistant SAV IA Persistant
+*   `POST /api/v1/support/:conversationId/ai-reply`
+    *   **Payload :** `{ message_text: string, photo_url?: string }`
+    *   **Traitement :** Appel à l'API Google Gemini 1.5 Pro via le SDK officiel Google Gen AI. Injection du contexte système de LIGN : politique d'échange sous 48h, calcul automatique d'un bon d'achat crédité d'une bonification de +10 % en cas de refus d'article, et protocole d'escalade humaine.
+    *   **Archivage :** Sauvegarde du message entrant et de la réponse IA dans `support_messages`. Mise à jour du résumé `conversations.ai_summary` consultable en temps réel sur la PWA Admin.
+
+
+### 3. Architecture des 3 PWA Séparées (Next.js App Router)
+
+
+Le déploiement multi-domaines s'opère sur un unique dépôt Next.js via le routage conditionnel du Middleware Edge (`src/middleware.ts`) et trois manifests web indépendants :
+
+apps/lign-core/
+├── public/
+│   ├── manifest-store.json    (Theme: #0F0F10, Name: "LIGN Boutique Streetwear", Start URL: "/")
+│   ├── manifest-rider.json    (Theme: #0F0F10, Name: "LIGN Rider — Flotte", Start URL: "/")
+│   └── manifest-admin.json    (Theme: #0F0F10, Name: "LIGN Back-Office Admin", Start URL: "/")
+├── src/
+│   ├── middleware.ts          (Détection hôte: lign.ci, rider.lign.ci, admin.lign.ci)
+│   ├── app/
+│   │   ├── (store)/           (PWA Client)
+│   │   ├── (rider)/           (PWA Livreur)
+│   │   └── (admin)/           (PWA Back-Office)
+
+
+
+Fichier `public/manifest-rider.json` (Illustration type) :
+```json
+{
+  "short_name": "LIGN Rider",
+  "name": "LIGN Rider — Flotte & Livraisons",
+  "icons": [
+    {
+      "src": "/icons/rider-icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/icons/rider-icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#0F0F10",
+  "theme_color": "#0F0F10",
+  "display": "standalone",
+  "orientation": "portrait"
+}
+
+________________
+
+
+Partie 4 : Prompts Séquentiels Prêts à Copier pour Antigravity IDE / CLI (Lots V2)
+Ces trois invites séquentielles sont calibrées pour être transmises successivement à l'agent IA d'Antigravity IDE / CLI. Elles respectent le plafond strict d'allocation mémoire vive (contexte 8 Go RAM), exécutent des modifications sans placeholders et vérifient la conformité de bout en bout.
+Lot V2-A — Migration SQL V2, RLS Isolé & Partage de Panier
+Tu es l'Ingénieur Backend Senior en charge de l'infrastructure LIGN. Tu dois implémenter le Lot V2-A dans le dépôt Next.js / Supabase en suivant les directives strictes ci-dessous. Zéro placeholder, zéro commentaire // TODO, typage strict TypeScript et variables d'environnement préfixées ${OD_...}.
+
+
+1. OBJECTIF ET PÉRIMÈTRE TECHNIQUE :
+- Appliquer la migration de base de données PostgreSQL 002_v2_streetwear_double_validation.sql dans Supabase Cloud.
+- Mettre en place les tables et colonnes pour :
+  * product_images (multi-angles, angles labels, gender_tag).
+  * shared_carts (jeton partagé, articles JSON, payeur tiers).
+  * Nouvelles colonnes sur products, riders, profiles, orders, conversations.
+  * Trigger PostgreSQL automatique trg_after_rating_inserted qui recalcule les notes moyennes et active force_full_prepay si rating_avg < 3.00.
+  * Politiques RLS strictes garantissant l'isolation des données par client et par livreur approuvé.
+- Implémenter les Server Actions et Route Handlers Next.js :
+  * POST /api/v1/cart/share : validation du body avec Zod, génération d'un token sécurisé SHA-256, expiration à 72 heures, insertion dans shared_carts, retour du lien de partage https://lign.ci/shared-cart?token=...
+  * GET /api/v1/cart/shared/:shareToken : résolution du token hashé et renvoi du panier pour le tiers payeur.
+
+
+2. STRUCTURE DE FICHIERS À CRÉER OU METTRE À JOUR :
+- supabase/migrations/002_v2_streetwear_double_validation.sql
+- src/types/database.v2.types.ts (interfaces TypeScript complètes régénérées)
+- src/lib/validators/cart-share.schema.ts (schéma Zod strict)
+- src/app/api/v1/cart/share/route.ts
+- src/app/api/v1/cart/shared/[shareToken]/route.ts
+- tests/api/cart-share.test.ts (tests Jest/Vitest validant la génération de lien et l'isolation RLS)
+
+
+3. VÉRIFICATIONS ATTENDUES :
+- Exécute npx supabase db push ou vérifie la syntaxe SQL sans erreur.
+- Lance les tests automatisés du panier partagé et confirme un code HTTP 200 et la validité du hash.
+- Ne pas toucher aux composants d'interface des livreurs à cette étape.
+Lot V2-B — Double Validation OTP + QR Scanner Caméra, Secours SMS & Notation 5 Étoiles
+Tu es l'Ingénieur Full-Stack Senior LIGN. Tu dois implémenter le Lot V2-B dédié au protocole de double validation physique terrain, au mécanisme de secours GSM et à la notation réciproque 5 étoiles. Zéro placeholder, aucun mock fictif incomplet, strict typage.
+
+
+1. OBJECTIF ET PÉRIMÈTRE TECHNIQUE :
+- Implémenter les flux de validation de remise sur la PWA Livreur (rider.lign.ci) et le hub client (lign.ci) :
+  * Étape 1 : Saisie des 4 chiffres PIN. Endpoint POST /api/v1/rider/orders/[id]/verify-otp vérifiant le hash du code et amount_due === 0.
+  * Étape 2 : Scanner Caméra QR Code utilisant la bibliothèque Html5-Qrcode ou BarcodeDetector natif. Endpoint POST /api/v1/rider/orders/[id]/verify-qr validant le hash delivery_qr_token_hash et clôturant la commande à DELIVERED.
+  * Secours code court 4 caractères si caméra cliente détériorée.
+  * Secours "Client sans internet" : Endpoint POST /api/v1/rider/orders/[id]/offline-sms-otp expédiant un SMS GSM unique via l'API Twilio/Infobip configurée avec les variables ${OD_SMS_API_KEY} et ${OD_SMS_SENDER_ID}. Incrémente offline_sms_usage_count et journalise l'événement.
+  * Qualification obligatoire des refus : Modal de sélection sur la PWA Livreur (REFUSED_AFTER_TRYON ou REFUSED_DEFECT_AT_DOOR avec upload de photo vers le bucket Supabase storage/order-proofs).
+  * Notation réciproque 5 étoiles : Endpoint POST /api/v1/orders/[id]/rate pour Client et Livreur, déclenchant le trigger SQL de mise à jour des notes et de pénalité prépaiement si note < 3.0.
+
+
+2. STRUCTURE DE FICHIERS À CRÉER OU METTRE À JOUR :
+- src/app/api/v1/rider/orders/[id]/verify-otp/route.ts
+- src/app/api/v1/rider/orders/[id]/verify-qr/route.ts
+- src/app/api/v1/rider/orders/[id]/offline-sms-otp/route.ts
+- src/app/api/v1/orders/[id]/rate/route.ts
+- src/components/rider/DeliveryVerificationModal.tsx (interface avec pavé numérique + scanner caméra)
+- src/components/rider/OfflineSmsFallbackButton.tsx
+- src/components/common/RatingFiveStarsModal.tsx
+- tests/integration/delivery-verification-flow.test.ts
+
+
+3. VÉRIFICATIONS ATTENDUES :
+- Valide la chaîne complète : tentative de scan QR avant validation du code 4 chiffres (doit renvoyer une erreur 403) ; validation OTP 4 chiffres puis scan QR valide (doit renvoyer un statut 200 et DELIVERED).
+- Vérifie qu'un deuxième appel à offline-sms-otp pour la même commande est immédiatement rejeté avec un code 409 Conflict.
+Lot V2-C — 3 Manifests PWA, Hero Parallaxe GPU, Export Excel Admin & Assistant SAV IA Persistant + QA Playwright
+Tu es le Lead Frontend & QA Architecte LIGN. Tu dois finaliser le déploiement de la V2 en implémentant l'architecture 3 PWA, les composants visuels Streetwear, l'exportation Excel et l'Assistant SAV IA persistant. Zéro placeholder, zéro clé API exposée, utilisation exclusive de ${OD_GEMINI_API_KEY}.
+
+
+1. OBJECTIF ET PÉRIMÈTRE TECHNIQUE :
+- Multi-PWA et Routage Hôte :
+  * Configurer src/middleware.ts pour router de manière transparente les domaines :
+    - lign.ci -> /app/(store)
+    - rider.lign.ci -> /app/(rider)
+    - admin.lign.ci -> /app/(admin)
+  * Servir les trois manifests respectifs : public/manifest-store.json, public/manifest-rider.json, public/manifest-admin.json.
+  * Bannière d'installation PWA discrète post-commande basée sur l'événement beforeinstallprompt.
+- Composants Streetwear Client :
+  * Hero Streetwear à parallaxe GPU pur (transform: translate3d(), 3 calques superposés, sans vidéo).
+  * Switch Mannequin Homme/Femme avec transition cinématique "effet caméra" (translateX 24px + scale(1.03) -> scale(1) en 280ms cubic-bezier(0.2, 0, 0, 1) sur fond #F3F3F4).
+  * Carrousel multi-angles tactile 3 vues sur chaque carte de la grille catalogue.
+- Administration & Export Excel :
+  * Endpoint GET /api/v1/admin/exports/excel utilisant exceljs générant un classeur multi-onglets (Commandes, Mobile Money, Stocks SKU, Flotte et Notes).
+  * Interface Back-Office permettant d'activer/suspendre les livreurs et de basculer la politique de rupture de stock (SHOW_OUT_OF_STOCK vs HIDE_FROM_STORE).
+- Assistant SAV IA Persistant :
+  * Endpoint POST /api/v1/support/[conversationId]/ai-reply interfaçant le SDK @google/genai avec streaming ou réponse synchrone typée.
+  * Sauvegarde automatique des échanges dans support_messages et calcul de l'avoir bonifié +10 %.
+  * Console Split-Screen dans l'Admin affichant l'historique complet et le résumé IA (ai_summary).
+- Tests End-to-End Playwright :
+  * Écrire un test complet e2e/v2-full-cycle.spec.ts simulant l'ajout au panier d'une sneaker, le choix de la double pointure (42 + 43), la formule Essai 30/70, la génération du lien partagé, la réception des codes de remise, le scan QR côté livreur et l'évaluation 5 étoiles finale.
+
+
+2. STRUCTURE DE FICHIERS À CRÉER OU METTRE À JOUR :
+- src/middleware.ts
+- public/manifest-store.json
+- public/manifest-rider.json
+- public/manifest-admin.json
+- src/components/store/StreetwearHeroParallax.tsx
+- src/components/store/ModelGenderCameraSwitch.tsx
+- src/app/api/v1/admin/exports/excel/route.ts
+- src/app/api/v1/support/[conversationId]/ai-reply/route.ts
+- src/components/admin/SupportSplitScreenConsole.tsx
+- e2e/v2-full-cycle.spec.ts
+
+
+3. VÉRIFICATIONS ATTENDUES :
+- Lance npx playwright test e2e/v2-full-cycle.spec.ts et valide le succès sans timeout.
+- Vérifie que le build de production Next.js (npm run build) compile les 3 routes de domaine sans dépassement de mémoire sur machine 8 Go RAM.
+

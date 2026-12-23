@@ -71,17 +71,17 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
   return (
     <div className="papier-mache-bg min-h-[calc(100svh-64px)] text-[#14213D]">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6 pb-6 sm:pb-8 border-b border-[#BEB099]">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6 pb-6 sm:pb-8 border-b border-[#14213D]/10">
           <div>
             <p className="font-mono-tabular text-[11px] sm:text-xs text-[#3A4966]">
               Gouvernance LIGN · Pôle 1 (DA), Studio Abidjan, CEPICI/OAPI & Pack Juridique
             </p>
-            <h1 className="lign-text-h1 font-bold text-[#14213D] mt-1.5">
+            <h1 className="lign-text-h1 font-bold tracking-[-0.02em] text-[#14213D] mt-1.5">
               Référentiel Opérationnel & Brand Book 360
             </h1>
           </div>
 
-          <div className="flex items-center gap-1 p-1 papier-mache-card overflow-x-auto no-scrollbar max-w-full">
+          <div className="flex items-center gap-1 p-1 ios-segmented-tray overflow-x-auto no-scrollbar max-w-full">
             {[
               { id: 'brand' as HubTab, label: '01. Brand & Tokens' },
               { id: 'studio' as HubTab, label: '02. Studio & BAT' },
@@ -92,10 +92,8 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-3.5 py-2 text-xs font-semibold rounded-none lign-transition whitespace-nowrap shrink-0 ${
-                  activeTab === tab.id
-                    ? 'bg-[#14213D] text-[#F5F1E8]'
-                    : 'text-[#3A4966] hover:text-[#14213D]'
+                className={`px-3.5 py-2 text-xs font-semibold lign-transition whitespace-nowrap shrink-0 ${
+                  activeTab === tab.id ? 'ios-segmented-active' : 'ios-segmented-idle'
                 }`}
               >
                 {tab.label}
@@ -108,7 +106,7 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
         {activeTab === 'brand' && (
           <div className="mt-6 sm:mt-8 space-y-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-7 border border-[#BEB099] papier-mache-surface p-5 sm:p-6 space-y-5">
+              <div className="lg:col-span-7 rounded-[22px] ios-surface-card p-5 sm:p-6 space-y-5">
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <h2 className="lign-text-h2 font-bold">Système Logotype LIGN</h2>
@@ -121,13 +119,13 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="papier-mache-bg border border-dashed border-[#9E8F76] p-8 flex flex-col items-center justify-center">
+                  <div className="papier-mache-bg rounded-[18px] border border-dashed border-[#14213D]/25 p-8 flex flex-col items-center justify-center">
                     <LignWordmark size="lg" />
                     <span className="font-mono-tabular text-[10px] text-[#3A4966] mt-4">
                       Primaire (#14213D sur Papier Mâché)
                     </span>
                   </div>
-                  <div className="bg-[#14213D] p-8 flex flex-col items-center justify-center">
+                  <div className="bg-[#14213D] rounded-[18px] p-8 flex flex-col items-center justify-center shadow-[0_12px_28px_-12px_rgba(20,33,61,0.45)]">
                     <LignWordmark inverted size="lg" />
                     <span className="font-mono-tabular text-[10px] text-[#F5F1E8]/75 mt-4">
                       Inversée (#F5F1E8 sur #14213D)
@@ -136,10 +134,10 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
                 </div>
               </div>
 
-              <div className="lg:col-span-5 border border-[#BEB099] papier-mache-surface p-5 sm:p-6 flex flex-col justify-between gap-5">
+              <div className="lg:col-span-5 rounded-[22px] ios-surface-card p-5 sm:p-6 flex flex-col justify-between gap-5">
                 <div>
                   <div className="flex items-center gap-2 text-xs font-bold text-[#14213D]">
-                    <SlidersHorizontal className="w-4 h-4" strokeWidth={1.5} />
+                    <SlidersHorizontal className="w-4 h-4" strokeWidth={1.6} />
                     Sonic Branding (0,4 s) & Motion UI
                   </div>
                   <p className="text-xs text-[#3A4966] mt-2 leading-relaxed">
@@ -153,10 +151,10 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
                 </div>
 
                 <div
-                  className={`p-4 border flex flex-wrap items-center justify-between gap-3 transition-colors duration-200 ${
+                  className={`p-4 rounded-[16px] border flex flex-wrap items-center justify-between gap-3 transition-colors duration-200 ${
                     motionTestActive
                       ? 'bg-[#15803D] text-white border-[#15803D]'
-                      : 'papier-mache-card text-[#14213D] border-[#BEB099]'
+                      : 'bg-[#EFE8DC]/85 text-[#14213D] border-[#14213D]/12'
                   }`}
                 >
                   <span className="font-mono-tabular text-xs font-bold">
@@ -165,9 +163,9 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
                   <button
                     type="button"
                     onClick={triggerSonicMotionTest}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#14213D] text-[#F5F1E8] text-xs font-semibold rounded-none"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#14213D] text-[#F5F1E8] text-xs font-semibold rounded-[11px] lign-transition"
                   >
-                    <Volume2 className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    <Volume2 className="w-3.5 h-3.5" strokeWidth={1.6} />
                     Tester le son
                   </button>
                 </div>
@@ -175,16 +173,16 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
                 <button
                   type="button"
                   onClick={handleDownloadTokens}
-                  className="w-full py-3.5 px-4 bg-[#14213D] hover:bg-[#0D172B] text-[#F5F1E8] text-xs font-mono-tabular font-bold rounded-none flex items-center justify-center gap-2 lign-transition"
+                  className="w-full py-3.5 px-4 bg-[#14213D] hover:bg-[#0D172B] text-[#F5F1E8] text-xs font-mono-tabular font-bold rounded-[14px] shadow-[0_8px_20px_-6px_rgba(20,33,61,0.35)] flex items-center justify-center gap-2 lign-transition"
                 >
-                  <Download className="w-4 h-4" strokeWidth={1.5} />
+                  <Download className="w-4 h-4" strokeWidth={1.6} />
                   Télécharger design-tokens.json (W3C)
                 </button>
               </div>
             </div>
 
-            <div className="border border-[#BEB099] papier-mache-surface overflow-hidden">
-              <div className="px-4 sm:px-6 py-4 border-b border-[#BEB099]">
+            <div className="rounded-[22px] ios-surface-card overflow-hidden">
+              <div className="px-4 sm:px-6 py-4 border-b border-[#14213D]/10">
                 <h2 className="lign-text-h2 font-bold">
                   Ingénierie Chromatique (4 Espaces) & Contraste WCAG 2.2
                 </h2>
@@ -192,7 +190,7 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[720px] text-left border-collapse text-xs">
                   <thead>
-                    <tr className="papier-mache-card border-b border-[#BEB099] text-[#3A4966]">
+                    <tr className="bg-[#EFE8DC]/80 border-b border-[#14213D]/10 text-[#3A4966]">
                       <th className="py-3 px-4 font-semibold">Couleur</th>
                       <th className="py-3 px-4 font-semibold">HEX</th>
                       <th className="py-3 px-4 font-semibold">OKLCH</th>
@@ -202,13 +200,13 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
                       <th className="py-3 px-4 font-semibold">WCAG Dark</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#BEB099]">
+                  <tbody className="divide-y divide-[#14213D]/10">
                     {COLOR_SPECS.map((c) => (
-                      <tr key={c.name} className="hover:bg-[#D2C5AF]/40">
+                      <tr key={c.name} className="hover:bg-[#14213D]/[0.03] lign-transition">
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-3">
                             <span
-                              className="w-6 h-6 border border-[#14213D]/20 shrink-0"
+                              className="w-6 h-6 rounded-[7px] border border-[#14213D]/20 shrink-0 shadow-xs"
                               style={{ backgroundColor: c.hex }}
                             />
                             <div>
@@ -236,8 +234,8 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
         {activeTab === 'studio' && (
           <div className="mt-6 sm:mt-8 space-y-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-              <div className="lg:col-span-7 border border-[#BEB099] papier-mache-surface p-5 sm:p-6 space-y-4">
-                <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#BEB099]">
+              <div className="lg:col-span-7 rounded-[22px] ios-surface-card p-5 sm:p-6 space-y-4">
+                <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#14213D]/10">
                   <div>
                     <h2 className="lign-text-h2 font-bold">
                       Checklist Bon à Tirer (BAT Physique Abidjan)
@@ -252,7 +250,7 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
                   </span>
                 </div>
 
-                <div className="divide-y divide-[#BEB099]">
+                <div className="divide-y divide-[#14213D]/10">
                   {BAT_CHECKLIST_ITEMS.map((item) => {
                     const checked = Boolean(batChecks[item.id]);
                     return (
@@ -260,16 +258,16 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
                         key={item.id}
                         type="button"
                         onClick={() => onToggleBat(item.id)}
-                        className="w-full py-3 flex items-start gap-3 text-left hover:bg-[#D2C5AF]/40 lign-transition rounded-none"
+                        className="w-full py-3 px-2 -mx-2 rounded-[12px] flex items-start gap-3 text-left hover:bg-[#14213D]/[0.04] lign-transition"
                       >
                         <span
-                          className={`mt-0.5 w-5 h-5 border flex items-center justify-center shrink-0 ${
+                          className={`mt-0.5 w-5 h-5 rounded-[6px] border flex items-center justify-center shrink-0 lign-transition ${
                             checked
                               ? 'bg-[#15803D] border-[#15803D] text-white'
-                              : 'papier-mache-bg border-[#14213D]'
+                              : 'bg-[#F5F0E6] border-[#14213D]/30'
                           }`}
                         >
-                          {checked && <Check className="w-3.5 h-3.5" strokeWidth={2} />}
+                          {checked && <Check className="w-3.5 h-3.5" strokeWidth={2.2} />}
                         </span>
                         <div className="flex-1">
                           <p className="text-xs font-bold text-[#14213D]">
@@ -287,10 +285,10 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
               </div>
 
               <div className="lg:col-span-5 space-y-6">
-                <div className="border border-[#BEB099] papier-mache-surface p-5 sm:p-6 space-y-4">
+                <div className="rounded-[22px] ios-surface-card p-5 sm:p-6 space-y-4">
                   <h2 className="lign-text-h2 font-bold">Nomenclature Packaging (600–900 FCFA)</h2>
                   <div className="space-y-3 text-xs">
-                    <div className="p-3 papier-mache-card">
+                    <div className="p-3.5 rounded-[14px] bg-[#EFE8DC]/85 border border-[#14213D]/10">
                       <p className="font-bold text-[#14213D]">
                         1. Pochette Poly-mailer Noir Mat (32×42 cm)
                       </p>
@@ -298,13 +296,13 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
                         Sérigraphie 1 couleur Blanc Pur · MOQ 500 u.
                       </p>
                     </div>
-                    <div className="p-3 papier-mache-card">
+                    <div className="p-3.5 rounded-[14px] bg-[#EFE8DC]/85 border border-[#14213D]/10">
                       <p className="font-bold text-[#14213D]">2. Boîte Cannelure E Kraft Brut</p>
                       <p className="text-[#3A4966] mt-0.5">
                         Sans impression directe · Habillage par scellé · MOQ 300 u.
                       </p>
                     </div>
-                    <div className="p-3 papier-mache-card">
+                    <div className="p-3.5 rounded-[14px] bg-[#EFE8DC]/85 border border-[#14213D]/10">
                       <p className="font-bold text-[#14213D]">
                         3. Sticker Scellé Sécurité (60×140 mm)
                       </p>
@@ -312,7 +310,7 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
                         Haute tack 30°C+ · Zone blanche étiquette thermique SKU · MOQ 1 000 u.
                       </p>
                     </div>
-                    <div className="p-3 papier-mache-card">
+                    <div className="p-3.5 rounded-[14px] bg-[#EFE8DC]/85 border border-[#14213D]/10">
                       <p className="font-bold text-[#14213D]">
                         4. Carte Unboxing A6 (350 g/m² Mat)
                       </p>
@@ -323,7 +321,7 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
                   </div>
                 </div>
 
-                <div className="border border-[#BEB099] papier-mache-surface p-5 sm:p-6 space-y-3 text-xs">
+                <div className="rounded-[22px] ios-surface-card p-5 sm:p-6 space-y-3 text-xs">
                   <h2 className="text-sm font-bold text-[#14213D]">
                     Matrice Photo Studio Abidjan (WebP &lt; 180 Ko)
                   </h2>
@@ -347,20 +345,20 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
               {GUILD_BRIEFS.map((brief) => (
                 <div
                   key={brief.id}
-                  className="border border-[#BEB099] papier-mache-surface p-5 flex flex-col justify-between gap-4"
+                  className="rounded-[22px] ios-surface-card p-5 flex flex-col justify-between gap-4"
                 >
                   <div>
                     <h3 className="text-sm font-bold text-[#14213D] mb-3">{brief.title}</h3>
-                    <pre className="whitespace-pre-wrap font-mono-tabular text-[11px] text-[#3A4966] papier-mache-card p-3.5 leading-relaxed">
+                    <pre className="whitespace-pre-wrap font-mono-tabular text-[11px] text-[#3A4966] bg-[#EFE8DC]/85 rounded-[14px] border border-[#14213D]/10 p-3.5 leading-relaxed">
                       {brief.content}
                     </pre>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleCopyBrief(brief.id, brief.content)}
-                    className="w-full py-2.5 px-3 bg-[#14213D] text-[#F5F1E8] hover:bg-[#0D172B] text-xs font-semibold rounded-none flex items-center justify-center gap-2 lign-transition"
+                    className="w-full py-2.5 px-3 bg-[#14213D] text-[#F5F1E8] hover:bg-[#0D172B] text-xs font-semibold rounded-[12px] flex items-center justify-center gap-2 lign-transition"
                   >
-                    <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    <Copy className="w-3.5 h-3.5" strokeWidth={1.6} />
                     {copiedId === brief.id ? 'Brief copié ✓' : 'Copier le brief'}
                   </button>
                 </div>
@@ -373,8 +371,8 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
         {activeTab === 'cepici' && (
           <div className="mt-6 sm:mt-8 space-y-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-              <div className="lg:col-span-7 border border-[#BEB099] papier-mache-surface p-5 sm:p-6 space-y-4">
-                <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#BEB099]">
+              <div className="lg:col-span-7 rounded-[22px] ios-surface-card p-5 sm:p-6 space-y-4">
+                <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#14213D]/10">
                   <div>
                     <h2 className="lign-text-h2 font-bold">
                       Feuille de Route J+1 à J+30 (CEPICI · OAPI · DGI · ARTCI)
@@ -389,7 +387,7 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
                   </span>
                 </div>
 
-                <div className="divide-y divide-[#BEB099]">
+                <div className="divide-y divide-[#14213D]/10">
                   {CEPICI_ROADMAP.map((step) => {
                     const done = Boolean(roadmapChecks[step.id]);
                     return (
@@ -397,16 +395,16 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
                         key={step.id}
                         type="button"
                         onClick={() => onToggleRoadmap(step.id)}
-                        className="w-full py-3.5 flex items-start gap-3 text-left hover:bg-[#D2C5AF]/40 rounded-none"
+                        className="w-full py-3.5 px-2 -mx-2 rounded-[12px] flex items-start gap-3 text-left hover:bg-[#14213D]/[0.04] lign-transition"
                       >
                         <span
-                          className={`mt-0.5 w-5 h-5 border flex items-center justify-center shrink-0 ${
+                          className={`mt-0.5 w-5 h-5 rounded-[6px] border flex items-center justify-center shrink-0 lign-transition ${
                             done
                               ? 'bg-[#15803D] border-[#15803D] text-white'
-                              : 'papier-mache-bg border-[#14213D]'
+                              : 'bg-[#F5F0E6] border-[#14213D]/30'
                           }`}
                         >
-                          {done && <Check className="w-3.5 h-3.5" strokeWidth={2} />}
+                          {done && <Check className="w-3.5 h-3.5" strokeWidth={2.2} />}
                         </span>
                         <div>
                           <p className="font-mono-tabular text-[11px] font-bold text-[#3A4966]">
@@ -423,9 +421,9 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
               </div>
 
               <div className="lg:col-span-5 space-y-6">
-                <div className="border border-[#BEB099] papier-mache-surface p-5 sm:p-6 space-y-3">
+                <div className="rounded-[22px] ios-surface-card p-5 sm:p-6 space-y-3">
                   <div className="flex items-center gap-2">
-                    <Scale className="w-4 h-4 text-[#14213D]" strokeWidth={1.5} />
+                    <Scale className="w-4 h-4 text-[#14213D]" strokeWidth={1.6} />
                     <h2 className="text-sm font-bold text-[#14213D]">
                       Dépôt Marque OAPI (17 Pays · 10 ans)
                     </h2>
@@ -446,11 +444,11 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
                   </div>
                 </div>
 
-                <div className="border border-[#BEB099] papier-mache-surface p-5 sm:p-6 space-y-3">
+                <div className="rounded-[22px] ios-surface-card p-5 sm:p-6 space-y-3">
                   <h2 className="text-sm font-bold text-[#14213D]">
                     Budget Indicatif des Formalités (Hors Capital)
                   </h2>
-                  <div className="divide-y divide-[#BEB099] text-xs">
+                  <div className="divide-y divide-[#14213D]/10 text-xs">
                     {BUDGET_FORMALITES.map((row) => (
                       <div
                         key={row.item}
@@ -476,7 +474,7 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
         {/* TAB 4: PACK JURIDIQUE, CGV, ARTCI & CONTRATS */}
         {activeTab === 'legal' && (
           <div className="mt-6 sm:mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-            <div className="lg:col-span-4 space-y-2">
+            <div className="lg:col-span-4 space-y-2.5">
               {(Object.keys(LEGAL_DOCUMENTS) as LegalDocKey[]).map((key) => {
                 const doc = LEGAL_DOCUMENTS[key];
                 const active = selectedLegalDoc === key;
@@ -485,14 +483,14 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
                     key={key}
                     type="button"
                     onClick={() => setSelectedLegalDoc(key)}
-                    className={`w-full text-left p-4 rounded-none border lign-transition ${
+                    className={`w-full text-left p-4 rounded-[18px] border lign-transition ${
                       active
-                        ? 'bg-[#14213D] text-[#F5F1E8] border-[#14213D]'
-                        : 'papier-mache-surface text-[#14213D] border-[#BEB099] hover:border-[#14213D]'
+                        ? 'bg-[#14213D] text-[#F5F1E8] border-[#14213D] shadow-[0_8px_20px_-6px_rgba(20,33,61,0.35)]'
+                        : 'ios-surface-card text-[#14213D] hover:border-[#14213D]/30'
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <FileText className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+                      <FileText className="w-4 h-4 shrink-0" strokeWidth={1.6} />
                       <span className="text-xs font-bold">{doc.title}</span>
                     </div>
                     <p
@@ -507,8 +505,8 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
               })}
             </div>
 
-            <div className="lg:col-span-8 border border-[#BEB099] papier-mache-surface p-5 sm:p-8 space-y-6">
-              <div className="pb-4 border-b border-[#BEB099]">
+            <div className="lg:col-span-8 rounded-[24px] ios-surface-card p-5 sm:p-8 space-y-6">
+              <div className="pb-4 border-b border-[#14213D]/10">
                 <h2 className="lign-text-h1 font-bold text-[#14213D]">
                   {LEGAL_DOCUMENTS[selectedLegalDoc].title}
                 </h2>

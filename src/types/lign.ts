@@ -1,5 +1,7 @@
 export type ProductCategory = 'Chaussures' | 'Vêtements' | 'Accessoires';
 
+export type OutOfStockBehavior = 'SHOW_OUT_OF_STOCK' | 'HIDE_FROM_STORE';
+
 export interface ProductAngle {
   index: string;
   label: string;
@@ -17,8 +19,10 @@ export interface Product {
   fitNote: string;
   studioNote: string;
   image: string;
+  gallery?: string[];
   sizes: string[];
   stockBySize: Record<string, number>;
+  outOfStockBehavior?: OutOfStockBehavior;
   eligibleTryOn3070: boolean;
   has360View: boolean;
   angles: ProductAngle[];
@@ -57,6 +61,7 @@ export type OrderStatus =
   | 'TRYON_IN_PROGRESS'
   | 'DELIVERED_OTP'
   | 'REFUSED_AFTER_TRYON'
+  | 'REFUSED_DEFECT_AT_DOOR'
   | 'FAILED_ABSENT';
 
 export interface ChatMessage {
@@ -76,7 +81,62 @@ export interface SavTicket {
   note: string;
 }
 
+export interface SavMessage {
+  id: string;
+  sender: 'CLIENT' | 'AI' | 'ADMIN';
+  text: string;
+  timestamp: string;
+  photoUrl?: string;
+}
+
+export interface SavConversation {
+  orderId: string;
+  customerName: string;
+  whatsapp: string;
+  aiAssisted: boolean;
+  needsHumanEscalation: boolean;
+  aiSummary: string;
+  status: 'OPEN' | 'ESCALATED' | 'RESOLVED';
+  updatedAt: string;
+  messages: SavMessage[];
+}
+
+export interface DeliveryRating {
+  score: number;
+  criteria: string[];
+  comment?: string;
+  createdAt: string;
+}
+
+export interface ClientProfileMetrics {
+  phoneKey: string;
+  customerName?: string;
+  email?: string;
+  newsletterOptIn?: boolean;
+  ratingAvg: number;
+  ratingCount: number;
+  forceFullPrepay: boolean;
+}
+
+export interface SharedCart {
+  token: string;
+  createdAt: number;
+  expiresAt: number;
+  creatorName: string;
+  creatorWhatsapp: string;
+  zone: DeliveryZoneId;
+  commune: string;
+  landmark: string;
+  wave: DeliveryWave;
+  items: CartItem[];
+  status: 'ACTIVE' | 'PAID';
+  paidByName?: string;
+  paidOrderId?: string;
+}
+
 export type CourierStatus = 'ACTIF' | 'EN_TOURNÉE' | 'PAUSE' | 'SUSPENDU';
+
+export type CourierApprovalStatus = 'PENDING' | 'APPROVED' | 'SUSPENDED';
 
 export interface Courier {
   id: string;
@@ -87,8 +147,13 @@ export interface Courier {
   zone: DeliveryZoneId;
   wave: DeliveryWave;
   status: CourierStatus;
+  approvalStatus?: CourierApprovalStatus;
   charterSigned: boolean;
   deliveriesCompleted: number;
+  ratingAvg?: number;
+  ratingCount?: number;
+  offlineSmsUsageCount?: number;
+  dailyEarningsFcfa?: number;
 }
 
 export interface Order {
@@ -96,6 +161,7 @@ export interface Order {
   magicCode: string;
   createdAt: string;
   customerName: string;
+  customerEmail?: string;
   whatsapp: string;
   zone: DeliveryZoneId;
   commune: string;
@@ -112,12 +178,28 @@ export interface Order {
   status: OrderStatus;
   otpCode: string;
   otpValidatedAt?: string;
+  deliveryQrToken?: string;
+  deliveryShortCode?: string;
+  otpStepVerified?: boolean;
+  qrVerifiedAt?: string;
+  smsOfflineFallbackUsed?: boolean;
+  smsOfflineOtpCode?: string;
+  smsOfflineTriggeredAt?: string;
+  depotPackagesChecked?: boolean;
   chatLockedAt?: string;
   sealVerified: boolean;
   courierId?: string;
   courierName: string;
   courierVehicle: string;
   tryOnStartedAt?: number;
+  returnReason?: 'REFUSED_AFTER_TRYON' | 'REFUSED_DEFECT_AT_DOOR';
+  returnProofPhotoUrl?: string;
+  boxesReturnedIntact?: boolean;
+  clientRating?: DeliveryRating;
+  courierRating?: DeliveryRating;
+  paidByThirdParty?: boolean;
+  payerName?: string;
+  payerPhone?: string;
   absenceProof?: {
     timestamp: string;
     gps: string;

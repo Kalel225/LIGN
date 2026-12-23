@@ -67,6 +67,11 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
 
   // Continuous 0 (For Him, default) -> 1 (For Her, camera turned right)
   const cameraProgress = useMotionValue<number>(activeIndex);
+  // Subtle GPU translate3d studio depth parallax
+  const parallaxX = useMotionValue<number>(0);
+  const parallaxY = useMotionValue<number>(0);
+  const bgParallaxX = useTransform(parallaxX, (v) => v * -0.5);
+  const bgParallaxY = useTransform(parallaxY, (v) => v * -0.5);
 
   // Sync cameraProgress smoothly whenever activeIndex changes (click or controlled prop)
   useEffect(() => {
@@ -180,6 +185,15 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    // Subtle GPU depth parallax on desktop hover (never interferes with horizontal camera drag)
+    if (e.pointerType === 'mouse' && stageRef.current && !dragStateRef.current.active) {
+      const rect = stageRef.current.getBoundingClientRect();
+      const normX = (e.clientX - rect.left) / rect.width - 0.5;
+      const normY = (e.clientY - rect.top) / rect.height - 0.5;
+      parallaxX.set(normX * 10);
+      parallaxY.set(normY * 8);
+    }
+
     const drag = dragStateRef.current;
     if (!drag.active || drag.pointerId !== e.pointerId) return;
 
@@ -393,13 +407,13 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
                 setActiveCalloutKey((prev) => (prev === callout.key ? null : callout.key));
               }}
               aria-label={`Afficher ${callout.role} : ${callout.product.name}`}
-              className="absolute -translate-x-1/2 -translate-y-1/2 z-20 p-2 group cursor-pointer"
+              className="ios-no-scale absolute -translate-x-1/2 -translate-y-1/2 z-20 p-2.5 group cursor-pointer"
             >
               <span
-                className={`block w-2.5 h-2.5 border lign-transition ${
+                className={`block w-3 h-3 rounded-full border-[1.5px] shadow-sm lign-transition ${
                   isFocused
-                    ? 'bg-[#14213D] border-[#EFE8DC] ring-2 ring-[#14213D]/60 scale-125'
-                    : 'bg-[#EFE8DC] border-[#14213D] group-hover:bg-[#14213D] group-hover:scale-125'
+                    ? 'bg-[#14213D] border-white ring-4 ring-[#14213D]/25 scale-115'
+                    : 'bg-white/95 border-[#14213D] group-hover:bg-[#14213D] group-hover:border-white group-hover:scale-115'
                 }`}
               />
             </button>
@@ -418,12 +432,12 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
                 setActiveCalloutKey((prev) => (prev === callout.key ? null : callout.key));
               }}
               aria-expanded={isFocused}
-              className={`absolute -translate-x-1/2 -translate-y-1/2 z-20 inline-flex items-center gap-1.5 px-2 py-1 rounded-none border font-mono-tabular font-bold tracking-tight shadow-sm lign-transition whitespace-nowrap cursor-pointer ${
+              className={`ios-no-scale absolute -translate-x-1/2 -translate-y-1/2 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border backdrop-blur-md font-mono-tabular font-semibold tracking-tight shadow-[0_4px_14px_rgba(20,33,61,0.12)] lign-transition whitespace-nowrap cursor-pointer ${
                 compactPreview ? 'text-[9px]' : 'text-[10px] sm:text-[11px]'
               } ${
                 isFocused
                   ? 'bg-[#14213D] text-[#F5F1E8] border-[#14213D]'
-                  : 'bg-[#EFE8DC]/95 text-[#14213D] border-[#14213D]/65 hover:bg-[#14213D] hover:text-[#F5F1E8]'
+                  : 'bg-[#F7F2EA]/88 text-[#14213D] border-white/75 hover:bg-[#14213D] hover:text-[#F5F1E8] hover:border-[#14213D]'
               }`}
             >
               <span className="opacity-65">{callout.index}</span>
@@ -443,25 +457,29 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
       onPointerUp={finishDrag}
       onPointerCancel={finishDrag}
       onWheel={handleWheel}
-      onMouseLeave={scheduleHoverClose}
+      onMouseLeave={() => {
+        scheduleHoverClose();
+        animate(parallaxX, 0, { duration: 0.45, ease: [0.22, 1, 0.36, 1] });
+        animate(parallaxY, 0, { duration: 0.45, ease: [0.22, 1, 0.36, 1] });
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           setActiveCalloutKey(null);
         }
       }}
-      className={`relative aspect-[3/4] w-full border border-[#C9BFA9] bg-[#E3E5E7] select-none touch-pan-y ${
+      className={`relative aspect-[3/4] w-full rounded-[28px] border border-white/60 bg-[#E3E5E7] shadow-[0_20px_50px_-14px_rgba(20,33,61,0.18),0_2px_6px_rgba(20,33,61,0.06)] select-none touch-pan-y ${
         isDragging ? 'cursor-grabbing' : 'cursor-grab'
       }`}
     >
       {/* CLIPPED 3D CAMERA PAN VIEWPORT */}
       <div
-        className="relative w-full h-full overflow-hidden"
+        className="relative w-full h-full rounded-[27px] overflow-hidden"
         style={{ perspective: '1150px', perspectiveOrigin: '50% 48%' }}
       >
-        {/* Continuous Shared Studio Cyclorama Ambient Backdrop */}
+        {/* Continuous Shared Studio Cyclorama Ambient Backdrop with subtle GPU parallax */}
         <motion.div
           aria-hidden="true"
-          style={{ x: lightSweepX }}
+          style={{ x: lightSweepX, translateX: bgParallaxX, translateY: bgParallaxY }}
           className="absolute inset-y-0 -inset-x-1/4 pointer-events-none bg-[radial-gradient(ellipse_at_50%_38%,rgba(255,255,255,0.45)_0%,rgba(227,229,231,0.1)_58%,rgba(20,33,61,0.06)_100%)]"
         />
 
@@ -602,7 +620,7 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
             <motion.span
               aria-hidden="true"
               style={{ left: slideCuePercent }}
-              className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-[#14213D] pointer-events-none"
+              className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-[#14213D] pointer-events-none"
             />
           </button>
 
@@ -636,11 +654,11 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
             onMouseEnter={clearHoverCloseTimer}
             onMouseLeave={scheduleHoverClose}
             onClick={(e) => e.stopPropagation()}
-            className={`absolute z-30 papier-mache-surface border border-[#14213D] shadow-xl p-3 text-[#14213D] ${getPopoverPlacementClass(
+            className={`absolute z-30 ios-glass-popover rounded-[20px] p-3.5 text-[#14213D] ${getPopoverPlacementClass(
               activeCallout
             )}`}
           >
-            <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#C9BFA9]">
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#14213D]/10">
               <span className="font-mono-tabular text-[10px] font-bold uppercase text-[#3A4966] truncate">
                 {activeCallout.index} · {activeCallout.role} · #{activeCallout.product.sku}
               </span>
@@ -648,18 +666,18 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
                 type="button"
                 onClick={() => setActiveCalloutKey(null)}
                 aria-label="Fermer l’aperçu"
-                className="p-0.5 text-[#3A4966] hover:text-[#14213D] rounded-none shrink-0"
+                className="w-6 h-6 inline-flex items-center justify-center rounded-full bg-[#14213D]/[0.07] text-[#3A4966] hover:text-[#14213D] shrink-0 lign-transition"
               >
                 <X className="w-3.5 h-3.5" strokeWidth={1.75} />
               </button>
             </div>
 
-            <div className="flex items-center gap-2.5 py-2.5">
+            <div className="flex items-center gap-3 py-2.5">
               <img
                 src={activeCallout.product.image}
                 alt={activeCallout.product.name}
                 referrerPolicy="no-referrer"
-                className="w-12 h-14 object-cover papier-mache-card border border-[#C9BFA9] shrink-0"
+                className="w-12 h-14 object-cover papier-mache-card rounded-[12px] border border-[#14213D]/10 shrink-0"
               />
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold text-[#14213D] leading-snug line-clamp-2">
@@ -684,7 +702,7 @@ export const HeroMannequinStage: React.FC<HeroMannequinStageProps> = ({
                   setActiveCalloutKey(null);
                   onSelectProduct(chosen);
                 }}
-                className="w-full py-2 px-3 bg-[#14213D] hover:bg-[#0D172B] text-[#F5F1E8] text-[11px] font-semibold rounded-none inline-flex items-center justify-center gap-1.5 lign-transition"
+                className="w-full py-2.5 px-3 bg-[#14213D] hover:bg-[#0D172B] text-[#F5F1E8] text-[11px] font-semibold rounded-[12px] shadow-sm inline-flex items-center justify-center gap-1.5 lign-transition"
               >
                 <span>Voir la pièce</span>
                 <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
