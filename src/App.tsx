@@ -16,6 +16,7 @@ import { SharedCartModal } from './components/SharedCartModal';
 import { StorefrontView } from './components/StorefrontView';
 import {
   INITIAL_COURIERS,
+  INITIAL_HERO_BANNERS,
   INITIAL_HERO_MANNEQUIN,
   INITIAL_ORDERS,
   INITIAL_SAV_CONVERSATIONS,
@@ -28,6 +29,7 @@ import {
   Courier,
   DeliveryWave,
   DeliveryZoneId,
+  HeroBannerConfig,
   HeroMannequinLook,
   LegalDocKey,
   Order,
@@ -52,6 +54,7 @@ const STORAGE_KEY_FEMME_MIGRATED = 'lign_abidjan_femme_studio_migrated_v2';
 const STORAGE_KEY_V2_MIGRATED = 'lign_abidjan_v2_streetwear_migrated_v1';
 const STORAGE_KEY_COURIERS = 'lign_abidjan_couriers_v1';
 const STORAGE_KEY_HERO_MANNEQUIN = 'lign_abidjan_hero_mannequin_v1';
+const STORAGE_KEY_HERO_BANNERS = 'lign_abidjan_hero_banners_v1';
 const STORAGE_KEY_CREDITS_BY_PHONE = 'lign_abidjan_credits_by_phone_v1';
 const STORAGE_KEY_HAS_VALIDATED_ORDER = 'lign_abidjan_has_validated_order_v1';
 const STORAGE_KEY_SAV_CONVERSATIONS = 'lign_abidjan_sav_conversations_v1';
@@ -202,6 +205,22 @@ export default function App() {
           },
     };
   });
+  const [heroBanners, setHeroBanners] = useState<HeroBannerConfig>(() => {
+    const stored = loadJson<Partial<HeroBannerConfig>>(
+      STORAGE_KEY_HERO_BANNERS,
+      INITIAL_HERO_BANNERS
+    );
+    return {
+      intervalMs:
+        typeof stored.intervalMs === 'number' && stored.intervalMs >= 600
+          ? stored.intervalMs
+          : INITIAL_HERO_BANNERS.intervalMs,
+      items:
+        Array.isArray(stored.items) && stored.items.length > 0
+          ? stored.items
+          : INITIAL_HERO_BANNERS.items,
+    };
+  });
   const [orders, setOrders] = useState<Order[]>(() => {
     const stored = loadJson<Order[]>(STORAGE_KEY_ORDERS, INITIAL_ORDERS);
     return stored.map((o) => ({
@@ -290,6 +309,14 @@ export default function App() {
 
   useEffect(() => {
     try {
+      localStorage.setItem(STORAGE_KEY_HERO_BANNERS, JSON.stringify(heroBanners));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [heroBanners]);
+
+  useEffect(() => {
+    try {
       localStorage.setItem(STORAGE_KEY_HAS_VALIDATED_ORDER, JSON.stringify(hasValidatedOrder));
     } catch {
       // Ignore storage quota errors
@@ -340,6 +367,7 @@ export default function App() {
         if (e.key === STORAGE_KEY_PRODUCTS) setProducts(JSON.parse(e.newValue));
         if (e.key === STORAGE_KEY_COURIERS) setCouriers(JSON.parse(e.newValue));
         if (e.key === STORAGE_KEY_HERO_MANNEQUIN) setHeroMannequin(JSON.parse(e.newValue));
+        if (e.key === STORAGE_KEY_HERO_BANNERS) setHeroBanners(JSON.parse(e.newValue));
         if (e.key === STORAGE_KEY_ORDERS) setOrders(JSON.parse(e.newValue));
         if (e.key === STORAGE_KEY_SAV_CONVERSATIONS) setSavConversations(JSON.parse(e.newValue));
         if (e.key === STORAGE_KEY_SHARED_CARTS) setSharedCarts(JSON.parse(e.newValue));
@@ -852,6 +880,11 @@ export default function App() {
   const handleUpdateHeroMannequin = (next: HeroMannequinLook) => {
     setHeroMannequin(next);
     showToast('Tenue du mannequin mise à jour sur la page principale.');
+  };
+
+  const handleUpdateHeroBanners = (next: HeroBannerConfig, toastText?: string) => {
+    setHeroBanners(next);
+    if (toastText) showToast(toastText);
   };
 
   const handlePayTryOnBalance = (orderId: string, provider: PaymentProvider) => {
@@ -1644,6 +1677,7 @@ export default function App() {
               products={products}
               couriers={couriers}
               heroMannequin={heroMannequin}
+              heroBanners={heroBanners}
               savConversations={savConversations}
               onSaveProduct={handleSaveProduct}
               onDeleteProduct={handleDeleteProduct}
@@ -1652,6 +1686,7 @@ export default function App() {
               onDeleteCourier={handleDeleteCourier}
               onAssignOrderCourier={handleAssignOrderCourier}
               onUpdateHeroMannequin={handleUpdateHeroMannequin}
+              onUpdateHeroBanners={handleUpdateHeroBanners}
               onAdminReplySav={handleAdminReplySav}
               onAdminResolveSav={handleAdminResolveSav}
               onAdminApproveCreditPlus10={handleAdminApproveCreditPlus10}
@@ -1927,6 +1962,7 @@ export default function App() {
           <StorefrontView
             products={products}
             heroMannequin={heroMannequin}
+            heroBanners={heroBanners}
             studioOpen={studioOpen}
             onOpenStudio={handleOpenStudio}
             onCloseStudio={() => setStudioOpen(false)}

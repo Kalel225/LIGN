@@ -13,14 +13,22 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
-import { HeroMannequinLook, LegalDocKey, Product, ProductCategory } from '../types/lign';
+import {
+  HeroBannerConfig,
+  HeroMannequinLook,
+  LegalDocKey,
+  Product,
+  ProductCategory,
+} from '../types/lign';
 import { formatFCFA } from '../utils/sonicBranding';
 import { HeroMannequinStage } from './HeroMannequinStage';
+import { HeroStreetwearBanner } from './HeroStreetwearBanner';
 import { LignWordmark } from './LignWordmark';
 
 interface StorefrontViewProps {
   products: Product[];
   heroMannequin: HeroMannequinLook;
+  heroBanners: HeroBannerConfig;
   studioOpen: boolean;
   onOpenStudio: (category?: 'Tout' | ProductCategory) => void;
   onCloseStudio: () => void;
@@ -55,6 +63,7 @@ function getAbidjanGmtTime(): string {
 export const StorefrontView: React.FC<StorefrontViewProps> = ({
   products,
   heroMannequin,
+  heroBanners,
   studioOpen,
   onOpenStudio,
   onCloseStudio,
@@ -189,69 +198,32 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
       <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 sm:pt-10 sm:pb-16 lg:min-h-[calc(100svh-64px)] lg:flex lg:flex-col lg:justify-center">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-8 lg:gap-12 items-stretch w-full">
           {/* Text Column */}
-          <div className="md:col-span-6 flex flex-col justify-between py-1 lg:py-6 order-1">
+          <div className="md:col-span-6 flex flex-col justify-center py-1 lg:py-6 order-1">
             <div>
-              <p className="font-mono-tabular text-xs font-medium text-[#3A4966] mb-4 sm:mb-5">
-                Abidjan, {gmtTime} · Streetwear &amp; Urbain
-              </p>
+              <div className="font-mono-tabular text-[#3A4966] mb-4 sm:mb-5">
+                <p className="text-xs font-medium">Abidjan, {gmtTime}</p>
+                <p className="text-[9.5px] font-medium opacity-75 mt-0.5">
+                  Streetwear &amp; Urbain
+                </p>
+              </div>
               <h1 className="lign-text-hero font-extrabold text-[#14213D] max-w-xl mb-5 sm:mb-6">
                 La ligne claire du vestiaire abidjanais.
               </h1>
-              <p className="text-sm sm:text-[15px] leading-relaxed text-[#3A4966] max-w-lg mb-7 sm:mb-8">
-                Chaque pièce est photographiée dans notre studio à Abidjan et stockée localement.
-                Le prix affiché est le prix net payé : livraison offerte sur le Grand Abidjan,
-                règlement 100 % électronique et double validation PIN + QR à la remise.
+              <p className="text-sm sm:text-[15px] leading-relaxed text-[#3A4966] max-w-md mb-5 sm:mb-6">
+                Pièces en stock à Abidjan, prix net sans surprise. Livraison offerte et remise
+                sécurisée par PIN &amp; QR.
               </p>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => onOpenStudio('Tout')}
-                  className="inline-flex items-center justify-center gap-2.5 min-h-[48px] bg-[#14213D] text-[#F5F1E8] px-6 py-3.5 rounded-[14px] text-sm font-semibold shadow-[0_8px_22px_-6px_rgba(20,33,61,0.38)] hover:bg-[#0D172B] lign-transition whitespace-nowrap shrink-0"
-                >
-                  Explorer le Studio
-                  <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenStudio('Chaussures')}
-                  className="inline-flex items-center justify-center gap-2 min-h-[48px] border border-[#14213D]/20 bg-white/45 backdrop-blur-sm text-[#14213D] px-5 py-3.5 rounded-[14px] text-sm font-semibold hover:bg-white/75 hover:border-[#14213D]/35 lign-transition whitespace-nowrap shrink-0"
-                >
-                  Essai 30/70 Chaussures
-                </button>
-              </div>
-            </div>
-
-            <div className="mt-8 sm:mt-10 pt-6 border-t border-[#14213D]/10 space-y-5">
-              <div className="grid grid-cols-3 gap-4 sm:gap-6">
-                <div>
-                  <p className="font-mono-tabular text-xs sm:text-sm font-bold text-[#15803D]">
-                    Livraison offerte
-                  </p>
-                  <p className="text-[11px] sm:text-xs text-[#3A4966] mt-1 leading-snug">
-                    Grand Abidjan · 0 FCFA
-                  </p>
-                </div>
-                <div>
-                  <p className="font-mono-tabular text-xs sm:text-sm font-bold text-[#14213D]">
-                    30 / 70 %
-                  </p>
-                  <p className="text-[11px] sm:text-xs text-[#3A4966] mt-1 leading-snug">
-                    Essai chaussures 15 min
-                  </p>
-                </div>
-                <div>
-                  <p className="font-mono-tabular text-xs sm:text-sm font-bold text-[#15803D]">
-                    +10 % Avoir
-                  </p>
-                  <p className="text-[11px] sm:text-xs text-[#3A4966] mt-1 leading-snug">
-                    Échange 48h ou crédit
-                  </p>
-                </div>
+              {/* Rotating High-Impact Streetwear Info Banner — Admin-Managed (~1s cadence) */}
+              <div className="w-full mb-3.5 sm:mb-4">
+                <HeroStreetwearBanner
+                  config={heroBanners}
+                  onSelectCategory={(cat) => onOpenStudio(cat)}
+                />
               </div>
 
               {/* Quick Access Streetwear Category Cards — Native iOS Inset Grouped Widgets */}
-              <div className="grid grid-cols-3 gap-2.5 sm:gap-3 pt-2">
+              <div className="grid grid-cols-3 gap-2.5 sm:gap-3 mb-6 sm:mb-7">
                 {(
                   [
                     { cat: 'Vêtements' as ProductCategory, tag: '01', sub: 'Hoodies · Cargos' },
@@ -273,6 +245,17 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
                     <p className="text-[10px] opacity-75 mt-0.5 truncate">{item.sub}</p>
                   </button>
                 ))}
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => onOpenStudio('Tout')}
+                  className="inline-flex items-center justify-center gap-2.5 min-h-[48px] bg-[#14213D] text-[#F5F1E8] px-6 py-3.5 rounded-[14px] text-sm font-semibold shadow-[0_8px_22px_-6px_rgba(20,33,61,0.38)] hover:bg-[#0D172B] lign-transition whitespace-nowrap shrink-0"
+                >
+                  Explorer la boutique
+                  <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
+                </button>
               </div>
             </div>
           </div>

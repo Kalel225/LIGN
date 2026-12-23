@@ -227,6 +227,25 @@ export interface HeroMannequinLook {
   female: FemaleMannequinLook;
 }
 
+export type HeroBannerTheme = 'NAVY_EMERALD' | 'BEIGE_NAVY' | 'EMERALD_NAVY' | 'NAVY_CREAM';
+
+export type HeroBannerAction = 'NONE' | 'Tout' | ProductCategory;
+
+export interface HeroBannerItem {
+  id: string;
+  stamp: string;
+  title: string;
+  subtitle: string;
+  theme: HeroBannerTheme;
+  actionCategory: HeroBannerAction;
+  active: boolean;
+}
+
+export interface HeroBannerConfig {
+  intervalMs: number;
+  items: HeroBannerItem[];
+}
+
 export type AppView = 'storefront' | 'tracking' | 'admin' | 'livreur' | 'hub';
 
 export type LegalDocKey = 'mentions' | 'cgv' | 'artci' | 'image_rights' | 'charter_livreur';

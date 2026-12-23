@@ -1,7 +1,47 @@
-import { Courier, DeliveryZone, HeroMannequinLook, Order, Product } from '../types/lign';
+import {
+  Courier,
+  DeliveryZone,
+  HeroBannerConfig,
+  HeroMannequinLook,
+  Order,
+  Product,
+} from '../types/lign';
 
 export const HERO_IMAGE = '/src/assets/images/hero_mannequin_male_studio_1795834111461.jpg';
 export const HERO_FEMALE_IMAGE = '/src/assets/images/hero_mannequin_female_feminin_1795834934427.jpg';
+
+export const INITIAL_HERO_BANNERS: HeroBannerConfig = {
+  intervalMs: 1000,
+  items: [
+    {
+      id: 'banner-livraison-offerte',
+      stamp: '0 FCFA',
+      title: 'LIVRAISON OFFERTE',
+      subtitle: 'Grand Abidjan · 0 FCFA',
+      theme: 'NAVY_EMERALD',
+      actionCategory: 'Tout',
+      active: true,
+    },
+    {
+      id: 'banner-essai-30-70',
+      stamp: '30 / 70 %',
+      title: 'ESSAI CHAUSSURES 15 MIN',
+      subtitle: '2 pointures livrées · Solde après essai',
+      theme: 'BEIGE_NAVY',
+      actionCategory: 'Chaussures',
+      active: true,
+    },
+    {
+      id: 'banner-avoir-plus-10',
+      stamp: '+10 %',
+      title: 'AVOIR BOUTIQUE BONUS',
+      subtitle: 'Échange 48h gratuit ou crédit +10 %',
+      theme: 'EMERALD_NAVY',
+      actionCategory: 'Vêtements',
+      active: true,
+    },
+  ],
+};
 
 export const INITIAL_HERO_MANNEQUIN: HeroMannequinLook = {
   image: HERO_IMAGE,

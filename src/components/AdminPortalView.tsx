@@ -11,6 +11,7 @@ import {
   Edit3,
   EyeOff,
   KeyRound,
+  Layers,
   Lock,
   LogOut,
   Minus,
@@ -44,6 +45,7 @@ import {
   CourierStatus,
   DeliveryWave,
   DeliveryZoneId,
+  HeroBannerConfig,
   HeroMannequinLook,
   Order,
   OutOfStockBehavior,
@@ -63,6 +65,7 @@ import {
 } from '../utils/authClient';
 import { exportLignOperationsExcel } from '../utils/excelExport';
 import { formatFCFA } from '../utils/sonicBranding';
+import { AdminBannersPanel } from './AdminBannersPanel';
 import { HeroMannequinStage } from './HeroMannequinStage';
 
 interface AdminPortalViewProps {
@@ -74,6 +77,7 @@ interface AdminPortalViewProps {
   products: Product[];
   couriers: Courier[];
   heroMannequin: HeroMannequinLook;
+  heroBanners: HeroBannerConfig;
   savConversations: Record<string, SavConversation>;
   onSaveProduct: (product: Product) => void;
   onDeleteProduct: (productId: string) => void;
@@ -82,12 +86,13 @@ interface AdminPortalViewProps {
   onDeleteCourier: (courierId: string) => void;
   onAssignOrderCourier: (orderId: string, courierId: string) => void;
   onUpdateHeroMannequin: (next: HeroMannequinLook) => void;
+  onUpdateHeroBanners: (next: HeroBannerConfig, toastText?: string) => void;
   onAdminReplySav: (orderId: string, text: string) => void;
   onAdminResolveSav: (orderId: string) => void;
   onAdminApproveCreditPlus10: (orderId: string) => void;
 }
 
-type AdminTab = 'articles' | 'mannequin' | 'livreurs' | 'orders' | 'sav' | 'security';
+type AdminTab = 'articles' | 'mannequin' | 'banners' | 'livreurs' | 'orders' | 'sav' | 'security';
 
 const PRODUCT_CATEGORIES: ProductCategory[] = ['Chaussures', 'Vêtements', 'Accessoires'];
 const COURIER_STATUSES: CourierStatus[] = ['ACTIF', 'EN_TOURNÉE', 'PAUSE', 'SUSPENDU'];
@@ -129,6 +134,7 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
   products,
   couriers,
   heroMannequin,
+  heroBanners,
   savConversations,
   onSaveProduct,
   onDeleteProduct,
@@ -137,6 +143,7 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
   onDeleteCourier,
   onAssignOrderCourier,
   onUpdateHeroMannequin,
+  onUpdateHeroBanners,
   onAdminReplySav,
   onAdminResolveSav,
   onAdminApproveCreditPlus10,
@@ -894,6 +901,16 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
             >
               <Shirt className="w-3.5 h-3.5" strokeWidth={1.5} />
               Mannequin
+            </button>
+            <button
+              type="button"
+              onClick={() => setAdminTab('banners')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold lign-transition whitespace-nowrap shrink-0 ${
+                adminTab === 'banners' ? 'ios-segmented-active' : 'ios-segmented-idle'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5" strokeWidth={1.5} />
+              Bannières ({heroBanners.items.filter((b) => b.active).length})
             </button>
             <button
               type="button"
@@ -2591,6 +2608,16 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
               </div>
             </div>
           </div>
+        )}
+
+        {/* ============================================================
+            TAB 7: BANNIÈRES HERO STREETWEAR (ADMIN COMPLET)
+            ============================================================ */}
+        {adminTab === 'banners' && (
+          <AdminBannersPanel
+            heroBanners={heroBanners}
+            onUpdateHeroBanners={onUpdateHeroBanners}
+          />
         )}
       </div>
 

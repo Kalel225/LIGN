@@ -247,6 +247,38 @@
   will-change: transform;
 }
 
+/* Streetwear Hero Banner — crisp kinetic snap transition (~200ms) */
+@keyframes lignBannerSnapIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.lign-banner-snap-in {
+  animation: lignBannerSnapIn 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes lignBannerProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.lign-banner-progress {
+  transform-origin: left center;
+  animation: lignBannerProgress var(--banner-duration, 1000ms) linear forwards;
+  will-change: transform;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
