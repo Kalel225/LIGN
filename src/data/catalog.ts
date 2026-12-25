@@ -243,7 +243,7 @@ export const PRODUCTS: Product[] = [
     priceFcfa: 14000,
     composition: '100 % coton organique tricoté côtes anglaises · Plaquette métal mat tonal cousue main',
     fitNote: 'Coupe fisherman courte streetwear, respirante en coton pur sans laine irritante.',
-    studioNote: 'Packshot studio 85 mm · 5600K · Stock Dépôt Cocody',
+    studioNote: 'Packshot studio 85 mm · 5600K · Stock LIGN Abidjan',
     image: '/src/assets/images/streetwear_bonnet_cotele_1797406298578.jpg',
     sizes: ['Unique'],
     stockBySize: { Unique: 9 },
@@ -320,7 +320,7 @@ export const PRODUCTS: Product[] = [
     outOfStockBehavior: 'SHOW_OUT_OF_STOCK',
     eligibleTryOn3070: false,
     has360View: false,
-    dropLabel: 'Stock Dépôt Abidjan',
+    dropLabel: 'Collection LIGN',
     angles: [
       { index: '01', label: 'Packshot Face', spec: 'LIGN-VT-108_01_face.webp · Mannequin invisible', zoomClass: 'scale-100 object-center' },
       { index: '02', label: 'Col & Patte Cachée', spec: 'LIGN-VT-108_02_col.webp · Détail construction', zoomClass: 'scale-135 object-[50%_24%]' },
@@ -343,7 +343,7 @@ export const PRODUCTS: Product[] = [
     outOfStockBehavior: 'SHOW_OUT_OF_STOCK',
     eligibleTryOn3070: false,
     has360View: false,
-    dropLabel: 'Stock Dépôt Abidjan',
+    dropLabel: 'Collection LIGN',
     angles: [
       { index: '01', label: 'Packshot Face', spec: 'LIGN-VT-115_01_face.webp · Tombé vertical', zoomClass: 'scale-100 object-center' },
       { index: '02', label: 'Double Pli Taille', spec: 'LIGN-VT-115_02_taille.webp · Ceinture structurée', zoomClass: 'scale-140 object-[50%_22%]' },
@@ -924,7 +924,7 @@ export const BAT_CHECKLIST_ITEMS = [
   { id: '07', point: 'Respect des Fonds Perdus', criteria: 'Fonds perdus 3 mm respectés, coupe nette sans liseré blanc.' },
   { id: '08', point: 'Solidité des Soudures Poly', criteria: 'Résistance à la traction manuelle sur les tranches du poly-mailer Bleu Marine mat.' },
   { id: '09', point: 'Encre Sérigraphique Ivoire', criteria: 'Absence d’écaillement du wordmark ivoire (#F5F1E8) après test de frottement.' },
-  { id: '10', point: 'Centrage des Logos & Crédits', criteria: 'Repérage PDF/X-4 (< 1 mm) incluant les mentions LIGN COMMERCE CI SARL & Ouest Dynamics.' },
+  { id: '10', point: 'Centrage des Logos & Crédits', criteria: 'Repérage PDF/X-4 (< 1 mm) incluant les mentions LIGN & Ouest Dynamics.' },
 ];
 
 export const GUILD_BRIEFS = [
@@ -943,7 +943,7 @@ export const GUILD_BRIEFS = [
 
 3. LIVRABLES & DROITS :
 - RAW retouchés + Exports WebP (< 180 Ko, 4:5 1200×1500 & 1:1 1080×1080) sous 48h ouvrées.
-- Cession totale et exclusive des droits d'exploitation commerciale à LIGN COMMERCE CI SARL.`,
+- Cession totale et exclusive des droits d'exploitation commerciale à LIGN.`,
   },
   {
     id: 'print',
@@ -980,10 +980,10 @@ MARQUE : LIGN (Prononciation obligatoire : « LIGNE », slogan : « La ligne du 
 ];
 
 export const CEPICI_ROADMAP = [
-  { id: 's1-1', week: 'Semaine 1 · J+1 à J+3', task: 'Rédaction des statuts SARLU (LIGN COMMERCE CI SARL), signature et dépôt capital 1 000 000 FCFA en banque (DSV).' },
+  { id: 's1-1', week: 'Semaine 1 · J+1 à J+3', task: 'Rédaction des statuts SARLU (LIGN), signature et dépôt capital 1 000 000 FCFA en banque (DSV).' },
   { id: 's1-2', week: 'Semaine 1 · J+4 à J+5', task: 'Dépôt du Formulaire Unique au Guichet Unique CEPICI (Plateau, Abidjan) avec bail/domiciliation Cocody Deux-Plateaux.' },
   { id: 's2-1', week: 'Semaine 2 · J+6 à J+8', task: 'Retrait officiel RCCM, Identifiant Unique (IDU), DFE / NCC (DGI), CNPS et parution JAL.' },
-  { id: 's2-2', week: 'Semaine 2 · J+9 à J+10', task: 'Activation définitive du compte bancaire professionnel dédié LIGN COMMERCE CI SARL (séparation stricte des patrimoines).' },
+  { id: 's2-2', week: 'Semaine 2 · J+9 à J+10', task: 'Activation définitive du compte bancaire professionnel dédié LIGN (séparation stricte des patrimoines).' },
   { id: 's3-1', week: 'Semaine 3 · J+11 à J+13', task: 'Recherche d’antériorité et dépôt marque LIGN à l’OIPI/OAPI (Formulaire M301, Classes de Nice 25 & 35 prioritaires).' },
   { id: 's3-2', week: 'Semaine 3 · J+14 à J+15', task: 'Verrouillage domaine lign.ci (NIC.CI / ARTCI), lignstore.ci et handles @lign.ci (TikTok, IG, Snapchat, WhatsApp Business API).' },
   { id: 's4-1', week: 'Semaine 4 · J+16 à J+20', task: 'Déclaration traitement données personnelles ARTCI (Loi n° 2013-450) & dossier KYB Wave Business / CinetPay.' },
@@ -1009,7 +1009,7 @@ export const LEGAL_DOCUMENTS: Record<
     sections: [
       {
         heading: 'Éditeur de la Plateforme',
-        body: 'La plateforme e-commerce lign.ci (application web progressive client & livreur) est éditée par LIGN COMMERCE CI SARL, Société à Responsabilité Limitée Unipersonnelle (SARLU) au capital de 1 000 000 FCFA, siège social sis à Abidjan, Commune de Cocody, Quartier Deux-Plateaux, Rue des Jardins, République de Côte d’Ivoire. Modèle d’achat-revente pur en stock physique propre à Abidjan (non-marketplace).',
+        body: 'La plateforme e-commerce lign.ci (application web progressive client & livreur) est éditée par LIGN, Société à Responsabilité Limitée Unipersonnelle (SARLU) au capital de 1 000 000 FCFA, siège social sis à Abidjan, Commune de Cocody, Quartier Deux-Plateaux, Rue des Jardins, République de Côte d’Ivoire. Modèle d’achat-revente pur en stock physique propre à Abidjan (non-marketplace).',
       },
       {
         heading: 'Immatriculation & Fiscalité',
@@ -1017,7 +1017,7 @@ export const LEGAL_DOCUMENTS: Record<
       },
       {
         heading: 'Conception Produit & Droits',
-        body: 'Conception numérique, design system natif iOS et direction artistique réalisés en collaboration avec Ouest Dynamics. Tous droits réservés © LIGN COMMERCE CI SARL (OAPI) & © Ouest Dynamics.',
+        body: 'Conception numérique, design system natif iOS et direction artistique réalisés en collaboration avec Ouest Dynamics. Tous droits réservés © LIGN (OAPI) & © Ouest Dynamics.',
       },
       {
         heading: 'Contact SAV & Service Client',
@@ -1061,7 +1061,7 @@ export const LEGAL_DOCUMENTS: Record<
     sections: [
       {
         heading: 'Responsable de Traitement & Déclaration ARTCI',
-        body: 'LIGN COMMERCE CI SARL déclare ses traitements nominatifs auprès de l’ARTCI (Loi n° 2013-450 du 19 juin 2013) et désigne un Correspondant à la Protection des Données (CPD).',
+        body: 'LIGN déclare ses traitements nominatifs auprès de l’ARTCI (Loi n° 2013-450 du 19 juin 2013) et désigne un Correspondant à la Protection des Données (CPD).',
       },
       {
         heading: 'Durées de Conservation Strictes',
@@ -1079,7 +1079,7 @@ export const LEGAL_DOCUMENTS: Record<
     sections: [
       {
         heading: 'Cession Exclusive & Supports Autorisés',
-        body: 'Le Cédant cède à LIGN COMMERCE CI SARL le droit à l’image (silhouette, voix, pseudonyme) et les droits patrimoniaux d’auteur sur les visuels studio et capsules vidéo (lign.ci, TikTok, Instagram, Snapchat, Meta Ads, packaging) pour la Côte d’Ivoire et le monde entier (24 ou 36 mois).',
+        body: 'Le Cédant cède à LIGN le droit à l’image (silhouette, voix, pseudonyme) et les droits patrimoniaux d’auteur sur les visuels studio et capsules vidéo (lign.ci, TikTok, Instagram, Snapchat, Meta Ads, packaging) pour la Côte d’Ivoire et le monde entier (24 ou 36 mois).',
       },
       {
         heading: 'Contrepartie & Clause IA Générative',

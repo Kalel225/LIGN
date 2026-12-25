@@ -2,6 +2,7 @@ import React from 'react';
 import { X } from 'lucide-react';
 import { LEGAL_DOCUMENTS } from '../data/catalog';
 import { LegalDocKey } from '../types/lign';
+import { SwipeableSheet } from './SwipeableSheet';
 
 interface LegalModalProps {
   docKey: LegalDocKey | null;
@@ -20,12 +21,15 @@ export const LegalModal: React.FC<LegalModalProps> = ({ docKey, onClose }) => {
       aria-labelledby="legal-modal-title"
       onClick={onClose}
     >
-      <div
+      <SwipeableSheet
+        onClose={onClose}
         className="papier-mache-surface w-full max-w-2xl h-[92dvh] sm:h-auto sm:max-h-[85vh] rounded-t-[28px] sm:rounded-[26px] overflow-y-auto border-t sm:border border-[#14213D]/12 ios-sheet-shadow ios-sheet-enter text-[#14213D]"
-        onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 z-10 ios-glass-bar border-b border-[#14213D]/10">
-          <div className="sm:hidden pt-2.5 pb-1">
+        <div
+          data-swipe-handle="true"
+          className="sticky top-0 z-10 ios-glass-bar border-b border-[#14213D]/10 touch-none cursor-grab active:cursor-grabbing"
+        >
+          <div className="pt-2.5 pb-1 flex justify-center" aria-hidden="true">
             <div className="ios-grabber" />
           </div>
           <div className="px-5 sm:px-6 py-4 sm:py-5 flex items-start justify-between gap-4">
@@ -55,12 +59,12 @@ export const LegalModal: React.FC<LegalModalProps> = ({ docKey, onClose }) => {
           ))}
 
           <div className="pt-3 border-t border-[#14213D]/10 text-xs text-[#3A4966] leading-relaxed px-1">
-            Note liminaire : Modèle opérationnel LIGN COMMERCE CI SARL établi selon le droit
+            Note liminaire : Modèle opérationnel LIGN établi selon le droit
             ivoirien et l’espace OHADA, soumis à revue finale d’un conseil inscrit au Barreau de
             Côte d’Ivoire avant mise en production officielle.
           </div>
         </div>
-      </div>
+      </SwipeableSheet>
     </div>
   );
 };

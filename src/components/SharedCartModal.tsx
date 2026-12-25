@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { CheckCircle2, Gift, ShieldCheck, X } from 'lucide-react';
 import { PaymentProvider, SharedCart } from '../types/lign';
 import { formatFCFA, playLignLockSound } from '../utils/sonicBranding';
+import { SwipeableSheet } from './SwipeableSheet';
 
 interface SharedCartModalProps {
   sharedCart: SharedCart | null;
@@ -91,12 +92,15 @@ export const SharedCartModal: React.FC<SharedCartModalProps> = ({
       aria-label="Panier partagé LIGN — Paiement par un proche"
       onClick={onClose}
     >
-      <div
+      <SwipeableSheet
+        onClose={onClose}
         className="w-full max-w-xl h-[93dvh] sm:h-auto sm:max-h-[92dvh] rounded-t-[28px] sm:rounded-[26px] papier-mache-surface border-t sm:border border-[#14213D]/12 ios-sheet-shadow ios-sheet-enter text-[#14213D] flex flex-col overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
       >
-        <div className="ios-glass-bar border-b border-[#14213D]/10 shrink-0">
-          <div className="sm:hidden pt-2.5 pb-1">
+        <div
+          data-swipe-handle="true"
+          className="ios-glass-bar border-b border-[#14213D]/10 shrink-0 touch-none cursor-grab active:cursor-grabbing"
+        >
+          <div className="pt-2.5 pb-1 flex justify-center" aria-hidden="true">
             <div className="ios-grabber" />
           </div>
           <div className="px-5 py-4 flex items-start justify-between gap-3">
@@ -279,7 +283,7 @@ export const SharedCartModal: React.FC<SharedCartModalProps> = ({
             </form>
           )}
         </div>
-      </div>
+      </SwipeableSheet>
     </div>
   );
 };

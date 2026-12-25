@@ -1,12 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  CalendarClock,
   Check,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   Copy,
   Gift,
+  Loader2,
+  LocateFixed,
+  MapPin,
   Minus,
+  Navigation,
   Plus,
   Share2,
   ShieldAlert,
@@ -23,6 +26,7 @@ import {
   SharedCart,
 } from '../types/lign';
 import { formatFCFA, playLignLockSound } from '../utils/sonicBranding';
+import { SwipeableSheet } from './SwipeableSheet';
 
 interface CheckoutDrawerProps {
   isOpen: boolean;
@@ -65,6 +69,61 @@ const PAYMENT_PROVIDERS: PaymentProvider[] = [
   'Visa / Mastercard',
 ];
 
+const ALL_COMMUNES: string[] = DELIVERY_ZONES.flatMap((z) => z.communes);
+
+function resolveInternalZoneForCommune(communeName: string): DeliveryZoneId {
+  const matched = DELIVERY_ZONES.find((z) =>
+    z.communes.some((c) => c.toLowerCase() === communeName.toLowerCase())
+  );
+  return matched?.id ?? 'ZONE_1';
+}
+
+interface DeliverySlotOption {
+  wave: DeliveryWave;
+  dateLabel: string;
+  intervalLabel: string;
+}
+
+function buildDeliverySlotOptions(): DeliverySlotOption[] {
+  const now = new Date();
+  const abidjanHour = now.getUTCHours();
+  const abidjanMinute = now.getUTCMinutes();
+  const totalMinutes = abidjanHour * 60 + abidjanMinute;
+
+  const formatShortDate = (date: Date) =>
+    new Intl.DateTimeFormat('fr-FR', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'Africa/Abidjan',
+    })
+      .format(date)
+      .replace(/^\w/, (ch) => ch.toUpperCase());
+
+  const today = new Date(now.getTime());
+  const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+  const todayStr = `Aujourd’hui · ${formatShortDate(today)}`;
+  const tomorrowStr = `Demain · ${formatShortDate(tomorrow)}`;
+
+  // Internal cut-offs stay hidden; only the delivery date & possible time interval are shown
+  if (totalMinutes < 10 * 60) {
+    return [
+      { wave: 'VAGUE_11H00', dateLabel: todayStr, intervalLabel: '11h00 – 14h00' },
+      { wave: 'VAGUE_15H30', dateLabel: todayStr, intervalLabel: '15h30 – 19h00' },
+    ];
+  }
+  if (totalMinutes < 14 * 60 + 30) {
+    return [
+      { wave: 'VAGUE_15H30', dateLabel: todayStr, intervalLabel: '15h30 – 19h00' },
+      { wave: 'VAGUE_11H00', dateLabel: tomorrowStr, intervalLabel: '11h00 – 14h00' },
+    ];
+  }
+  return [
+    { wave: 'VAGUE_11H00', dateLabel: tomorrowStr, intervalLabel: '11h00 – 14h00' },
+    { wave: 'VAGUE_15H30', dateLabel: tomorrowStr, intervalLabel: '15h30 – 19h00' },
+  ];
+}
+
 export const CheckoutDrawer: React.FC<CheckoutDrawerProps> = ({
   isOpen,
   onClose,
@@ -79,24 +138,30 @@ export const CheckoutDrawer: React.FC<CheckoutDrawerProps> = ({
   onPreviewSharedCart,
   onCompleteOrder,
 }) => {
+  const deliverySlots = useMemo(() => buildDeliverySlotOptions(), [isOpen]);
   const [customerName, setCustomerName] = useState('Konan Marc-André');
   const [whatsapp, setWhatsapp] = useState(connectedPhone || '+225 07 59 12 44 80');
-  const [customerEmail, setCustomerEmail] = useState('');
-  const [newsletterOptIn, setNewsletterOptIn] = useState(false);
-  const [zone, setZone] = useState<DeliveryZoneId>('ZONE_1');
   const [commune, setCommune] = useState('Cocody');
   const [landmark, setLandmark] = useState('Deux-Plateaux Vallon, face station Shell');
-  const [wave, setWave] = useState<DeliveryWave>('VAGUE_11H00');
+  const [wave, setWave] = useState<DeliveryWave>(() => deliverySlots[0]?.wave ?? 'VAGUE_11H00');
   const [paymentProvider, setPaymentProvider] = useState<PaymentProvider>('Wave');
   const [applyCredit, setApplyCredit] = useState<boolean>(storeCreditFcfa > 0);
   const [acceptedCgv, setAcceptedCgv] = useState<boolean>(false);
-  const [guaranteesOpen, setGuaranteesOpen] = useState<boolean>(false);
   const [webhookState, setWebhookState] = useState<'idle' | 'processing' | 'confirmed'>('idle');
   const [formError, setFormError] = useState<string>('');
+  const [geoState, setGeoState] = useState<'idle' | 'locating' | 'shared' | 'error'>('idle');
+  const [geoMeta, setGeoMeta] = useState<{ lat: number; lng: number; accuracy?: number } | null>(
+    null
+  );
+  const [geoErrorMsg, setGeoErrorMsg] = useState<string>('');
+  const [expressLocationOnly, setExpressLocationOnly] = useState<boolean>(false);
 
   // Shared Cart (Payeur Délégué) state
   const [sharedCartLink, setSharedCartLink] = useState<{ token: string; url: string } | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
+
+  // Internal logistics zone — computed silently from commune, never exposed to client
+  const internalZone = useMemo(() => resolveInternalZoneForCommune(commune), [commune]);
 
   useEffect(() => {
     if (connectedPhone) {
@@ -105,11 +170,16 @@ export const CheckoutDrawer: React.FC<CheckoutDrawerProps> = ({
   }, [connectedPhone]);
 
   useEffect(() => {
+    if (isOpen && deliverySlots.length > 0) {
+      setWave((prev) =>
+        deliverySlots.some((s) => s.wave === prev) ? prev : deliverySlots[0].wave
+      );
+    }
     if (!isOpen) {
       setSharedCartLink(null);
       setCopiedLink(false);
     }
-  }, [isOpen]);
+  }, [isOpen, deliverySlots]);
 
   const totals = useMemo(() => {
     let totalOrder = 0;
@@ -145,14 +215,92 @@ export const CheckoutDrawer: React.FC<CheckoutDrawerProps> = ({
 
   if (!isOpen) return null;
 
-  const selectedZoneObj = DELIVERY_ZONES.find((z) => z.id === zone) || DELIVERY_ZONES[0];
-
-  const handleZoneSelect = (nextZone: DeliveryZoneId) => {
-    setZone(nextZone);
-    const zObj = DELIVERY_ZONES.find((z) => z.id === nextZone);
-    if (zObj && zObj.communes.length > 0) {
-      setCommune(zObj.communes[0]);
+  const detectAbidjanCommuneFromCoords = (lat: number, lng: number): string | null => {
+    if (lat < 5.15 || lat > 5.55 || lng < -4.25 || lng > -3.65) return null;
+    const hubs: Array<{ commune: string; lat: number; lng: number }> = [
+      { commune: 'Cocody', lat: 5.3599, lng: -3.987 },
+      { commune: 'Plateau', lat: 5.3235, lng: -4.0244 },
+      { commune: 'Adjamé', lat: 5.3519, lng: -4.0226 },
+      { commune: 'Marcory', lat: 5.3027, lng: -3.9827 },
+      { commune: 'Koumassi', lat: 5.2951, lng: -3.9511 },
+      { commune: 'Treichville', lat: 5.3046, lng: -4.0119 },
+      { commune: 'Port-Bouët', lat: 5.257, lng: -3.9277 },
+      { commune: 'Yopougon', lat: 5.3396, lng: -4.085 },
+      { commune: 'Attécoubé', lat: 5.3352, lng: -4.0419 },
+      { commune: 'Abobo', lat: 5.4231, lng: -4.0155 },
+      { commune: 'Anyama', lat: 5.4946, lng: -4.0518 },
+    ];
+    let best = hubs[0];
+    let minDist = Infinity;
+    for (const h of hubs) {
+      const d = Math.hypot(lat - h.lat, lng - h.lng);
+      if (d < minDist) {
+        minDist = d;
+        best = h;
+      }
     }
+    return best.commune;
+  };
+
+  const handleShareCurrentLocation = (enableExpressMode = false) => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setGeoState('error');
+      setGeoErrorMsg('La géolocalisation n’est pas prise en charge par ce navigateur.');
+      return;
+    }
+
+    setGeoState('locating');
+    setGeoErrorMsg('');
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const lat = Number(position.coords.latitude.toFixed(6));
+        const lng = Number(position.coords.longitude.toFixed(6));
+        const accuracy = Number.isFinite(position.coords.accuracy)
+          ? Math.round(position.coords.accuracy)
+          : undefined;
+
+        const detectedCommune = detectAbidjanCommuneFromCoords(lat, lng);
+        if (detectedCommune) {
+          setCommune(detectedCommune);
+        }
+
+        const gpsPin = `GPS ${lat}, ${lng} (https://maps.google.com/?q=${lat},${lng})`;
+        setLandmark((prev) => {
+          if (enableExpressMode) return gpsPin;
+          const cleanedPrev = prev
+            .replace(
+              /\s*·?\s*GPS\s+[-0-9.]+,\s*[-0-9.]+\s*\(https:\/\/maps\.google\.com\/\?q=[-0-9.,]+\)/gi,
+              ''
+            )
+            .trim();
+          return cleanedPrev ? `${cleanedPrev} · ${gpsPin}` : gpsPin;
+        });
+
+        setGeoMeta({ lat, lng, accuracy });
+        setGeoState('shared');
+        if (enableExpressMode) {
+          setExpressLocationOnly(true);
+        }
+      },
+      (err) => {
+        setGeoState('error');
+        if (err.code === err.PERMISSION_DENIED) {
+          setGeoErrorMsg(
+            'Autorisation de localisation refusée. Activez la position ou remplissez votre repère manuellement.'
+          );
+        } else if (err.code === err.TIMEOUT) {
+          setGeoErrorMsg('Délai dépassé lors de la détection GPS. Réessayez.');
+        } else {
+          setGeoErrorMsg('Position indisponible pour le moment. Saisissez votre repère manuellement.');
+        }
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 12000,
+        maximumAge: 30000,
+      }
+    );
   };
 
   const handleShareCart = () => {
@@ -160,7 +308,7 @@ export const CheckoutDrawer: React.FC<CheckoutDrawerProps> = ({
     const created = onCreateSharedCart({
       creatorName: customerName.trim() || 'Client LIGN',
       creatorWhatsapp: whatsapp.trim() || '+225 07 00 00 00 00',
-      zone,
+      zone: internalZone,
       commune,
       landmark: landmark.trim() || commune,
       wave,
@@ -192,7 +340,9 @@ export const CheckoutDrawer: React.FC<CheckoutDrawerProps> = ({
     e.preventDefault();
     if (items.length === 0) return;
     if (!customerName.trim() || !whatsapp.trim() || !landmark.trim()) {
-      setFormError('Veuillez renseigner votre nom, numéro WhatsApp et repère de livraison.');
+      setFormError(
+        'Veuillez renseigner votre nom, numéro WhatsApp et votre localisation ou repère de livraison.'
+      );
       return;
     }
     if (!acceptedCgv) {
@@ -209,10 +359,10 @@ export const CheckoutDrawer: React.FC<CheckoutDrawerProps> = ({
       setTimeout(() => {
         onCompleteOrder({
           customerName: customerName.trim(),
-          customerEmail: customerEmail.trim() || undefined,
-          newsletterOptIn,
+          customerEmail: undefined,
+          newsletterOptIn: false,
           whatsapp: whatsapp.trim(),
-          zone,
+          zone: internalZone,
           commune,
           landmark: landmark.trim(),
           wave,
@@ -225,31 +375,35 @@ export const CheckoutDrawer: React.FC<CheckoutDrawerProps> = ({
     }, 650);
   };
 
+  const selectedSlot =
+    deliverySlots.find((slot) => slot.wave === wave) ?? deliverySlots[0];
+
   return (
     <div
       className="fixed inset-0 z-50 ios-backdrop flex items-end sm:items-stretch justify-end"
       role="dialog"
       aria-modal="true"
-      aria-label="Panier et commande invité LIGN"
+      aria-label="Panier Checkout LIGN"
       onClick={onClose}
     >
-      <div
+      <SwipeableSheet
+        onClose={onClose}
         className="w-full sm:max-w-[520px] papier-mache-surface h-[94dvh] sm:h-full rounded-t-[28px] sm:rounded-l-[28px] sm:rounded-tr-none overflow-y-auto border-t sm:border-t-0 sm:border-l border-[#14213D]/12 ios-sheet-shadow ios-drawer-enter flex flex-col text-[#14213D]"
-        onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 z-10 ios-glass-bar border-b border-[#14213D]/10">
-          <div className="sm:hidden pt-2.5 pb-1">
+        <div
+          data-swipe-handle="true"
+          className="sticky top-0 z-10 ios-glass-bar border-b border-[#14213D]/10 touch-none cursor-grab active:cursor-grabbing select-none"
+        >
+          <div className="pt-2 pb-0.5">
             <div className="ios-grabber" />
           </div>
           <div className="px-4 sm:px-6 py-3.5 sm:py-4.5 flex items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-bold tracking-[-0.015em] text-[#14213D]">
-                Panier &amp; Guest Checkout
+                Panier Checkout
               </h2>
               <p className="text-xs text-[#3A4966] mt-0.5">
-                Commande invité sans compte ·{' '}
-                <span className="font-semibold text-[#15803D]">Livraison offerte</span> sur le Grand
-                Abidjan
+                <span className="font-semibold text-[#15803D]">Livraison offerte</span>
               </p>
             </div>
             <button
@@ -269,7 +423,7 @@ export const CheckoutDrawer: React.FC<CheckoutDrawerProps> = ({
               <CheckCircle2 className="w-10 h-10" strokeWidth={1.75} />
             </div>
             <p className="font-mono-tabular text-xs uppercase tracking-widest opacity-90">
-              Webhook {paymentProvider} Validé
+              Paiement {paymentProvider} Validé
             </p>
             <h3 className="text-2xl font-extrabold tracking-[-0.02em] mt-2">
               {totals.hasTryOn ? 'Acompte 30 % confirmé' : 'Règlement intégral confirmé'}
@@ -282,15 +436,15 @@ export const CheckoutDrawer: React.FC<CheckoutDrawerProps> = ({
           <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
             <p className="text-sm font-semibold text-[#14213D]">Votre panier LIGN est vide.</p>
             <p className="text-xs text-[#3A4966] mt-2 max-w-xs leading-relaxed">
-              Sélectionnez une pièce dans le Studio pour activer le checkout électronique et les
-              garanties Zero-Touch.
+              Sélectionnez une pièce dans la Boutique pour activer le paiement électronique et la
+              livraison offerte.
             </p>
             <button
               type="button"
               onClick={onClose}
               className="mt-6 px-6 py-3.5 bg-[#14213D] text-[#F5F1E8] hover:bg-[#0D172B] text-xs font-semibold rounded-[14px] shadow-[0_6px_18px_-6px_rgba(20,33,61,0.35)] lign-transition"
             >
-              Retour au Studio
+              Retour à la Boutique
             </button>
           </div>
         ) : (
@@ -440,76 +594,6 @@ export const CheckoutDrawer: React.FC<CheckoutDrawerProps> = ({
                 )}
               </div>
 
-              {/* COLLAPSIBLE DROPDOWN: Exécution logistique & garanties Zero-Touch */}
-              <div className="rounded-[18px] ios-surface-card overflow-hidden">
-                <button
-                  type="button"
-                  onClick={() => setGuaranteesOpen((prev) => !prev)}
-                  aria-expanded={guaranteesOpen}
-                  className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#14213D]/[0.04] lign-transition"
-                >
-                  <div>
-                    <p className="text-xs font-bold text-[#14213D]">
-                      Exécution logistique &amp; garanties Zero-Touch
-                    </p>
-                    <p className="text-[11px] text-[#3A4966] mt-0.5">
-                      Zones Grand Abidjan · Essai 30/70 · Double PIN+QR &amp; Avoir +10 %
-                    </p>
-                  </div>
-                  {guaranteesOpen ? (
-                    <ChevronUp className="w-4 h-4 text-[#14213D] shrink-0" strokeWidth={1.75} />
-                  ) : (
-                    <ChevronDown className="w-4 h-4 text-[#14213D] shrink-0" strokeWidth={1.75} />
-                  )}
-                </button>
-
-                {guaranteesOpen && (
-                  <div className="px-4 pb-4 pt-3 border-t border-[#14213D]/10 space-y-3.5 text-xs bg-[#F5F0E6]/60">
-                    <div>
-                      <p className="font-mono-tabular font-bold text-[#14213D]">
-                        01. Prix Net TTC · Livraison offerte Grand Abidjan
-                      </p>
-                      <p className="text-[#3A4966] mt-1 leading-relaxed">
-                        Départs quotidiens par vagues : 11h00 GMT (avant 10h00) et 15h30 GMT (avant
-                        14h30).
-                      </p>
-                      <div className="mt-2 space-y-1 text-[11px] text-[#3A4966]">
-                        {DELIVERY_ZONES.map((z) => (
-                          <div key={z.id} className="flex justify-between gap-2">
-                            <span className="font-mono-tabular font-semibold text-[#14213D]">
-                              {z.id.replace('_', ' ')}
-                            </span>
-                            <span className="text-right">{z.communes.join(', ')}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="pt-2.5 border-t border-[#14213D]/10">
-                      <p className="font-mono-tabular font-bold text-[#B45309]">
-                        02. Essai LIGN 30/70 Zero-Touch (Chaussures)
-                      </p>
-                      <p className="text-[#3A4966] mt-1 leading-relaxed">
-                        Acompte 30 % en ligne + pointure de secours gratuite embarquée. Essayage 15
-                        min sur place, puis solde 70 % par QR Code marchand. En cas de refus,
-                        l’acompte est convertible à 100 % en Avoir Boutique 60 jours.
-                      </p>
-                    </div>
-
-                    <div className="pt-2.5 border-t border-[#14213D]/10">
-                      <p className="font-mono-tabular font-bold text-[#15803D]">
-                        03. Zéro Espèces, Double Validation PIN+QR &amp; Avoir +10 %
-                      </p>
-                      <p className="text-[#3A4966] mt-1 leading-relaxed">
-                        Remise certifiée par PIN 4 chiffres + scan QR Code dynamique (Loi n°
-                        2013-546). Échange gratuit 48h ou Avoir Boutique bonifié +10 % valable 6
-                        mois.
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </div>
-
               {storeCreditFcfa > 0 && (
                 <div className="p-3.5 rounded-[18px] border border-[#15803D]/35 bg-[#15803D]/[0.06] flex items-center justify-between gap-3">
                   <div>
@@ -534,11 +618,12 @@ export const CheckoutDrawer: React.FC<CheckoutDrawerProps> = ({
                 </div>
               )}
 
-              {/* Guest Coordinates */}
-              <div className="space-y-3.5 p-4 rounded-[20px] ios-surface-card">
+              {/* 1. Coordonnées & Livraison (Internal zones & logistics kept strictly behind the scenes) */}
+              <div className="space-y-4 p-4 rounded-[20px] ios-surface-card">
                 <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#3A4966]">
-                  1. Coordonnées &amp; Livraison Grand Abidjan
+                  1. Coordonnées &amp; Livraison
                 </h3>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <label className="block">
                     <span className="text-xs font-medium text-[#14213D]">Nom complet</span>
@@ -564,108 +649,169 @@ export const CheckoutDrawer: React.FC<CheckoutDrawerProps> = ({
                   </label>
                 </div>
 
-                {/* Optional Email & Drop Alerts Opt-in */}
-                <div className="space-y-2.5">
-                  <label className="block">
-                    <span className="text-xs font-medium text-[#14213D]">
-                      E-mail <span className="text-[#3A4966] font-normal">(optionnel — reçu PDF &amp; alertes Drops)</span>
-                    </span>
-                    <input
-                      type="email"
-                      value={customerEmail}
-                      onChange={(e) => setCustomerEmail(e.target.value)}
-                      placeholder="nom@exemple.ci"
-                      className="mt-1 w-full px-3.5 py-2.5 text-sm rounded-[12px] bg-[#F5F0E6]/90 border border-[#14213D]/14 focus:bg-[#FAF6EE] focus:border-[#14213D]/50 outline-none text-[#14213D] lign-transition"
-                    />
-                  </label>
-                  <label className="flex items-center gap-2.5 cursor-pointer text-[11px] text-[#3A4966]">
-                    <input
-                      type="checkbox"
-                      checked={newsletterOptIn}
-                      onChange={(e) => setNewsletterOptIn(e.target.checked)}
-                      className="w-4 h-4 accent-[#14213D] rounded-[4px]"
-                    />
-                    <span>M’avertir des prochains Drops Streetwear Vendredi 18h GMT</span>
-                  </label>
+                {/* Express Direct Location Sharing Option */}
+                <div className="p-3.5 rounded-[15px] bg-[#14213D]/[0.045] border border-[#14213D]/14 space-y-2.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[#14213D] inline-flex items-center gap-1.5">
+                        <Navigation className="w-3.5 h-3.5 text-[#14213D] shrink-0" strokeWidth={2} />
+                        Validation rapide par localisation
+                      </p>
+                      <p className="text-[11px] text-[#3A4966] mt-0.5 leading-snug">
+                        Partagez votre position GPS en un geste au lieu de remplir toute l’adresse.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleShareCurrentLocation(true)}
+                      disabled={geoState === 'locating'}
+                      className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-[11px] text-xs font-semibold whitespace-nowrap shrink-0 lign-transition cursor-pointer ${
+                        geoState === 'shared'
+                          ? 'bg-[#15803D] text-white hover:bg-[#166534]'
+                          : 'bg-[#14213D] text-[#F5F1E8] hover:bg-[#0D172B]'
+                      } disabled:opacity-60`}
+                    >
+                      {geoState === 'locating' ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" strokeWidth={2} />
+                          <span>Localisation…</span>
+                        </>
+                      ) : geoState === 'shared' ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} />
+                          <span>Position active</span>
+                        </>
+                      ) : (
+                        <>
+                          <LocateFixed className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
+                          <span>Partager ma position</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  {geoState === 'shared' && geoMeta && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#14213D]/10 text-[11px]">
+                      <span className="font-medium text-[#15803D] inline-flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
+                        Position partagée ({commune} · {geoMeta.lat}, {geoMeta.lng}
+                        {geoMeta.accuracy ? ` · ±${geoMeta.accuracy}m` : ''})
+                      </span>
+                      {expressLocationOnly && (
+                        <button
+                          type="button"
+                          onClick={() => setExpressLocationOnly(false)}
+                          className="text-[11px] font-semibold text-[#14213D] underline underline-offset-2"
+                        >
+                          Compléter l’adresse
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {geoState === 'error' && geoErrorMsg && (
+                    <p className="text-[11px] font-medium text-[#B45309]">{geoErrorMsg}</p>
+                  )}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <label className="block">
-                    <span className="text-xs font-medium text-[#14213D]">Zone Grand Abidjan</span>
-                    <select
-                      value={zone}
-                      onChange={(e) => handleZoneSelect(e.target.value as DeliveryZoneId)}
-                      className="mt-1 w-full px-3.5 py-2.5 text-sm rounded-[12px] bg-[#F5F0E6]/90 border border-[#14213D]/14 focus:bg-[#FAF6EE] focus:border-[#14213D]/50 outline-none text-[#14213D] lign-transition"
-                    >
-                      {DELIVERY_ZONES.map((z) => (
-                        <option key={z.id} value={z.id}>
-                          {z.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="block">
-                    <span className="text-xs font-medium text-[#14213D]">Commune</span>
-                    <select
-                      value={commune}
-                      onChange={(e) => setCommune(e.target.value)}
-                      className="mt-1 w-full px-3.5 py-2.5 text-sm rounded-[12px] bg-[#F5F0E6]/90 border border-[#14213D]/14 focus:bg-[#FAF6EE] focus:border-[#14213D]/50 outline-none text-[#14213D] lign-transition"
-                    >
-                      {selectedZoneObj.communes.map((c) => (
-                        <option key={c} value={c}>
-                          {c}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
+                {/* Manual Address Fields (always available or collapsed when user chooses express GPS) */}
+                {!expressLocationOnly && (
+                  <div className="space-y-3">
+                    <label className="block">
+                      <span className="text-xs font-medium text-[#14213D]">Commune</span>
+                      <select
+                        value={commune}
+                        onChange={(e) => setCommune(e.target.value)}
+                        className="mt-1 w-full px-3.5 py-2.5 text-sm rounded-[12px] bg-[#F5F0E6]/90 border border-[#14213D]/14 focus:bg-[#FAF6EE] focus:border-[#14213D]/50 outline-none text-[#14213D] lign-transition"
+                      >
+                        {ALL_COMMUNES.map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
 
-                <label className="block">
-                  <span className="text-xs font-medium text-[#14213D]">
-                    Repère géographique précis (quartier, rue, portail)
-                  </span>
-                  <input
-                    type="text"
-                    value={landmark}
-                    onChange={(e) => setLandmark(e.target.value)}
-                    className="mt-1 w-full px-3.5 py-2.5 text-sm rounded-[12px] bg-[#F5F0E6]/90 border border-[#14213D]/14 focus:bg-[#FAF6EE] focus:border-[#14213D]/50 outline-none text-[#14213D] lign-transition"
-                    required
-                  />
-                </label>
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="checkout-landmark-input"
+                        className="block text-xs font-medium text-[#14213D]"
+                      >
+                        Repère géographique précis
+                      </label>
+                      <div className="relative flex items-center">
+                        <input
+                          id="checkout-landmark-input"
+                          type="text"
+                          value={landmark}
+                          onChange={(e) => setLandmark(e.target.value)}
+                          placeholder="Ex: Deux-Plateaux Vallon, face station Shell ou position GPS"
+                          className="w-full pl-3.5 pr-[132px] py-2.5 text-sm rounded-[12px] bg-[#F5F0E6]/90 border border-[#14213D]/14 focus:bg-[#FAF6EE] focus:border-[#14213D]/50 outline-none text-[#14213D] lign-transition"
+                          required
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleShareCurrentLocation(false)}
+                          disabled={geoState === 'locating'}
+                          title="Partager ma localisation GPS"
+                          className={`absolute right-1.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[9px] text-[11px] font-semibold lign-transition cursor-pointer ${
+                            geoState === 'shared'
+                              ? 'bg-[#15803D] text-white hover:bg-[#166534]'
+                              : 'bg-[#14213D] text-[#F5F1E8] hover:bg-[#0D172B]'
+                          } disabled:opacity-60`}
+                        >
+                          {geoState === 'locating' ? (
+                            <>
+                              <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" strokeWidth={2} />
+                              <span>GPS…</span>
+                            </>
+                          ) : geoState === 'shared' ? (
+                            <>
+                              <MapPin className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
+                              <span>Partagée</span>
+                            </>
+                          ) : (
+                            <>
+                              <LocateFixed className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
+                              <span>Ma position</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setWave('VAGUE_11H00')}
-                    className={`p-3 text-left rounded-[14px] border lign-transition ${
-                      wave === 'VAGUE_11H00'
-                        ? 'bg-[#14213D] text-[#F5F1E8] border-[#14213D] shadow-[0_6px_16px_-6px_rgba(20,33,61,0.35)]'
-                        : 'bg-[#F5F0E6]/90 text-[#14213D] border-[#14213D]/14 hover:border-[#14213D]/35'
-                    }`}
-                  >
-                    <span className="block font-mono-tabular text-xs font-bold">
-                      Vague 11h00 GMT
-                    </span>
-                    <span className="block text-[11px] opacity-80 mt-0.5">
-                      Validation avant 10h00
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setWave('VAGUE_15H30')}
-                    className={`p-3 text-left rounded-[14px] border lign-transition ${
-                      wave === 'VAGUE_15H30'
-                        ? 'bg-[#14213D] text-[#F5F1E8] border-[#14213D] shadow-[0_6px_16px_-6px_rgba(20,33,61,0.35)]'
-                        : 'bg-[#F5F0E6]/90 text-[#14213D] border-[#14213D]/14 hover:border-[#14213D]/35'
-                    }`}
-                  >
-                    <span className="block font-mono-tabular text-xs font-bold">
-                      Vague 15h30 GMT
-                    </span>
-                    <span className="block text-[11px] opacity-80 mt-0.5">
-                      Validation avant 14h30
-                    </span>
-                  </button>
+                {/* Delivery Date & Possible Time Interval Only (internal logistics hidden) */}
+                <div className="space-y-2 pt-1">
+                  <p className="text-xs font-medium text-[#14213D] inline-flex items-center gap-1.5">
+                    <CalendarClock className="w-3.5 h-3.5 text-[#3A4966]" strokeWidth={1.9} />
+                    Date et créneau horaire de livraison
+                  </p>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {deliverySlots.map((slot) => {
+                      const active = wave === slot.wave;
+                      return (
+                        <button
+                          key={slot.wave}
+                          type="button"
+                          onClick={() => setWave(slot.wave)}
+                          className={`p-3 text-left rounded-[14px] border lign-transition ${
+                            active
+                              ? 'bg-[#14213D] text-[#F5F1E8] border-[#14213D] shadow-[0_6px_16px_-6px_rgba(20,33,61,0.35)]'
+                              : 'bg-[#F5F0E6]/90 text-[#14213D] border-[#14213D]/14 hover:border-[#14213D]/35'
+                          }`}
+                        >
+                          <span className="block text-[11px] font-medium opacity-85">
+                            {slot.dateLabel}
+                          </span>
+                          <span className="block font-mono-tabular text-xs font-bold mt-0.5">
+                            {slot.intervalLabel}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
@@ -699,7 +845,7 @@ export const CheckoutDrawer: React.FC<CheckoutDrawerProps> = ({
                   <p className="text-xs text-[#3A4966] leading-relaxed">
                     <strong className="text-[#B45309]">Règle Zéro Espèces :</strong> aucun liquide
                     ni transfert sur le numéro personnel du livreur n’est libératoire. Le code PIN et
-                    le QR Code ne sont générés qu’à réception du webhook marchand.
+                    le QR Code sont générés dès la confirmation du paiement.
                   </p>
                 </div>
               </div>
@@ -744,7 +890,10 @@ export const CheckoutDrawer: React.FC<CheckoutDrawerProps> = ({
                   </span>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <span className="text-[#3A4966]">Livraison Grand Abidjan ({commune})</span>
+                  <span className="text-[#3A4966]">
+                    Livraison ({commune}
+                    {selectedSlot ? ` · ${selectedSlot.intervalLabel}` : ''})
+                  </span>
                   <span className="font-mono-tabular font-semibold text-[#15803D]">
                     Offerte (0 FCFA)
                   </span>
@@ -787,7 +936,7 @@ export const CheckoutDrawer: React.FC<CheckoutDrawerProps> = ({
             </div>
           </form>
         )}
-      </div>
+      </SwipeableSheet>
     </div>
   );
 };

@@ -35,6 +35,7 @@ import { generateShortBackupCode } from '../utils/qrCodeSvg';
 import { formatFCFA, playKeypadTick, playLignLockSound } from '../utils/sonicBranding';
 import { PasswordResetPanel } from './PasswordResetPanel';
 import { RatingFiveStarsModal } from './RatingFiveStarsModal';
+import { SwipeableSheet } from './SwipeableSheet';
 
 interface LivreurPwaViewProps {
   orders: Order[];
@@ -871,12 +872,6 @@ export const LivreurPwaView: React.FC<LivreurPwaViewProps> = ({
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-[11px] sm:text-xs font-mono-tabular">
-              <span className="px-3 py-2 rounded-[11px] border border-[#B45309]/40 bg-[#B45309]/8 text-[#B45309] font-bold">
-                ZÉRO ESPÈCES STRICT
-              </span>
-              <span className="px-3 py-2 rounded-[11px] papier-mache-card border border-[#14213D]/12">
-                Retour dépôt &lt; 18h30
-              </span>
               {livreurSession && (
                 <button
                   type="button"
@@ -1047,66 +1042,6 @@ export const LivreurPwaView: React.FC<LivreurPwaViewProps> = ({
                     </button>
                   );
                 })}
-              </div>
-
-              {/* DEPOT CHECKLIST: SEAL + BOXES */}
-              <div className="rounded-[22px] ios-surface-card p-4 sm:p-5 space-y-4">
-                <div className="flex items-center gap-2">
-                  <PackageCheck className="w-5 h-5 text-[#14213D]" strokeWidth={1.5} />
-                  <h3 className="text-sm font-bold">Checklist Chargement Dépôt Cocody</h3>
-                </div>
-
-                <div className="space-y-2">
-                  <button
-                    type="button"
-                    onClick={() => onToggleDepotPackages(activeOrder.id)}
-                    className={`w-full px-3.5 py-2.5 text-left font-mono-tabular text-xs font-bold rounded-[13px] border flex items-center justify-between gap-2 lign-transition ${
-                      activeOrder.depotPackagesChecked
-                        ? 'bg-[#15803D] text-white border-[#15803D] shadow-[0_4px_12px_rgba(21,128,61,0.22)]'
-                        : 'papier-mache-bg text-[#14213D] border-[#14213D]/20 hover:border-[#14213D]/50'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2">
-                      <CheckSquare className="w-4 h-4 shrink-0" strokeWidth={1.75} />
-                      Colis principal
-                      {activeOrder.items.some((i) => i.backupSize)
-                        ? ` + Boîte secours EU ${activeOrder.items.find((i) => i.backupSize)?.backupSize}`
-                        : ''}
-                    </span>
-                    <span>{activeOrder.depotPackagesChecked ? 'CHARGÉ ✓' : 'COCHER'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => onToggleSeal(activeOrder.id)}
-                    className={`w-full px-3.5 py-2.5 text-left font-mono-tabular text-xs font-bold rounded-[13px] border flex items-center justify-between gap-2 lign-transition ${
-                      activeOrder.sealVerified
-                        ? 'bg-[#15803D] text-white border-[#15803D] shadow-[0_4px_12px_rgba(21,128,61,0.22)]'
-                        : 'papier-mache-bg text-[#14213D] border-[#14213D]/20 hover:border-[#14213D]/50'
-                    }`}
-                  >
-                    <span>Scellé « LIGN — ABJ » intact</span>
-                    <span>{activeOrder.sealVerified ? 'INTACT ✓' : 'VÉRIFIER'}</span>
-                  </button>
-                </div>
-
-                <div className="p-3.5 rounded-[14px] bg-[#14213D] text-[#F5F1E8] font-mono-tabular text-[11px]">
-                  LIGN — ABJ | SCELLÉ DE SÉCURITÉ | NE PAS ACCEPTER SI BRISÉ
-                  <div className="mt-1 opacity-80">
-                    SKU: {activeOrder.items.map((i) => `${i.product.sku}-${i.size}`).join(', ')}
-                    {activeOrder.items.some((i) => i.backupSize)
-                      ? ` + SECOURS EU ${activeOrder.items.find((i) => i.backupSize)?.backupSize}`
-                      : ''}
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2 text-xs text-[#B45309] font-medium">
-                  <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
-                  <span>
-                    Charte Livreur : zéro espèces, double validation PIN + QR obligatoire devant le
-                    client.
-                  </span>
-                </div>
               </div>
             </div>
 
@@ -1525,22 +1460,16 @@ export const LivreurPwaView: React.FC<LivreurPwaViewProps> = ({
                   </button>
                 )}
 
-                {/* FAILED_ABSENT PROTOCOL */}
+                {/* FAILED_ABSENT ACTION */}
                 {!isClosed && (
                   <div className="rounded-[20px] border border-[#14213D]/15 papier-mache-card p-4 sm:p-5 space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <AlertTriangle className="w-4 h-4 text-[#B45309]" strokeWidth={1.5} />
-                        <h3 className="text-xs font-bold uppercase">
-                          Protocole Absence Client (FAILED_ABSENT)
-                        </h3>
-                      </div>
-                      {absenceTimerActive && (
+                    {absenceTimerActive && (
+                      <div className="flex items-center justify-end">
                         <span className="font-mono-tabular text-xs font-bold text-[#B45309]">
                           Attente : {formatTimer(absenceSecondsLeft)}
                         </span>
-                      )}
-                    </div>
+                      </div>
+                    )}
 
                     {!absenceTimerActive ? (
                       <button
@@ -1603,18 +1532,20 @@ export const LivreurPwaView: React.FC<LivreurPwaViewProps> = ({
           aria-modal="true"
           onClick={() => setRefusalModalOpen(false)}
         >
-          <div
+          <SwipeableSheet
+            onClose={() => setRefusalModalOpen(false)}
             className="w-full max-w-lg papier-mache-surface rounded-t-[28px] sm:rounded-[26px] ios-sheet-shadow ios-sheet-enter overflow-hidden max-h-[92dvh] flex flex-col text-[#14213D]"
-            onClick={(e) => e.stopPropagation()}
           >
-            <div className="sm:hidden pt-2.5 pb-1 flex justify-center shrink-0">
-              <div className="ios-grabber" />
-            </div>
-            <div className="ios-glass-bar px-5 sm:px-6 py-3.5 border-b border-[#14213D]/10 shrink-0">
-              <p className="font-mono-tabular text-[11px] font-bold uppercase text-[#B45309]">
-                Qualification Stricte de Retour · #{activeOrder.id}
-              </p>
-              <h3 className="text-base font-extrabold mt-0.5">Sélectionner le motif exact</h3>
+            <div data-swipe-handle="true" className="touch-none cursor-grab active:cursor-grabbing shrink-0">
+              <div className="pt-2.5 pb-1 flex justify-center" aria-hidden="true">
+                <div className="ios-grabber" />
+              </div>
+              <div className="ios-glass-bar px-5 sm:px-6 py-3.5 border-b border-[#14213D]/10">
+                <p className="font-mono-tabular text-[11px] font-bold uppercase text-[#B45309]">
+                  Qualification Stricte de Retour · #{activeOrder.id}
+                </p>
+                <h3 className="text-base font-extrabold mt-0.5">Sélectionner le motif exact</h3>
+              </div>
             </div>
 
             <form
@@ -1743,7 +1674,7 @@ export const LivreurPwaView: React.FC<LivreurPwaViewProps> = ({
                 </button>
               </div>
             </form>
-          </div>
+          </SwipeableSheet>
         </div>
       )}
 

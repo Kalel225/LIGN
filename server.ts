@@ -1030,6 +1030,287 @@ ${message}`;
     }
   });
 
+  // =========================================================================
+  // LIGN AI PERSONAL SHOPPER & SITE GUIDE ASSISTANT (SERVER-SIDE GEMINI API)
+  // =========================================================================
+  app.post('/api/v1/assistant/shop', async (req: Request, res: Response) => {
+    try {
+      const apiKey = process.env.GEMINI_API_KEY;
+      if (!apiKey) {
+        return res.status(503).json({
+          error:
+            "L'assistant IA n'est pas encore activé (clé GEMINI_API_KEY manquante dans Settings > Secrets).",
+        });
+      }
+
+      const bucket = `ai-shop:${req.ip || 'local'}`;
+      if (!checkRateLimit(bucket, 25, 5 * 60 * 1000)) {
+        return res.status(429).json({
+          error: 'Trop de requêtes envoyées à l’assistant. Patientez quelques instants.',
+        });
+      }
+
+      interface CatalogInputItem {
+        id: string;
+        sku: string;
+        name: string;
+        category: string;
+        dropLabel: string;
+        priceFcfa: number;
+        sizes: string[];
+        availableSizes: string[];
+        description: string;
+        eligibleTryOn3070: boolean;
+      }
+
+      interface ShopAssistantResponse {
+        reply: string;
+        mode: 'CART_BUILD' | 'SITE_GUIDE' | 'BOTH';
+        cartAction: 'ADD' | 'REPLACE' | 'NONE';
+        itemsToAdd: Array<{
+          productId: string;
+          size: string;
+          quantity: number;
+          isTryOn3070: boolean;
+          reason: string;
+        }>;
+        suggestedPrompts: string[];
+      }
+
+      const body = req.body as {
+        message?: unknown;
+        history?: unknown;
+        catalog?: unknown;
+        currentCartSummary?: unknown;
+      };
+
+      const message = sanitizeText(body?.message, 1200);
+      if (!message) {
+        return res.status(400).json({ error: 'Votre message ne peut pas être vide.' });
+      }
+
+      const rawCatalog = Array.isArray(body?.catalog) ? body.catalog : [];
+      const catalog: CatalogInputItem[] = rawCatalog
+        .slice(0, 60)
+        .map((entry) => {
+          const item = entry as Partial<CatalogInputItem> & {
+            stockBySize?: Record<string, number>;
+          };
+          const sizes = Array.isArray(item.sizes)
+            ? item.sizes.map((s) => sanitizeText(s, 20)).filter(Boolean)
+            : [];
+          const availableSizes = Array.isArray(item.availableSizes)
+            ? item.availableSizes.map((s) => sanitizeText(s, 20)).filter(Boolean)
+            : item.stockBySize && typeof item.stockBySize === 'object'
+              ? sizes.filter((s) => Number(item.stockBySize?.[s] ?? 0) > 0)
+              : sizes;
+          return {
+            id: sanitizeText(item.id, 80),
+            sku: sanitizeText(item.sku, 40),
+            name: sanitizeText(item.name, 140),
+            category: sanitizeText(item.category, 40),
+            dropLabel: sanitizeText(item.dropLabel, 80),
+            priceFcfa: Number.isFinite(Number(item.priceFcfa))
+              ? Math.max(0, Math.round(Number(item.priceFcfa)))
+              : 0,
+            sizes,
+            availableSizes,
+            description: sanitizeText(item.description, 240),
+            eligibleTryOn3070: Boolean(item.eligibleTryOn3070),
+          };
+        })
+        .filter((p) => p.id && p.name);
+
+      const catalogById = new Map(catalog.map((p) => [p.id, p]));
+
+      const rawHistory = Array.isArray(body?.history) ? body.history : [];
+      const historyLines = rawHistory
+        .slice(-10)
+        .map((entry) => {
+          const h = entry as { role?: unknown; text?: unknown };
+          const role = h.role === 'assistant' ? 'ASSISTANT' : 'CLIENT';
+          const text = sanitizeText(h.text, 600);
+          return text ? `[${role}]: ${text}` : '';
+        })
+        .filter(Boolean);
+
+      const currentCartSummary = sanitizeText(body?.currentCartSummary, 500) || 'Panier vide';
+
+      const catalogText =
+        catalog.length > 0
+          ? catalog
+              .map(
+                (p) =>
+                  `- ID: "${p.id}" | ${p.name} (${p.category} · ${p.dropLabel}) | ${p.priceFcfa} FCFA | Tailles en stock: ${
+                    p.availableSizes.length > 0 ? p.availableSizes.join(', ') : 'RUPTURE'
+                  } | Essai 30/70: ${p.eligibleTryOn3070 ? 'Oui' : 'Non'} | ${p.description}`
+              )
+              .join('\n')
+          : '(Catalogue vide)';
+
+      const SHOP_SYSTEM_INSTRUCTION = `Tu es Lya, Personal Shopper & Guide Officiel de LIGN Abidjan (lign.ci — Vestiaire Streetwear & Urbain à Abidjan, Côte d'Ivoire).
+Tu as DEUX super-pouvoirs principaux :
+1. COMPOSER ET AJOUTER AUTOMATIQUEMENT AU PANIER : Quand le client décrit un besoin, un style, une occasion (sortie Cocody, bureau, streetwear, soirée, cadeau, budget en FCFA, taille/pointure, homme ou femme), tu sélectionnes les meilleures pièces EN STOCK du catalogue fourni et tu les retournes dans "itemsToAdd". Elles seront ajoutées AUTOMATIQUEMENT à son panier afin qu'il n'ait plus qu'à payer !
+   - Respecte strictement le budget si un budget est précisé.
+   - Choisis UNIQUEMENT des "productId" existant dans le catalogue ci-dessous et des "size" présentes dans "Tailles en stock" (ne choisis JAMAIS un produit en RUPTURE).
+   - Si le client n'indique pas sa taille, choisis une taille standard disponible (ex: L ou M pour vêtements, 42 ou 43 pour chaussures homme, 38 ou 39 pour femme, Unique pour accessoires) et mentionne-lui brièvement qu'il peut l'ajuster.
+   - Si le client demande un "nouveau panier", "remplace mon panier" ou "recommence", mets cartAction = "REPLACE", sinon "ADD".
+   - Active isTryOn3070 = true uniquement si le produit est éligible ET que le client souhaite essayer ses chaussures (ou mentionne 30/70).
+
+2. EXPLIQUER LES THÈMES & LE FONCTIONNEMENT DU SITE LIGN :
+   - Thèmes & esthétique : LIGN mêle streetwear abidjanais, coupes architecturales boxy/lourdes (coton 280–450 GSM), pièces urbaines élégantes (Homme & Femme) photographiées dans notre studio à Cocody à 5600K sans retouche couleur trompeuse.
+   - Navigation sur le site :
+     * Page d'accueil : Bannières d'annonces (glisser à gauche/droite pour changer, cliquer pour voir les détails ou accéder aux Nouveautés / Best-sellers), raccourcis catégories (Vêtements, Chaussures, Accessoires), Exposition interactive des deux mannequins (glisser pour passer d'un look à l'autre, cliquer sur chaque numéro 01–04 pour inspecter la pièce ou sur « Ce Outfit est à ... » pour acheter le look complet).
+     * Studio : Catalogue complet filtrable (Tout, Nouveautés, Best-sellers, Vêtements, Chaussures, Accessoires) avec fiche produit multi-angles et vue 360° sur chaussures.
+     * Panier & Checkout Invité : Aucun compte requis, livraison 100 % OFFERTE sur les 4 zones du Grand Abidjan (Vagues 11h00 et 15h30 GMT), possibilité de partager sa position GPS directement dans « Repère géographique précis », paiement 100 % électronique (Wave, Orange Money, MTN MoMo, Moov Money, Visa/Mastercard — règle Zéro Espèces).
+     * Essai 30/70 Chaussures : Acompte 30 % en ligne + pointure de secours offerte, 15 minutes d'essayage à la livraison, solde 70 % par QR marchand si validé (sinon acompte converti en Avoir Boutique 60 jours).
+     * Payeur Délégué (Partager ce panier) : Génère un lien sécurisé valable 72h à envoyer sur WhatsApp pour qu'un proche règle le panier.
+     * Sécurité & SAV : Double preuve PIN + QR Code à la remise, échange gratuit sous 48h ou Avoir Boutique majoré +10 %, et suivi en direct dans l'onglet « Suivi & SAV ».
+     * Tous les pop-ups du site se ferment par glissement vers le bas, clic à l'extérieur ou bouton ×.
+
+TON STYLE : Français naturel, chaleureux, concis (3 à 6 phrases max), orienté action, sans jargon technique.
+Retourne TOUJOURS un JSON strict respectant exactement le schéma fourni.`;
+
+      const userPrompt = `CATALOGUE LIVE LIGN (EN STOCK À ABIDJAN) :
+${catalogText}
+
+PANIER ACTUEL DU CLIENT :
+${currentCartSummary}
+
+HISTORIQUE RÉCENT :
+${historyLines.length > 0 ? historyLines.join('\n') : '(Début de conversation)'}
+
+DEMANDE DU CLIENT :
+${message}`;
+
+      const ai = new GoogleGenAI({
+        apiKey,
+        httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+      });
+
+      const interaction = await ai.interactions.create({
+        model: 'gemini-helium',
+        system_instruction: SHOP_SYSTEM_INSTRUCTION,
+        input: userPrompt,
+        generation_config: { thinking_level: 'low' },
+        store: false,
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: {
+            type: 'object',
+            properties: {
+              reply: {
+                type: 'string',
+                description: 'Réponse claire et concise en français pour le client.',
+              },
+              mode: {
+                type: 'string',
+                enum: ['CART_BUILD', 'SITE_GUIDE', 'BOTH'],
+              },
+              cartAction: {
+                type: 'string',
+                enum: ['ADD', 'REPLACE', 'NONE'],
+              },
+              itemsToAdd: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    productId: { type: 'string' },
+                    size: { type: 'string' },
+                    quantity: { type: 'integer' },
+                    isTryOn3070: { type: 'boolean' },
+                    reason: { type: 'string' },
+                  },
+                  required: ['productId', 'size', 'quantity', 'isTryOn3070', 'reason'],
+                },
+              },
+              suggestedPrompts: {
+                type: 'array',
+                items: { type: 'string' },
+              },
+            },
+            required: ['reply', 'mode', 'cartAction', 'itemsToAdd', 'suggestedPrompts'],
+          },
+        },
+      });
+
+      const rawOutput = interaction.output_text?.trim();
+      if (!rawOutput) {
+        return res.status(502).json({
+          error: "L'assistant IA n'a renvoyé aucune réponse. Réessayez dans un instant.",
+        });
+      }
+
+      const parsed = JSON.parse(rawOutput) as Partial<ShopAssistantResponse>;
+
+      // Strictly verify every proposed cart item against the live in-stock catalog
+      const rawItems = Array.isArray(parsed.itemsToAdd) ? parsed.itemsToAdd : [];
+      const verifiedItems: ShopAssistantResponse['itemsToAdd'] = [];
+      for (const entry of rawItems.slice(0, 8)) {
+        if (!entry || typeof entry.productId !== 'string') continue;
+        const catalogProduct = catalogById.get(entry.productId);
+        if (!catalogProduct || catalogProduct.availableSizes.length === 0) continue;
+
+        const requestedSize = sanitizeText(entry.size, 20);
+        const chosenSize = catalogProduct.availableSizes.includes(requestedSize)
+          ? requestedSize
+          : catalogProduct.availableSizes[0];
+
+        const qty =
+          typeof entry.quantity === 'number' && Number.isFinite(entry.quantity)
+            ? Math.max(1, Math.min(3, Math.round(entry.quantity)))
+            : 1;
+
+        verifiedItems.push({
+          productId: catalogProduct.id,
+          size: chosenSize,
+          quantity: qty,
+          isTryOn3070: Boolean(entry.isTryOn3070) && catalogProduct.eligibleTryOn3070,
+          reason: sanitizeText(entry.reason, 140) || 'Sélectionné pour votre demande',
+        });
+      }
+
+      const safeCartAction: ShopAssistantResponse['cartAction'] =
+        verifiedItems.length === 0
+          ? 'NONE'
+          : parsed.cartAction === 'REPLACE'
+            ? 'REPLACE'
+            : 'ADD';
+
+      const safeSuggestedPrompts = Array.isArray(parsed.suggestedPrompts)
+        ? parsed.suggestedPrompts
+            .map((s) => sanitizeText(s, 72))
+            .filter(Boolean)
+            .slice(0, 3)
+        : [];
+
+      const safeResponse: ShopAssistantResponse = {
+        reply:
+          sanitizeText(parsed.reply, 2400) ||
+          'Voici ma sélection LIGN prête dans votre panier.',
+        mode:
+          parsed.mode === 'CART_BUILD' || parsed.mode === 'SITE_GUIDE' || parsed.mode === 'BOTH'
+            ? parsed.mode
+            : verifiedItems.length > 0
+              ? 'CART_BUILD'
+              : 'SITE_GUIDE',
+        cartAction: safeCartAction,
+        itemsToAdd: verifiedItems,
+        suggestedPrompts: safeSuggestedPrompts,
+      };
+
+      return res.json(safeResponse);
+    } catch (error) {
+      console.error('[LIGN AI SHOPPER ERROR]', error);
+      return res.status(502).json({
+        error:
+          "L'assistant IA est momentanément indisponible. Vérifiez la connexion ou réessayez dans quelques secondes.",
+      });
+    }
+  });
+
   const distDir = path.resolve(__dirname, 'dist');
   const distIndex = path.join(distDir, 'index.html');
 

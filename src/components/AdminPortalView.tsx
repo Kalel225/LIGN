@@ -39,6 +39,7 @@ import {
   HERO_IMAGE,
   STUDIO_IMAGE_PRESETS,
 } from '../data/catalog';
+import { SwipeableSheet } from './SwipeableSheet';
 import {
   Courier,
   CourierApprovalStatus,
@@ -295,7 +296,7 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
   const [pName, setPName] = useState('');
   const [pCategory, setPCategory] = useState<ProductCategory>('Chaussures');
   const [pPrice, setPPrice] = useState<string>('45000');
-  const [pDropLabel, setPDropLabel] = useState('Stock Dépôt Abidjan');
+  const [pDropLabel, setPDropLabel] = useState('Collection LIGN');
   const [pComposition, setPComposition] = useState('');
   const [pFitNote, setPFitNote] = useState('');
   const [pImage, setPImage] = useState(STUDIO_IMAGE_PRESETS[0].src);
@@ -421,16 +422,28 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
     });
   }, [orders]);
 
+  // --- AUTO SKU GENERATOR ---
+  const generateUniqueSku = (cat: ProductCategory): string => {
+    const prefix = cat === 'Chaussures' ? 'CH' : cat === 'Vêtements' ? 'VT' : 'AC';
+    const existingSkus = new Set(products.map((p) => p.sku.toUpperCase()));
+    let seq = products.length + 101;
+    let candidate = `LIGN-${prefix}-${String(seq).padStart(3, '0')}`;
+    while (existingSkus.has(candidate)) {
+      seq += 1;
+      candidate = `LIGN-${prefix}-${String(seq).padStart(3, '0')}`;
+    }
+    return candidate;
+  };
+
   // --- PRODUCT MODAL HANDLERS ---
   const openCreateProduct = () => {
-    const nextNum = String(products.length + 101).padStart(3, '0');
     setEditingProductId(null);
-    setPSku(`LIGN-CH-${nextNum}`);
+    setPSku(generateUniqueSku('Chaussures'));
     setPName('');
     setPCategory('Chaussures');
     setPPrice('48000');
-    setPDropLabel('Stock Dépôt Abidjan');
-    setPComposition('Matière sélectionnée et vérifiée au studio Abidjan.');
+    setPDropLabel('Collection LIGN');
+    setPComposition('Matière sélectionnée et vérifiée LIGN.');
     setPFitNote('Coupe fidèle à la taille standard.');
     setPImage(STUDIO_IMAGE_PRESETS[0].src);
     setPGallery([STUDIO_IMAGE_PRESETS[0].src]);
@@ -478,9 +491,7 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
   const handleCategoryChangeInForm = (cat: ProductCategory) => {
     setPCategory(cat);
     if (!editingProductId) {
-      const prefix = cat === 'Chaussures' ? 'CH' : cat === 'Vêtements' ? 'VT' : 'AC';
-      const nextNum = String(products.length + 101).padStart(3, '0');
-      setPSku(`LIGN-${prefix}-${nextNum}`);
+      setPSku(generateUniqueSku(cat));
       setPEligible3070(cat === 'Chaussures');
       setPHas360(cat === 'Chaussures');
       const defaults = getDefaultSizesForCategory(cat);
@@ -568,11 +579,18 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
   const handleSubmitProduct = (e: React.FormEvent) => {
     e.preventDefault();
     const cleanName = pName.trim();
-    const cleanSku = pSku.trim().toUpperCase();
+    const existing = editingProductId
+      ? products.find((p) => p.id === editingProductId)
+      : undefined;
+    const cleanSku = (
+      existing?.sku ||
+      pSku.trim() ||
+      generateUniqueSku(pCategory)
+    ).toUpperCase();
     const parsedPrice = Number.parseInt(pPrice.replace(/\s+/g, ''), 10);
 
-    if (!cleanName || !cleanSku) {
-      setProductFormError('Renseignez le nom de l’article et son code SKU.');
+    if (!cleanName) {
+      setProductFormError('Renseignez le nom de l’article.');
       return;
     }
     if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
@@ -583,10 +601,6 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
       setProductFormError('Ajoutez au moins une taille ou pointure.');
       return;
     }
-
-    const existing = editingProductId
-      ? products.find((p) => p.id === editingProductId)
-      : undefined;
 
     const sizes = pStockRows.map((r) => r.size);
     const stockBySize: Record<string, number> = {};
@@ -606,9 +620,9 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
       name: cleanName,
       category: pCategory,
       priceFcfa: parsedPrice,
-      composition: pComposition.trim() || 'Matière vérifiée Studio LIGN Abidjan.',
+      composition: pComposition.trim() || 'Matière vérifiée LIGN.',
       fitNote: pFitNote.trim() || 'Coupe fidèle aux standards LIGN.',
-      studioNote: existing?.studioNote || 'Capturé en studio Abidjan · 5600K · Stock physique vérifié',
+      studioNote: existing?.studioNote || 'Capturé en studio · 5600K · Stock vérifié',
       image: primaryImage,
       gallery: finalGallery,
       sizes,
@@ -616,7 +630,7 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
       outOfStockBehavior: pOutOfStockBehavior,
       eligibleTryOn3070: pEligible3070,
       has360View: pHas360,
-      dropLabel: pDropLabel.trim() || 'Stock Dépôt Abidjan',
+      dropLabel: pDropLabel.trim() || 'Collection LIGN',
       angles: existing?.angles || buildDefaultAngles(cleanSku, pCategory),
     };
 
@@ -867,7 +881,7 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
             <div className="space-y-1">
               <p className="font-mono-tabular text-[11px] font-bold uppercase text-[#14213D] inline-flex items-center gap-1.5">
                 <KeyRound className="w-3.5 h-3.5" strokeWidth={1.75} />
-                Clé de récupération Admin (affichage unique)
+                Clé de récupération Admin
               </p>
               <p className="text-xs text-[#3A4966]">
                 Conservez cette clé en lieu sûr pour réinitialiser votre mot de passe Admin en cas
@@ -929,7 +943,7 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="font-mono-tabular text-[11px] font-bold uppercase text-[#3A4966]">
-                LIGN COMMERCE CI SARL · Connecté ({adminSession.displayName})
+                LIGN · Connecté ({adminSession.displayName})
               </p>
               <h1 className="lign-text-h1 font-extrabold text-[#14213D] mt-1">Admin</h1>
             </div>
@@ -1037,7 +1051,7 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
             </p>
           </div>
           <div className="rounded-[20px] ios-surface-card p-4 sm:p-5">
-            <p className="text-[11px] text-[#3A4966]">Catalogue & Stock Dépôt</p>
+            <p className="text-[11px] text-[#3A4966]">Catalogue &amp; Stock</p>
             <p className="font-mono-tabular text-base sm:text-lg font-bold text-[#14213D] mt-1">
               {products.length} réf. · {kpis.totalStockUnits} u.
             </p>
@@ -1173,7 +1187,7 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
                         {/* Interactive Stock Controls per Size */}
                         <div className="pt-3 border-t border-[#14213D]/10 space-y-2">
                           <p className="text-[11px] font-semibold text-[#3A4966]">
-                            Stock rapide par taille (dépôt Cocody)
+                            Stock rapide par taille
                           </p>
                           <div className="flex flex-wrap gap-1.5">
                             {product.sizes.map((sz) => {
@@ -2800,30 +2814,32 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
           aria-modal="true"
           onClick={() => setProductModalOpen(false)}
         >
-          <div
+          <SwipeableSheet
+            onClose={() => setProductModalOpen(false)}
             className="papier-mache-surface w-full max-w-2xl h-[94dvh] sm:h-auto sm:max-h-[90dvh] rounded-t-[28px] sm:rounded-[26px] ios-sheet-shadow ios-sheet-enter flex flex-col overflow-hidden text-[#14213D]"
-            onClick={(e) => e.stopPropagation()}
           >
-            <div className="sm:hidden pt-2.5 pb-1 flex justify-center shrink-0">
-              <div className="ios-grabber" />
-            </div>
-            <div className="ios-glass-bar px-5 sm:px-6 py-3.5 border-b border-[#14213D]/10 flex items-center justify-between gap-3 shrink-0">
-              <div>
-                <h2 className="lign-text-h2 font-bold text-[#14213D]">
-                  {editingProductId ? 'Modifier l’article' : 'Nouvel article'}
-                </h2>
-                <p className="text-xs text-[#3A4966] mt-0.5">
-                  Synchronisé instantanément avec le Studio et le dépôt Abidjan.
-                </p>
+            <div data-swipe-handle="true" className="touch-none cursor-grab active:cursor-grabbing shrink-0">
+              <div className="pt-2.5 pb-1 flex justify-center" aria-hidden="true">
+                <div className="ios-grabber" />
               </div>
-              <button
-                type="button"
-                onClick={() => setProductModalOpen(false)}
-                aria-label="Fermer"
-                className="w-9 h-9 rounded-full bg-[#14213D]/8 hover:bg-[#14213D]/15 text-[#14213D] flex items-center justify-center lign-transition"
-              >
-                <X className="w-4 h-4" strokeWidth={1.75} />
-              </button>
+              <div className="ios-glass-bar px-5 sm:px-6 py-3.5 border-b border-[#14213D]/10 flex items-center justify-between gap-3">
+                <div>
+                  <h2 className="lign-text-h2 font-bold text-[#14213D]">
+                    {editingProductId ? 'Modifier l’article' : 'Nouvel article'}
+                  </h2>
+                  <p className="text-xs text-[#3A4966] mt-0.5">
+                    Synchronisé instantanément avec la Boutique LIGN.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setProductModalOpen(false)}
+                  aria-label="Fermer"
+                  className="w-9 h-9 rounded-full bg-[#14213D]/8 hover:bg-[#14213D]/15 text-[#14213D] flex items-center justify-center lign-transition"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.75} />
+                </button>
+              </div>
             </div>
 
             <form
@@ -2842,13 +2858,15 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1.5">Code SKU *</label>
+                  <label className="block font-semibold mb-1.5">
+                    Code SKU <span className="font-normal text-[#3A4966]">(généré automatiquement)</span>
+                  </label>
                   <input
                     type="text"
                     value={pSku}
-                    onChange={(e) => setPSku(e.target.value)}
-                    placeholder="LIGN-CH-104"
-                    className="w-full px-3.5 py-2.5 border border-[#14213D]/18 papier-mache-bg font-mono-tabular rounded-[12px] focus:outline-none focus:border-[#14213D] focus:ring-2 focus:ring-[#14213D]/10"
+                    readOnly
+                    aria-readonly="true"
+                    className="w-full px-3.5 py-2.5 border border-[#14213D]/14 bg-[#E7DFD1]/65 text-[#3A4966] font-mono-tabular font-semibold rounded-[12px] cursor-default select-all focus:outline-none"
                   />
                 </div>
               </div>
@@ -3112,7 +3130,7 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
 
               {/* Tailles & Stock par Taille */}
               <div className="space-y-3 rounded-[18px] border border-[#14213D]/12 papier-mache-card p-4">
-                <p className="font-semibold">Tailles / Pointures & Stock Dépôt</p>
+                <p className="font-semibold">Tailles / Pointures &amp; Stock</p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {pStockRows.map((row, idx) => (
                     <div
@@ -3216,7 +3234,7 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
                 </button>
               </div>
             </form>
-          </div>
+          </SwipeableSheet>
         </div>
       )}
 
@@ -3230,30 +3248,32 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
           aria-modal="true"
           onClick={() => setCourierModalOpen(false)}
         >
-          <div
+          <SwipeableSheet
+            onClose={() => setCourierModalOpen(false)}
             className="papier-mache-surface w-full max-w-xl h-[92dvh] sm:h-auto sm:max-h-[90dvh] rounded-t-[28px] sm:rounded-[26px] ios-sheet-shadow ios-sheet-enter flex flex-col overflow-hidden text-[#14213D]"
-            onClick={(e) => e.stopPropagation()}
           >
-            <div className="sm:hidden pt-2.5 pb-1 flex justify-center shrink-0">
-              <div className="ios-grabber" />
-            </div>
-            <div className="ios-glass-bar px-5 sm:px-6 py-3.5 border-b border-[#14213D]/10 flex items-center justify-between gap-3 shrink-0">
-              <div>
-                <h2 className="lign-text-h2 font-bold text-[#14213D]">
-                  {editingCourierId ? 'Modifier le livreur' : 'Nouveau livreur'}
-                </h2>
-                <p className="text-xs text-[#3A4966] mt-0.5">
-                  Flotte interne LIGN Grand Abidjan · Protocole Zero-Touch.
-                </p>
+            <div data-swipe-handle="true" className="touch-none cursor-grab active:cursor-grabbing shrink-0">
+              <div className="pt-2.5 pb-1 flex justify-center" aria-hidden="true">
+                <div className="ios-grabber" />
               </div>
-              <button
-                type="button"
-                onClick={() => setCourierModalOpen(false)}
-                aria-label="Fermer"
-                className="w-9 h-9 rounded-full bg-[#14213D]/8 hover:bg-[#14213D]/15 text-[#14213D] flex items-center justify-center lign-transition"
-              >
-                <X className="w-4 h-4" strokeWidth={1.75} />
-              </button>
+              <div className="ios-glass-bar px-5 sm:px-6 py-3.5 border-b border-[#14213D]/10 flex items-center justify-between gap-3">
+                <div>
+                  <h2 className="lign-text-h2 font-bold text-[#14213D]">
+                    {editingCourierId ? 'Modifier le livreur' : 'Nouveau livreur'}
+                  </h2>
+                  <p className="text-xs text-[#3A4966] mt-0.5">
+                    Flotte interne LIGN Grand Abidjan · Protocole Zero-Touch.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCourierModalOpen(false)}
+                  aria-label="Fermer"
+                  className="w-9 h-9 rounded-full bg-[#14213D]/8 hover:bg-[#14213D]/15 text-[#14213D] flex items-center justify-center lign-transition"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.75} />
+                </button>
+              </div>
             </div>
 
             <form
@@ -3381,7 +3401,7 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
                 </button>
               </div>
             </form>
-          </div>
+          </SwipeableSheet>
         </div>
       )}
     </div>

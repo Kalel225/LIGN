@@ -624,7 +624,7 @@ export const MagicLinkTrackingView: React.FC<MagicLinkTrackingViewProps> = ({
             onClick={onOpenStudio}
             className="px-6 py-3.5 bg-[#14213D] text-[#F5F1E8] hover:bg-[#0D172B] text-xs font-semibold rounded-[14px] shadow-[0_6px_18px_-6px_rgba(20,33,61,0.35)] lign-transition"
           >
-            Explorer le Studio
+            Explorer la Boutique
           </button>
         </div>
       </div>

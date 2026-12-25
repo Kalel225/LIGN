@@ -139,7 +139,7 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({ onAuthenticated })
         <div className="rounded-[26px] ios-surface-card p-6 sm:p-8 space-y-6">
           <div className="pb-4 border-b border-[#14213D]/10">
             <p className="font-mono-tabular text-[11px] font-bold uppercase text-[#3A4966]">
-              LIGN COMMERCE CI SARL · Accès Protégé
+              LIGN · Accès Protégé
             </p>
             <h1 className="lign-text-h1 font-extrabold tracking-[-0.02em] text-[#14213D] mt-1">
               {mode === 'setup'

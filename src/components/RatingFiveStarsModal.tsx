@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Star, X } from 'lucide-react';
+import { SwipeableSheet } from './SwipeableSheet';
 
 interface RatingFiveStarsModalProps {
   isOpen: boolean;
@@ -52,12 +53,15 @@ export const RatingFiveStarsModal: React.FC<RatingFiveStarsModalProps> = ({
       aria-label={title}
       onClick={onClose}
     >
-      <div
+      <SwipeableSheet
+        onClose={onClose}
         className="w-full max-w-md rounded-t-[28px] sm:rounded-[26px] papier-mache-surface border-t sm:border border-[#14213D]/12 ios-sheet-shadow ios-modal-enter text-[#14213D] overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
       >
-        <div className="ios-glass-bar border-b border-[#14213D]/10">
-          <div className="sm:hidden pt-2.5 pb-1">
+        <div
+          data-swipe-handle="true"
+          className="ios-glass-bar border-b border-[#14213D]/10 touch-none cursor-grab active:cursor-grabbing"
+        >
+          <div className="pt-2.5 pb-1 flex justify-center" aria-hidden="true">
             <div className="ios-grabber" />
           </div>
           <div className="px-5 py-4 flex items-start justify-between gap-3">
@@ -167,7 +171,7 @@ export const RatingFiveStarsModal: React.FC<RatingFiveStarsModalProps> = ({
             ENREGISTRER L’ÉVALUATION ({score}★)
           </button>
         </form>
-      </div>
+      </SwipeableSheet>
     </div>
   );
 };

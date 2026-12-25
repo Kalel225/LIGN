@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Download, Smartphone, WifiOff, X } from 'lucide-react';
 import { useOnlineStatus, usePWAInstall } from '../hooks/usePWAInstall';
+import { SwipeableSheet } from './SwipeableSheet';
 
 interface PWAInstallButtonProps {
   appLabel: string;
@@ -48,26 +49,33 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
           aria-label={`Installer l'application ${appLabel}`}
           onClick={() => setShowGuide(false)}
         >
-          <div
+          <SwipeableSheet
+            onClose={() => setShowGuide(false)}
             className="w-full max-w-md papier-mache-surface ios-sheet-shadow rounded-t-[28px] sm:rounded-[24px] border-t sm:border border-white/50 p-5 sm:p-6 pb-safe text-[#14213D] space-y-4 ios-sheet-enter"
-            onClick={(e) => e.stopPropagation()}
           >
-            <div className="ios-grabber sm:hidden" aria-hidden="true" />
-            <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#14213D]/10">
-              <div className="flex items-center gap-2">
-                <Smartphone className="w-4 h-4 text-[#14213D] shrink-0" strokeWidth={1.75} />
-                <h3 className="text-sm font-bold text-[#14213D]">
-                  Installer {appLabel} (PWA)
-                </h3>
+            <div
+              data-swipe-handle="true"
+              className="touch-none cursor-grab active:cursor-grabbing"
+            >
+              <div className="pb-2.5 flex justify-center" aria-hidden="true">
+                <div className="ios-grabber" />
               </div>
-              <button
-                type="button"
-                onClick={() => setShowGuide(false)}
-                aria-label="Fermer le guide d’installation"
-                className="w-8 h-8 inline-flex items-center justify-center rounded-full bg-[#14213D]/[0.07] text-[#3A4966] hover:text-[#14213D] lign-transition"
-              >
-                <X className="w-4 h-4" strokeWidth={1.75} />
-              </button>
+              <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#14213D]/10">
+                <div className="flex items-center gap-2">
+                  <Smartphone className="w-4 h-4 text-[#14213D] shrink-0" strokeWidth={1.75} />
+                  <h3 className="text-sm font-bold text-[#14213D]">
+                    Installer {appLabel} (PWA)
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowGuide(false)}
+                  aria-label="Fermer le guide d’installation"
+                  className="w-8 h-8 inline-flex items-center justify-center rounded-full bg-[#14213D]/[0.07] text-[#3A4966] hover:text-[#14213D] lign-transition"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.75} />
+                </button>
+              </div>
             </div>
 
             {isIOS ? (
@@ -109,7 +117,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
             >
               Compris
             </button>
-          </div>
+          </SwipeableSheet>
         </div>
       )}
     </>

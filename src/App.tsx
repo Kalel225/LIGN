@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Menu, ShoppingBag, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Mail, Menu, ShoppingBag, X } from 'lucide-react';
 import { AdminAuthGate } from './components/AdminAuthGate';
 import { AdminPortalView } from './components/AdminPortalView';
+import { AiCartAddition, AiShoppingAssistant } from './components/AiShoppingAssistant';
 import { BrandOpsHubView } from './components/BrandOpsHubView';
 import { CheckoutDrawer } from './components/CheckoutDrawer';
 import { LegalModal } from './components/LegalModal';
@@ -14,6 +15,7 @@ import {
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
 import { SharedCartModal } from './components/SharedCartModal';
 import { StorefrontView } from './components/StorefrontView';
+import { SwipeableSheet } from './components/SwipeableSheet';
 import {
   INITIAL_COURIERS,
   INITIAL_HERO_BANNERS,
@@ -119,6 +121,12 @@ export default function App() {
   const [cartJustAddedFlash, setCartJustAddedFlash] = useState(false);
   const [legalDoc, setLegalDoc] = useState<LegalDocKey | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [firstOrderNewsletterModal, setFirstOrderNewsletterModal] = useState<{
+    orderId: string;
+    phoneKey: string;
+    customerName: string;
+  } | null>(null);
+  const [newsletterEmailInput, setNewsletterEmailInput] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -629,6 +637,69 @@ export default function App() {
     );
   };
 
+  const handleApplyAiCart = (additions: AiCartAddition[], action: 'ADD' | 'REPLACE') => {
+    if (additions.length === 0) return;
+
+    setCart((prev) => {
+      const next: CartItem[] = action === 'REPLACE' ? [] : [...prev];
+      for (const addition of additions) {
+        const product =
+          products.find((p) => p.id === addition.product.id) || addition.product;
+        if (!product) continue;
+
+        const chosenSize =
+          (product.stockBySize[addition.size] ?? 0) > 0
+            ? addition.size
+            : product.sizes.find((s) => (product.stockBySize[s] ?? 0) > 0) ||
+              product.sizes[0] ||
+              'Unique';
+
+        const isTryOn =
+          Boolean(addition.isTryOn3070) &&
+          product.eligibleTryOn3070 &&
+          !currentForceFullPrepay;
+
+        let backupSize: string | undefined;
+        if (isTryOn) {
+          const idx = product.sizes.indexOf(chosenSize);
+          const adjacent = product.sizes[idx + 1] || product.sizes[idx - 1];
+          if (adjacent && (product.stockBySize[adjacent] ?? 0) > 0) {
+            backupSize = adjacent;
+          }
+        }
+
+        const cartKey = `${product.id}__${chosenSize}__${isTryOn ? '3070' : 'full'}`;
+        const existingIdx = next.findIndex((i) => i.cartKey === cartKey);
+        const qty = Math.max(1, Math.min(3, Math.round(addition.quantity || 1)));
+        if (existingIdx >= 0) {
+          next[existingIdx] = {
+            ...next[existingIdx],
+            quantity: next[existingIdx].quantity + qty,
+          };
+        } else {
+          next.push({
+            cartKey,
+            product,
+            size: chosenSize,
+            quantity: qty,
+            isTryOn3070: isTryOn,
+            backupSize,
+          });
+        }
+      }
+      return next;
+    });
+
+    setCartJustAddedFlash(true);
+    window.setTimeout(() => setCartJustAddedFlash(false), 750);
+    const totalCount = additions.reduce((sum, a) => sum + (a.quantity || 1), 0);
+    showToast(
+      action === 'REPLACE'
+        ? `Panier IA prêt (${totalCount} pièce${totalCount > 1 ? 's' : ''}) — vous n’avez plus qu’à payer.`
+        : `${totalCount} pièce${totalCount > 1 ? 's' : ''} ajoutée${totalCount > 1 ? 's' : ''} au panier par l’Assistant IA.`
+    );
+  };
+
   const handleUpdateCartQty = (cartKey: string, delta: number) => {
     setCart((prev) =>
       prev
@@ -923,6 +994,9 @@ export default function App() {
       })
     );
 
+    const wasFirstValidatedOrder = !hasValidatedOrder;
+    const alreadySubscribed = Boolean(clientProfiles[phoneKey]?.newsletterOptIn);
+
     setOrders((prev) => [newOrder, ...prev]);
     setConnectedPhone(payload.whatsapp);
     setHasValidatedOrder(true);
@@ -932,6 +1006,53 @@ export default function App() {
     setActiveView('tracking');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     showToast(`Commande #${newOrder.id} confirmée — Suivi ouvert pour ${payload.whatsapp}.`);
+
+    if (wasFirstValidatedOrder && !alreadySubscribed) {
+      setNewsletterEmailInput('');
+      setFirstOrderNewsletterModal({
+        orderId: newOrder.id,
+        phoneKey,
+        customerName: payload.customerName,
+      });
+    }
+  };
+
+  const handleSubscribeNewsletterAfterFirstOrder = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!firstOrderNewsletterModal) return;
+    const cleanedEmail = newsletterEmailInput.trim();
+    if (!cleanedEmail || !cleanedEmail.includes('@')) {
+      showToast('Veuillez saisir une adresse e-mail valide.');
+      return;
+    }
+
+    const { orderId, phoneKey, customerName } = firstOrderNewsletterModal;
+
+    if (phoneKey) {
+      setClientProfiles((prev) => {
+        const existing = prev[phoneKey];
+        return {
+          ...prev,
+          [phoneKey]: {
+            phoneKey,
+            customerName: existing?.customerName || customerName,
+            email: cleanedEmail,
+            newsletterOptIn: true,
+            ratingAvg: existing?.ratingAvg ?? 5.0,
+            ratingCount: existing?.ratingCount ?? 0,
+            forceFullPrepay: existing?.forceFullPrepay ?? false,
+          },
+        };
+      });
+    }
+
+    setOrders((prev) =>
+      prev.map((o) => (o.id === orderId ? { ...o, customerEmail: cleanedEmail } : o))
+    );
+
+    setFirstOrderNewsletterModal(null);
+    setNewsletterEmailInput('');
+    showToast('Merci ! Vous êtes inscrit à la newsletter LIGN.');
   };
 
   // --- ADMIN CRUD: ARTICLES ---
@@ -2042,12 +2163,20 @@ export default function App() {
             </button>
           </div>
         </div>
+      </header>
 
-        {/* Native iOS Frosted Mobile Dropdown Sheet */}
-        {mobileMenuOpen && (
+      {/* FLOATING MOBILE BURGER MENU — OVERLAYS PAGE WITHOUT PUSHING CONTENT */}
+      {mobileMenuOpen && (
+        <>
+          <div
+            className="fixed inset-0 z-40 md:hidden bg-[#0D172B]/22 backdrop-blur-[2px]"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
           <nav
             ref={mobileMenuRef}
-            className="md:hidden border-t border-[#14213D]/10 bg-[#F3EDE3]/95 backdrop-blur-xl px-4 py-3 flex flex-col gap-1.5 shadow-[0_14px_30px_rgba(20,33,61,0.12)] ios-modal-enter"
+            aria-label="Menu navigation mobile"
+            className="fixed top-[68px] right-4 z-50 md:hidden w-[min(300px,calc(100vw-2rem))] rounded-[22px] border border-white/75 bg-[#F7F2EA]/96 backdrop-blur-2xl p-2.5 flex flex-col gap-1 shadow-[0_24px_60px_-12px_rgba(13,23,43,0.32),0_4px_16px_rgba(13,23,43,0.12)] ios-modal-enter"
           >
             <button
               type="button"
@@ -2097,16 +2226,7 @@ export default function App() {
               <ArrowRight className="w-3.5 h-3.5 text-[#3A4966]" strokeWidth={1.75} />
             </button>
           </nav>
-        )}
-      </header>
-
-      {/* Click-outside backdrop for mobile burger menu */}
-      {mobileMenuOpen && (
-        <div
-          className="fixed inset-0 z-30 md:hidden bg-[#14213D]/12 backdrop-blur-[1px]"
-          onClick={() => setMobileMenuOpen(false)}
-          aria-hidden="true"
-        />
+        </>
       )}
 
       {/* MAIN VIEW */}
@@ -2215,35 +2335,39 @@ export default function App() {
           aria-labelledby="about-modal-title"
           onClick={() => setAboutOpen(false)}
         >
-          <div
+          <SwipeableSheet
+            onClose={() => setAboutOpen(false)}
             className="papier-mache-surface ios-sheet-shadow ios-sheet-enter w-full max-w-2xl max-h-[90dvh] rounded-t-[28px] sm:rounded-[26px] border-t sm:border border-white/55 flex flex-col overflow-hidden text-[#14213D]"
-            onClick={(e) => e.stopPropagation()}
           >
-            <div className="ios-grabber sm:hidden" aria-hidden="true" />
-            <div className="ios-glass-bar px-5 sm:px-6 py-4 border-b border-[#14213D]/10 flex items-center justify-between gap-4 shrink-0">
-              <div>
-                <p className="font-mono-tabular text-[10px] font-bold uppercase text-[#3A4966]">
-                  LIGN COMMERCE CI SARL · Abidjan
-                </p>
-                <h2 id="about-modal-title" className="lign-text-h2 font-extrabold text-[#14213D] mt-0.5">
-                  À propos de LIGN
-                </h2>
+            <div data-swipe-handle="true" className="touch-none cursor-grab active:cursor-grabbing shrink-0">
+              <div className="pt-2.5 pb-0.5 flex justify-center" aria-hidden="true">
+                <div className="ios-grabber" />
               </div>
-              <button
-                type="button"
-                onClick={() => setAboutOpen(false)}
-                aria-label="Fermer"
-                className="w-9 h-9 inline-flex items-center justify-center rounded-full bg-[#14213D]/[0.07] hover:bg-[#14213D] hover:text-[#F5F1E8] text-[#14213D] lign-transition shrink-0"
-              >
-                <X className="w-4 h-4" strokeWidth={1.8} />
-              </button>
+              <div className="ios-glass-bar px-5 sm:px-6 py-3.5 sm:py-4 border-b border-[#14213D]/10 flex items-center justify-between gap-4">
+                <div>
+                  <p className="font-mono-tabular text-[10px] font-bold uppercase text-[#3A4966]">
+                    LIGN · Abidjan
+                  </p>
+                  <h2 id="about-modal-title" className="lign-text-h2 font-extrabold text-[#14213D] mt-0.5">
+                    À propos de LIGN
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setAboutOpen(false)}
+                  aria-label="Fermer"
+                  className="w-9 h-9 inline-flex items-center justify-center rounded-full bg-[#14213D]/[0.07] hover:bg-[#14213D] hover:text-[#F5F1E8] text-[#14213D] lign-transition shrink-0"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.8} />
+                </button>
+              </div>
             </div>
 
             <div className="p-5 sm:p-6 pb-safe overflow-y-auto flex-1 space-y-4">
-              {/* Section 1: LIGN COMMERCE CI SARL & Portails */}
+              {/* Section 1: LIGN & Portails */}
               <div className="p-4 sm:p-5 papier-mache-bg ios-surface-card border rounded-[18px] space-y-3">
                 <h3 className="text-xs font-extrabold uppercase tracking-wide text-[#14213D]">
-                  LIGN COMMERCE CI SARL
+                  LIGN
                 </h3>
                 <p className="text-xs sm:text-[13px] text-[#3A4966] leading-relaxed">
                   Cocody Deux-Plateaux, Rue des Jardins, Abidjan, Côte d’Ivoire. Achat-revente
@@ -2343,16 +2467,114 @@ export default function App() {
 
               {/* Credits */}
               <p className="text-center font-mono-tabular text-[10.5px] text-[#3A4966] pt-1">
-                © {new Date().getFullYear()} LIGN COMMERCE CI SARL · Tous droits réservés (OAPI) ·
+                © {new Date().getFullYear()} LIGN · Tous droits réservés (OAPI) ·
                 © {new Date().getFullYear()} Ouest Dynamics.
               </p>
             </div>
-          </div>
+          </SwipeableSheet>
         </div>
       )}
 
       {/* LEGAL MODAL */}
       <LegalModal docKey={legalDoc} onClose={() => setLegalDoc(null)} />
+
+      {/* NEWSLETTER OPT-IN POP-UP — PROPOSED RIGHT AFTER FIRST VALIDATED ORDER */}
+      {firstOrderNewsletterModal && (
+        <div
+          className="fixed inset-0 z-50 ios-backdrop flex items-end sm:items-center justify-center p-0 sm:p-5"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="newsletter-first-order-title"
+          onClick={() => setFirstOrderNewsletterModal(null)}
+        >
+          <SwipeableSheet
+            onClose={() => setFirstOrderNewsletterModal(null)}
+            className="papier-mache-surface ios-sheet-shadow ios-sheet-enter w-full max-w-md rounded-t-[28px] sm:rounded-[26px] border-t sm:border border-white/55 flex flex-col overflow-hidden text-[#14213D]"
+          >
+            <div
+              data-swipe-handle="true"
+              className="touch-none cursor-grab active:cursor-grabbing shrink-0"
+            >
+              <div className="pt-2.5 pb-0.5 flex justify-center" aria-hidden="true">
+                <div className="ios-grabber" />
+              </div>
+              <div className="ios-glass-bar px-5 py-3.5 border-b border-[#14213D]/10 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-9 h-9 rounded-full bg-[#14213D] text-[#F5F1E8] flex items-center justify-center shrink-0">
+                    <Mail className="w-4 h-4" strokeWidth={1.85} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-mono-tabular text-[10px] font-bold uppercase text-[#15803D]">
+                      Première commande validée
+                    </p>
+                    <h2
+                      id="newsletter-first-order-title"
+                      className="text-sm font-extrabold text-[#14213D] truncate"
+                    >
+                      Rejoindre la newsletter LIGN
+                    </h2>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFirstOrderNewsletterModal(null)}
+                  aria-label="Fermer"
+                  className="w-8 h-8 rounded-full bg-[#14213D]/[0.07] hover:bg-[#14213D] hover:text-[#F5F1E8] text-[#14213D] flex items-center justify-center shrink-0 lign-transition"
+                >
+                  <X className="w-4 h-4" strokeWidth={2} />
+                </button>
+              </div>
+            </div>
+
+            <form
+              onSubmit={handleSubscribeNewsletterAfterFirstOrder}
+              className="p-5 pb-safe space-y-4"
+            >
+              <p className="text-xs sm:text-[13px] text-[#3A4966] leading-relaxed">
+                Merci <strong className="text-[#14213D]">{firstOrderNewsletterModal.customerName}</strong>{' '}
+                pour votre commande #{firstOrderNewsletterModal.orderId} ! Souhaitez-vous recevoir
+                nos prochains Drops Streetwear et nos accès privés par e-mail ?
+              </p>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-[#14213D]">Votre adresse e-mail</span>
+                <input
+                  type="email"
+                  value={newsletterEmailInput}
+                  onChange={(e) => setNewsletterEmailInput(e.target.value)}
+                  placeholder="nom@exemple.ci"
+                  required
+                  className="mt-1.5 w-full px-3.5 py-2.5 text-sm rounded-[12px] bg-[#F5F0E6]/90 border border-[#14213D]/15 focus:bg-[#FAF6EE] focus:border-[#14213D]/55 outline-none text-[#14213D] lign-transition"
+                />
+              </label>
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setFirstOrderNewsletterModal(null)}
+                  className="px-4 py-2.5 rounded-[12px] border border-[#14213D]/18 bg-white/45 text-[#14213D] hover:bg-white/75 text-xs font-semibold lign-transition"
+                >
+                  Plus tard
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 rounded-[12px] bg-[#14213D] hover:bg-[#0D172B] text-[#F5F1E8] text-xs font-semibold shadow-[0_8px_18px_-6px_rgba(20,33,61,0.35)] lign-transition"
+                >
+                  S’inscrire à la newsletter
+                </button>
+              </div>
+            </form>
+          </SwipeableSheet>
+        </div>
+      )}
+
+      {/* FLOATING AI SHOPPING & SITE GUIDE ASSISTANT — MAIN SITE TABS ONLY (ADMIN & LIVREUR RETURN EARLY ABOVE) */}
+      <AiShoppingAssistant
+        products={products}
+        cart={cart}
+        onApplyAiCart={handleApplyAiCart}
+        onOpenCheckout={() => setCartOpen(true)}
+      />
 
       {/* OFFLINE INDICATOR FOR PWA INTERFACES */}
       <OfflineIndicator />
@@ -2362,7 +2584,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-50 sm:max-w-md bg-[#14213D]/92 backdrop-blur-xl text-[#F5F1E8] px-4 py-3.5 rounded-[18px] border border-white/15 shadow-[0_14px_34px_rgba(13,23,43,0.28)] text-xs font-medium ios-toast-enter"
+          className="fixed bottom-20 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-24 z-[75] sm:max-w-md bg-[#14213D]/92 backdrop-blur-xl text-[#F5F1E8] px-4 py-3.5 rounded-[18px] border border-white/15 shadow-[0_14px_34px_rgba(13,23,43,0.28)] text-xs font-medium ios-toast-enter"
         >
           {toastMessage}
         </div>

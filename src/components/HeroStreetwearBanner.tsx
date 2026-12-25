@@ -8,6 +8,7 @@ import {
   HeroBannerTheme,
   StudioFilter,
 } from '../types/lign';
+import { SwipeableSheet } from './SwipeableSheet';
 
 interface HeroStreetwearBannerProps {
   config: HeroBannerConfig;
@@ -361,31 +362,35 @@ export const HeroStreetwearBanner: React.FC<HeroStreetwearBannerProps> = ({
             aria-labelledby="banner-detail-popup-title"
             onClick={() => setOpenBanner(null)}
           >
-            <div
+            <SwipeableSheet
+              onClose={() => setOpenBanner(null)}
               className="papier-mache-surface ios-sheet-shadow ios-sheet-enter w-full max-w-lg max-h-[88dvh] rounded-t-[28px] sm:rounded-[26px] border-t sm:border border-white/55 flex flex-col overflow-hidden text-[#14213D]"
-              onClick={(e) => e.stopPropagation()}
             >
-              <div className="ios-grabber sm:hidden" aria-hidden="true" />
-              <div className="ios-glass-bar px-5 sm:px-6 py-4 border-b border-[#14213D]/10 flex items-start justify-between gap-4 shrink-0">
-                <div className="min-w-0">
-                  <p className="font-mono-tabular text-[11px] font-extrabold uppercase tracking-wider text-[#3A4966]">
-                    {openBanner.stamp}
-                  </p>
-                  <h2
-                    id="banner-detail-popup-title"
-                    className="lign-text-h2 font-extrabold text-[#14213D] mt-0.5 leading-tight"
-                  >
-                    {openBanner.popupTitle?.trim() || openBanner.title}
-                  </h2>
+              <div data-swipe-handle="true" className="touch-none cursor-grab active:cursor-grabbing shrink-0">
+                <div className="pt-2.5 pb-0.5 flex justify-center" aria-hidden="true">
+                  <div className="ios-grabber" />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setOpenBanner(null)}
-                  aria-label="Fermer"
-                  className="w-9 h-9 inline-flex items-center justify-center rounded-full bg-[#14213D]/[0.07] hover:bg-[#14213D] hover:text-[#F5F1E8] text-[#14213D] lign-transition shrink-0"
-                >
-                  <X className="w-4 h-4" strokeWidth={1.8} />
-                </button>
+                <div className="ios-glass-bar px-5 sm:px-6 py-3.5 sm:py-4 border-b border-[#14213D]/10 flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="font-mono-tabular text-[11px] font-extrabold uppercase tracking-wider text-[#3A4966]">
+                      {openBanner.stamp}
+                    </p>
+                    <h2
+                      id="banner-detail-popup-title"
+                      className="lign-text-h2 font-extrabold text-[#14213D] mt-0.5 leading-tight"
+                    >
+                      {openBanner.popupTitle?.trim() || openBanner.title}
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setOpenBanner(null)}
+                    aria-label="Fermer"
+                    className="w-9 h-9 inline-flex items-center justify-center rounded-full bg-[#14213D]/[0.07] hover:bg-[#14213D] hover:text-[#F5F1E8] text-[#14213D] lign-transition shrink-0"
+                  >
+                    <X className="w-4 h-4" strokeWidth={1.8} />
+                  </button>
+                </div>
               </div>
 
               <div className="p-5 sm:p-6 pb-safe overflow-y-auto flex-1 space-y-4">
@@ -432,7 +437,7 @@ export const HeroStreetwearBanner: React.FC<HeroStreetwearBannerProps> = ({
                   )}
                 </div>
               </div>
-            </div>
+            </SwipeableSheet>
           </div>,
           document.body
         )}

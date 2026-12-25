@@ -1,6 +1,6 @@
 {
   "name": "LIGN — Vestiaire Abidjanais",
   "description": "Plateforme e-commerce B2C mode à Abidjan : curation studio, livraison offerte sur le Grand Abidjan, paiement 100 % électronique, essai 30/70 Zero-Touch et validation OTP.",
-  "requestFramePermissions": [],
+  "requestFramePermissions": ["geolocation"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

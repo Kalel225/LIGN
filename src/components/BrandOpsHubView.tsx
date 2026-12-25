@@ -381,7 +381,7 @@ export const BrandOpsHubView: React.FC<BrandOpsHubViewProps> = ({
                       Feuille de Route J+1 à J+30 (CEPICI · OAPI · DGI · ARTCI)
                     </h2>
                     <p className="text-xs text-[#3A4966] mt-1">
-                      Forme retenue : SARLU « LIGN COMMERCE CI SARL » · Capital 1 000 000 FCFA ·
+                      Forme retenue : SARLU « LIGN » · Capital 1 000 000 FCFA ·
                       Cocody Deux-Plateaux.
                     </p>
                   </div>

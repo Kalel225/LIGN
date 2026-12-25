@@ -19,6 +19,7 @@ import {
   HeroBannerTheme,
 } from '../types/lign';
 import { HERO_BANNER_THEMES, HeroStreetwearBanner } from './HeroStreetwearBanner';
+import { SwipeableSheet } from './SwipeableSheet';
 
 interface AdminBannersPanelProps {
   heroBanners: HeroBannerConfig;
@@ -474,31 +475,33 @@ export const AdminBannersPanel: React.FC<AdminBannersPanelProps> = ({
           aria-modal="true"
           onClick={() => setModalOpen(false)}
         >
-          <div
+          <SwipeableSheet
+            onClose={() => setModalOpen(false)}
             className="papier-mache-surface w-full max-w-xl max-h-[92dvh] rounded-t-[28px] sm:rounded-[26px] ios-sheet-shadow ios-sheet-enter flex flex-col overflow-hidden text-[#14213D]"
-            onClick={(e) => e.stopPropagation()}
           >
-            <div className="sm:hidden pt-2.5 pb-1 flex justify-center shrink-0">
-              <div className="ios-grabber" />
-            </div>
-
-            <div className="ios-glass-bar px-5 sm:px-6 py-3.5 border-b border-[#14213D]/10 flex items-center justify-between gap-3 shrink-0">
-              <div>
-                <h3 className="lign-text-h2 font-bold text-[#14213D]">
-                  {editingId ? 'Modifier la bannière' : 'Nouvelle bannière streetwear'}
-                </h3>
-                <p className="text-xs text-[#3A4966] mt-0.5">
-                  Rendu immédiat dans le thème LIGN au-dessus des catégories.
-                </p>
+            <div data-swipe-handle="true" className="touch-none cursor-grab active:cursor-grabbing shrink-0">
+              <div className="pt-2.5 pb-1 flex justify-center" aria-hidden="true">
+                <div className="ios-grabber" />
               </div>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                aria-label="Fermer"
-                className="w-9 h-9 rounded-full bg-[#14213D]/8 hover:bg-[#14213D]/15 text-[#14213D] flex items-center justify-center lign-transition"
-              >
-                <X className="w-4 h-4" strokeWidth={1.75} />
-              </button>
+
+              <div className="ios-glass-bar px-5 sm:px-6 py-3.5 border-b border-[#14213D]/10 flex items-center justify-between gap-3">
+                <div>
+                  <h3 className="lign-text-h2 font-bold text-[#14213D]">
+                    {editingId ? 'Modifier la bannière' : 'Nouvelle bannière streetwear'}
+                  </h3>
+                  <p className="text-xs text-[#3A4966] mt-0.5">
+                    Rendu immédiat dans le thème LIGN au-dessus des catégories.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  aria-label="Fermer"
+                  className="w-9 h-9 rounded-full bg-[#14213D]/8 hover:bg-[#14213D]/15 text-[#14213D] flex items-center justify-center lign-transition"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.75} />
+                </button>
+              </div>
             </div>
 
             <form
@@ -709,7 +712,7 @@ export const AdminBannersPanel: React.FC<AdminBannersPanelProps> = ({
                 </button>
               </div>
             </form>
-          </div>
+          </SwipeableSheet>
         </div>
       )}
     </div>
